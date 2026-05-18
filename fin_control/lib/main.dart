@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/features/auth/presentation/pages/login_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await dotenv.load(fileName: ".env");
+
   await Supabase.initialize(
-    url: 'https://rgtrfsjnhqjxngijozde.supabase.co',
-    anonKey: 'sb_publishable_sAyeDq0odd7r2-GCu2RZcA_5CTfWMSP',
+    url: dotenv.env['SUPABASE_URL']!,
+    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
+
+  setupDependencies();
 
   runApp(const FinControlApp());
 }
