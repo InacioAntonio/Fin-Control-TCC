@@ -8,6 +8,7 @@ class ClinicalTextField extends StatelessWidget {
   final bool isPassword;
   final bool obscureText;
   final VoidCallback? onTogglePassword;
+  final TextEditingController? controller;
 
   const ClinicalTextField({
     super.key,
@@ -16,6 +17,7 @@ class ClinicalTextField extends StatelessWidget {
     this.isPassword = false,
     this.obscureText = false,
     this.onTogglePassword,
+    this.controller,
   });
 
   @override
@@ -23,6 +25,7 @@ class ClinicalTextField extends StatelessWidget {
     return Container(
       decoration: _buildContainerDecoration(),
       child: TextField(
+        controller: controller,
         obscureText: obscureText,
         style: _buildTextStyle(),
         decoration: _buildInputDecoration(),

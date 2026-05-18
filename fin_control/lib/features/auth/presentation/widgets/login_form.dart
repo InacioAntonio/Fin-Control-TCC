@@ -3,6 +3,8 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/features/auth/domain/repositories/auth_repository.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -12,7 +14,18 @@ class LoginForm extends StatefulWidget {
 }
 
 class _LoginFormState extends State<LoginForm> {
+  final _emailCtrl = TextEditingController();
+  final _senhaCtrl = TextEditingController();
+  
   bool _obscurePassword = true;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _senhaCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +74,8 @@ class _LoginFormState extends State<LoginForm> {
           ),
         ),
         const SizedBox(height: 6),
-        const ClinicalTextField(
+        ClinicalTextField(
+          controller: _emailCtrl,
           hintText: 'ex: profissional@email.com',
           icon: Icons.person_outline,
         ),
@@ -76,6 +90,7 @@ class _LoginFormState extends State<LoginForm> {
         _buildPasswordHeader(),
         const SizedBox(height: 6),
         ClinicalTextField(
+          controller: _senhaCtrl,
           hintText: '••••••••',
           icon: Icons.lock_outline,
           isPassword: true,
@@ -127,7 +142,7 @@ class _LoginFormState extends State<LoginForm> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => _navigateToDashboard(context),
+          onTap: _isLoading ? null : _submitForm,
           borderRadius: BorderRadius.circular(8),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -160,23 +175,48 @@ class _LoginFormState extends State<LoginForm> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(
-          'Entrar',
-          style: AppTypography.label.copyWith(
-            color: AppColors.onPrimary,
-            fontWeight: FontWeight.w600,
+        if (_isLoading)
+          const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(color: AppColors.onPrimary, strokeWidth: 2),
+          )
+        else ...[
+          Text(
+            'Entrar',
+            style: AppTypography.label.copyWith(
+              color: AppColors.onPrimary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        const Icon(Icons.arrow_forward, color: AppColors.onPrimary, size: 16),
+          const SizedBox(width: 8),
+          const Icon(Icons.arrow_forward, color: AppColors.onPrimary, size: 16),
+        ]
       ],
     );
   }
 
-  void _navigateToDashboard(BuildContext context) {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const DashboardPage()),
-    );
+  Future<void> _submitForm() async {
+    setState(() => _isLoading = true);
+    try {
+      await getIt<AuthRepository>().signIn(
+        email: _emailCtrl.text,
+        senha: _senhaCtrl.text,
+      );
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const DashboardPage()),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Falha no login: credenciais inválidas')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   Widget _buildBiometricButton() {

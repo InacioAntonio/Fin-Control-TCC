@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
+import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/features/auth/domain/repositories/auth_repository.dart';
 
 class RegisterForm extends StatefulWidget {
   const RegisterForm({super.key});
@@ -11,8 +13,23 @@ class RegisterForm extends StatefulWidget {
 }
 
 class _RegisterFormState extends State<RegisterForm> {
+  final _nomeCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _senhaCtrl = TextEditingController();
+  final _confirmaCtrl = TextEditingController();
+
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _nomeCtrl.dispose();
+    _emailCtrl.dispose();
+    _senhaCtrl.dispose();
+    _confirmaCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +39,8 @@ class _RegisterFormState extends State<RegisterForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _buildNomeField(),
+          const SizedBox(height: 24),
           _buildEmailField(),
           const SizedBox(height: 24),
           _buildPasswordFieldsRow(),
@@ -46,6 +65,28 @@ class _RegisterFormState extends State<RegisterForm> {
     );
   }
 
+  Widget _buildNomeField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'NOME COMPLETO',
+          style: AppTypography.label.copyWith(
+            color: AppColors.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 6),
+        ClinicalTextField(
+          controller: _nomeCtrl,
+          hintText: 'Seu nome',
+          icon: Icons.person_outline,
+        ),
+      ],
+    );
+  }
+
   Widget _buildEmailField() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,7 +100,8 @@ class _RegisterFormState extends State<RegisterForm> {
           ),
         ),
         const SizedBox(height: 6),
-        const ClinicalTextField(
+        ClinicalTextField(
+          controller: _emailCtrl,
           hintText: 'seu@email.com',
           icon: Icons.mail_outline,
         ),
@@ -70,9 +112,7 @@ class _RegisterFormState extends State<RegisterForm> {
   Widget _buildPasswordFieldsRow() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth > 600) {
-          return _buildWideLayout();
-        }
+        if (constraints.maxWidth > 600) return _buildWideLayout();
         return _buildNarrowLayout();
       },
     );
@@ -114,6 +154,7 @@ class _RegisterFormState extends State<RegisterForm> {
         ),
         const SizedBox(height: 6),
         ClinicalTextField(
+          controller: _senhaCtrl,
           hintText: '••••••••',
           icon: Icons.lock_outline,
           isPassword: true,
@@ -124,9 +165,7 @@ class _RegisterFormState extends State<RegisterForm> {
     );
   }
 
-  void _togglePassword() {
-    setState(() => _obscurePassword = !_obscurePassword);
-  }
+  void _togglePassword() => setState(() => _obscurePassword = !_obscurePassword);
 
   Widget _buildConfirmPasswordField() {
     return Column(
@@ -142,6 +181,7 @@ class _RegisterFormState extends State<RegisterForm> {
         ),
         const SizedBox(height: 6),
         ClinicalTextField(
+          controller: _confirmaCtrl,
           hintText: '••••••••',
           icon: Icons.lock_reset,
           isPassword: true,
@@ -152,9 +192,7 @@ class _RegisterFormState extends State<RegisterForm> {
     );
   }
 
-  void _toggleConfirmPassword() {
-    setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
-  }
+  void _toggleConfirmPassword() => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
 
   Widget _buildSubmitButton() {
     return Container(
@@ -162,7 +200,7 @@ class _RegisterFormState extends State<RegisterForm> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: _submitForm,
+          onTap: _isLoading ? null : _submitForm,
           borderRadius: BorderRadius.circular(8),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -171,10 +209,6 @@ class _RegisterFormState extends State<RegisterForm> {
         ),
       ),
     );
-  }
-
-  void _submitForm() {
-    // TODO: implement signup
   }
 
   BoxDecoration _buildSubmitDecoration() {
@@ -199,16 +233,49 @@ class _RegisterFormState extends State<RegisterForm> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(
-          'Cadastrar',
-          style: AppTypography.label.copyWith(
-            color: AppColors.onPrimary,
-            fontWeight: FontWeight.w600,
+        if (_isLoading)
+          const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(color: AppColors.onPrimary, strokeWidth: 2),
+          )
+        else ...[
+          Text(
+            'Cadastrar',
+            style: AppTypography.label.copyWith(
+              color: AppColors.onPrimary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        const Icon(Icons.arrow_forward, color: AppColors.onPrimary, size: 16),
+          const SizedBox(width: 8),
+          const Icon(Icons.arrow_forward, color: AppColors.onPrimary, size: 16),
+        ]
       ],
     );
+  }
+
+  Future<void> _submitForm() async {
+    if (_senhaCtrl.text != _confirmaCtrl.text) {
+      _showError('As senhas não coincidem.');
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    try {
+      await getIt<AuthRepository>().signUp(
+        nome: _nomeCtrl.text,
+        email: _emailCtrl.text,
+        senha: _senhaCtrl.text,
+      );
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      if (mounted) _showError(e.toString());
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  void _showError(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 }
