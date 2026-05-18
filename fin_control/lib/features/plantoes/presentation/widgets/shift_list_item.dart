@@ -22,15 +22,12 @@ class ShiftListItem extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  servico.tipo.nome,
-                  style: AppTypography.titleLg,
-                ),
+                Text(servico.tipo.nome, style: AppTypography.titleLg),
                 const SizedBox(height: 4),
                 Text(
                   '${servico.data.day}/${servico.data.month} • ${servico.quantidade.toInt()}h',
                   style: AppTypography.body.copyWith(
-                    color: AppTypography.body.color?.withOpacity(0.7),
+                    color: AppTypography.body.color?.withValues(alpha: 0.7),
                   ),
                 ),
               ],

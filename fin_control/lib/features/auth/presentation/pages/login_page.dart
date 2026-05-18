@@ -3,6 +3,7 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/auth/presentation/widgets/login_header.dart';
 import 'package:fin_control/features/auth/presentation/widgets/login_form.dart';
+import 'package:fin_control/features/auth/presentation/pages/register_page.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -25,7 +26,7 @@ class LoginPage extends StatelessWidget {
                   const SizedBox(height: 40),
                   const LoginForm(),
                   const SizedBox(height: 32),
-                  _buildSignUpLink(),
+                  _buildSignUpLink(context),
                 ],
               ),
             ),
@@ -35,7 +36,7 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  Widget _buildSignUpLink() {
+  Widget _buildSignUpLink(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -48,7 +49,7 @@ class LoginPage extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         TextButton(
-          onPressed: () {},
+          onPressed: () => _navigateToRegister(context),
           style: TextButton.styleFrom(
             padding: EdgeInsets.zero,
             minimumSize: Size.zero,
@@ -63,6 +64,12 @@ class LoginPage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  void _navigateToRegister(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const RegisterPage()),
     );
   }
 }
