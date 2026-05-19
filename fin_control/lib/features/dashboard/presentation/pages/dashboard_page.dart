@@ -6,6 +6,7 @@ import 'package:fin_control/shared/widgets/organisms/header_profile_organism.dar
 import 'package:fin_control/shared/widgets/molecules/total_pendente_molecule.dart';
 import 'package:fin_control/shared/widgets/organisms/shift_list_organism.dart';
 import 'package:fin_control/features/despesas/presentation/pages/categorias_page.dart';
+import 'package:fin_control/features/despesas/presentation/pages/despesas_page.dart';
 import 'package:fin_control/features/plantoes/presentation/pages/tipos_servico_page.dart';
 
 class DashboardPage extends StatelessWidget {
@@ -104,41 +105,70 @@ class DashboardPage extends StatelessWidget {
   }
 
   Widget _buildSupportTables(BuildContext context) {
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const TiposServicoPage()),
-              );
-            },
-            icon: const Icon(Icons.work_outline, size: 18),
-            label: Text('Serviços', style: AppTypography.label),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              foregroundColor: AppColors.primary,
-              side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const TiposServicoPage()),
+                  );
+                },
+                icon: const Icon(Icons.work_outline, size: 18),
+                label: Text('Serviços', style: AppTypography.label),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  foregroundColor: AppColors.primary,
+                  side: BorderSide(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
               ),
             ),
-          ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const CategoriasPage()),
+                  );
+                },
+                icon: const Icon(Icons.label_outline, size: 18),
+                label: Text('Categorias', style: AppTypography.label),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  foregroundColor: AppColors.primary,
+                  side: BorderSide(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 16),
-        Expanded(
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
           child: OutlinedButton.icon(
             onPressed: () {
               Navigator.of(
                 context,
-              ).push(MaterialPageRoute(builder: (_) => const CategoriasPage()));
+              ).push(MaterialPageRoute(builder: (_) => const DespesasPage()));
             },
-            icon: const Icon(Icons.label_outline, size: 18),
-            label: Text('Categorias', style: AppTypography.label),
+            icon: const Icon(Icons.receipt_long_outlined, size: 18),
+            label: Text('Gerenciar Despesas', style: AppTypography.label),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              foregroundColor: AppColors.primary,
-              side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
+              foregroundColor: AppColors.error,
+              side: BorderSide(color: AppColors.error.withValues(alpha: 0.3)),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),

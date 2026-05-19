@@ -11,11 +11,20 @@ import 'package:fin_control/features/despesas/data/repositories/supabase_categor
 import 'package:fin_control/features/despesas/domain/usecases/get_categorias_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/create_categoria_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/delete_categoria_usecase.dart';
+import 'package:fin_control/features/despesas/domain/usecases/inicializar_categorias_padrao_usecase.dart';
+
+import 'package:fin_control/features/despesas/domain/repositories/i_despesa_repository.dart';
+import 'package:fin_control/features/despesas/data/repositories/despesa_repository_impl.dart';
+import 'package:fin_control/features/despesas/domain/usecases/listar_despesas_usecase.dart';
+import 'package:fin_control/features/despesas/domain/usecases/criar_despesa_usecase.dart';
+import 'package:fin_control/features/despesas/domain/usecases/atualizar_despesa_usecase.dart';
+import 'package:fin_control/features/despesas/domain/usecases/deletar_despesa_usecase.dart';
 
 import 'package:fin_control/features/plantoes/domain/repositories/tipo_servico_repository.dart';
 import 'package:fin_control/features/plantoes/data/repositories/supabase_tipo_servico_repository.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/create_tipo_servico_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/update_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/delete_tipo_servico_usecase.dart';
 
 final getIt = GetIt.instance;
@@ -23,7 +32,7 @@ final getIt = GetIt.instance;
 void setupDependencies() {
   // Inicialização do SupabaseClient
   getIt.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
-  
+
   // Repositórios
   // --- Repositories ---
   getIt.registerLazySingleton<AuthRepository>(
@@ -38,6 +47,10 @@ void setupDependencies() {
     () => SupabaseTipoServicoRepository(getIt<SupabaseClient>()),
   );
 
+  getIt.registerLazySingleton<IDespesaRepository>(
+    () => DespesaRepositoryImpl(getIt<SupabaseClient>()),
+  );
+
   // --- UseCases ---
   // Auth
   getIt.registerLazySingleton(() => SignInUseCase(getIt<AuthRepository>()));
@@ -45,12 +58,45 @@ void setupDependencies() {
   getIt.registerLazySingleton(() => SignOutUseCase(getIt<AuthRepository>()));
 
   // Categorias
-  getIt.registerLazySingleton(() => GetCategoriasUseCase(getIt<CategoriaDespesaRepository>()));
-  getIt.registerLazySingleton(() => CreateCategoriaUseCase(getIt<CategoriaDespesaRepository>()));
-  getIt.registerLazySingleton(() => DeleteCategoriaUseCase(getIt<CategoriaDespesaRepository>()));
+  getIt.registerLazySingleton(
+    () => GetCategoriasUseCase(getIt<CategoriaDespesaRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => CreateCategoriaUseCase(getIt<CategoriaDespesaRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => DeleteCategoriaUseCase(getIt<CategoriaDespesaRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () =>
+        InicializarCategoriasPadraoUseCase(getIt<CategoriaDespesaRepository>()),
+  );
 
   // Tipos Serviço
-  getIt.registerLazySingleton(() => GetTiposServicoUseCase(getIt<TipoServicoRepository>()));
-  getIt.registerLazySingleton(() => CreateTipoServicoUseCase(getIt<TipoServicoRepository>()));
-  getIt.registerLazySingleton(() => DeleteTipoServicoUseCase(getIt<TipoServicoRepository>()));
+  getIt.registerLazySingleton(
+    () => GetTiposServicoUseCase(getIt<TipoServicoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => CreateTipoServicoUseCase(getIt<TipoServicoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => UpdateTipoServicoUseCase(getIt<TipoServicoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => DeleteTipoServicoUseCase(getIt<TipoServicoRepository>()),
+  );
+
+  // Despesas
+  getIt.registerLazySingleton(
+    () => ListarDespesasUseCase(getIt<IDespesaRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => CriarDespesaUseCase(getIt<IDespesaRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => AtualizarDespesaUseCase(getIt<IDespesaRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => DeletarDespesaUseCase(getIt<IDespesaRepository>()),
+  );
 }

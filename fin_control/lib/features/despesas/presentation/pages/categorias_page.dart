@@ -6,6 +6,7 @@ import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.
 import 'package:fin_control/features/despesas/domain/usecases/get_categorias_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/create_categoria_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/delete_categoria_usecase.dart';
+import 'package:fin_control/features/despesas/domain/usecases/inicializar_categorias_padrao_usecase.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 
@@ -19,10 +20,17 @@ class CategoriasPage extends StatefulWidget {
 class _CategoriasPageState extends State<CategoriasPage> {
   final _getCategorias = getIt<GetCategoriasUseCase>();
   final _deleteCategoria = getIt<DeleteCategoriaUseCase>();
-  final _userId = Supabase.instance.client.auth.currentUser!.id;
+  final _inicializarCategorias = getIt<InicializarCategoriasPadraoUseCase>();
+
+  String get _userId {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) throw StateError('Usuário não autenticado');
+    return user.id;
+  }
 
   List<CategoriaDespesa> _categorias = [];
   bool _isLoading = true;
+  String? _erro;
 
   @override
   void initState() {
@@ -31,15 +39,21 @@ class _CategoriasPageState extends State<CategoriasPage> {
   }
 
   Future<void> _loadCategorias() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _erro = null;
+    });
     try {
-      final data = await _getCategorias(_userId);
-      setState(() => _categorias = data);
+      var data = await _getCategorias(_userId);
+
+      if (data.isEmpty) {
+        data = await _inicializarCategorias(_userId);
+      }
+
+      if (mounted) setState(() => _categorias = data);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao carregar categorias: $e')),
-        );
+        setState(() => _erro = e.toString());
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -91,6 +105,26 @@ class _CategoriasPageState extends State<CategoriasPage> {
   }
 
   Widget _buildList() {
+    if (_erro != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Erro ao carregar categorias',
+              style: AppTypography.body.copyWith(color: AppColors.error),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              onPressed: _loadCategorias,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Tentar novamente'),
+            ),
+          ],
+        ),
+      );
+    }
+
     if (_categorias.isEmpty) {
       return Center(
         child: Text(
@@ -157,7 +191,13 @@ class _AddCategoriaForm extends StatefulWidget {
 class _AddCategoriaFormState extends State<_AddCategoriaForm> {
   final _nomeCtrl = TextEditingController();
   final _createCategoria = getIt<CreateCategoriaUseCase>();
-  final _userId = Supabase.instance.client.auth.currentUser!.id;
+
+  String get _userId {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) throw StateError('Usuário não autenticado');
+    return user.id;
+  }
+
   bool _isSaving = false;
 
   @override

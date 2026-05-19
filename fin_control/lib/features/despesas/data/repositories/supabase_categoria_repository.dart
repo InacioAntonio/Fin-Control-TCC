@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
 import 'package:fin_control/features/despesas/domain/repositories/categoria_despesa_repository.dart';
-import 'package:fin_control/features/despesas/data/models/categoria_despesa_model.dart';
+import 'package:fin_control/features/despesas/data/models/categoria_despesa_model.dart'; // usado no fromJson
 
 class SupabaseCategoriaRepository implements CategoriaDespesaRepository {
   final SupabaseClient _client;
@@ -16,14 +16,16 @@ class SupabaseCategoriaRepository implements CategoriaDespesaRepository {
         .eq('usuario_id', usuarioId)
         .order('created_at', ascending: false);
 
-    return response.map((json) => CategoriaDespesaModel.fromJson(json)).toList();
+    return response
+        .map((json) => CategoriaDespesaModel.fromJson(json))
+        .toList();
   }
 
   @override
   Future<CategoriaDespesa> createCategoria(CategoriaDespesa categoria) async {
     final response = await _client
         .from('categoria_despesa')
-        .insert((categoria as CategoriaDespesaModel).toJson()..remove('id'))
+        .insert({'usuario_id': categoria.usuarioId, 'nome': categoria.nome})
         .select()
         .single();
 
@@ -34,7 +36,7 @@ class SupabaseCategoriaRepository implements CategoriaDespesaRepository {
   Future<CategoriaDespesa> updateCategoria(CategoriaDespesa categoria) async {
     final response = await _client
         .from('categoria_despesa')
-        .update((categoria as CategoriaDespesaModel).toJson())
+        .update({'usuario_id': categoria.usuarioId, 'nome': categoria.nome})
         .eq('id', categoria.id)
         .select()
         .single();

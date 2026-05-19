@@ -16,7 +16,9 @@ class SupabaseTipoServicoRepository implements TipoServicoRepository {
         .eq('usuario_id', usuarioId)
         .order('created_at', ascending: false);
 
-    return response.map((json) => TipoServicoModel.fromJson(json)).toList();
+    return response
+        .map((json) => TipoServicoModel.fromJson(json).toEntity())
+        .toList();
   }
 
   @override
@@ -27,7 +29,7 @@ class SupabaseTipoServicoRepository implements TipoServicoRepository {
         .select()
         .single();
 
-    return TipoServicoModel.fromJson(response);
+    return TipoServicoModel.fromJson(response).toEntity();
   }
 
   @override
@@ -39,7 +41,7 @@ class SupabaseTipoServicoRepository implements TipoServicoRepository {
         .select()
         .single();
 
-    return TipoServicoModel.fromJson(response);
+    return TipoServicoModel.fromJson(response).toEntity();
   }
 
   @override

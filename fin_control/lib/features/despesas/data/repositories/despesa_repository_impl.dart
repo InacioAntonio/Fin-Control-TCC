@@ -11,8 +11,8 @@ class DespesaRepositoryImpl implements IDespesaRepository {
   @override
   Future<List<Despesa>> buscarPorUsuario(String usuarioId) async {
     final response = await _client
-        .from('despesas')
-        .select('*, categoria:categorias_despesa(*)')
+        .from('despesa')
+        .select('*, categoria:categoria_despesa(*)')
         .eq('usuario_id', usuarioId);
 
     return _converter(response);
@@ -20,22 +20,35 @@ class DespesaRepositoryImpl implements IDespesaRepository {
 
   @override
   Future<void> registrar(Despesa despesa) async {
-    final model = _criarModelo(despesa);
-    await _client.from('despesas').insert(model.toJson());
+    await _client.from('despesa').insert({
+      'usuario_id': despesa.usuarioId,
+      'categoria_id': despesa.categoria.id,
+      'descricao': despesa.descricao,
+      'valor': despesa.valor,
+      'data': despesa.data.toIso8601String(),
+    });
+  }
+
+  @override
+  Future<void> atualizar(Despesa despesa) async {
+    await _client
+        .from('despesa')
+        .update({
+          'usuario_id': despesa.usuarioId,
+          'categoria_id': despesa.categoria.id,
+          'descricao': despesa.descricao,
+          'valor': despesa.valor,
+          'data': despesa.data.toIso8601String(),
+        })
+        .eq('id', despesa.id);
+  }
+
+  @override
+  Future<void> deletar(String id) async {
+    await _client.from('despesa').delete().eq('id', id);
   }
 
   List<Despesa> _converter(List<dynamic> data) {
     return data.map((json) => DespesaModel.fromJson(json)).toList();
-  }
-
-  DespesaModel _criarModelo(Despesa despesa) {
-    return DespesaModel(
-      id: despesa.id,
-      usuarioId: despesa.usuarioId,
-      categoria: despesa.categoria,
-      descricao: despesa.descricao,
-      valor: despesa.valor,
-      data: despesa.data,
-    );
   }
 }
