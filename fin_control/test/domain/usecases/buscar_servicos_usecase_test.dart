@@ -22,15 +22,22 @@ void main() {
         id: '1',
         usuarioId: 'user1',
         data: DateTime.now(),
-        tipo: const TipoServico(id: 't1', nome: 'P', descricao: 'D'),
+        tipo: const TipoServico(
+          id: '1',
+          usuarioId: '1',
+          nome: 'Plantão Noturno',
+          valorServico: 150.0,
+        ),
         valorHora: 100,
         quantidade: 10,
         valorRecebidoReal: 0,
         status: StatusServico.pendente,
-      )
+      ),
     ];
 
-    when(() => mockRepository.buscarPorUsuario('user1')).thenAnswer((_) async => servicosMock);
+    when(
+      () => mockRepository.buscarPorUsuario('user1'),
+    ).thenAnswer((_) async => servicosMock);
 
     final resultado = await usecase.call('user1');
 

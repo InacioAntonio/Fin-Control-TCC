@@ -3,7 +3,7 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/core/di/injection.dart';
-import 'package:fin_control/features/auth/domain/repositories/auth_repository.dart';
+import 'package:fin_control/features/auth/domain/usecases/sign_up_usecase.dart';
 
 class RegisterForm extends StatefulWidget {
   const RegisterForm({super.key});
@@ -262,7 +262,8 @@ class _RegisterFormState extends State<RegisterForm> {
 
     setState(() => _isLoading = true);
     try {
-      await getIt<AuthRepository>().signUp(
+      final signUp = getIt<SignUpUseCase>();
+      await signUp(
         nome: _nomeCtrl.text,
         email: _emailCtrl.text,
         senha: _senhaCtrl.text,

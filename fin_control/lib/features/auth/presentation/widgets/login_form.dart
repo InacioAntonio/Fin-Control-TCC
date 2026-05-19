@@ -4,7 +4,7 @@ import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:fin_control/core/di/injection.dart';
-import 'package:fin_control/features/auth/domain/repositories/auth_repository.dart';
+import 'package:fin_control/features/auth/domain/usecases/sign_in_usecase.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -199,7 +199,8 @@ class _LoginFormState extends State<LoginForm> {
   Future<void> _submitForm() async {
     setState(() => _isLoading = true);
     try {
-      await getIt<AuthRepository>().signIn(
+      final signIn = getIt<SignInUseCase>();
+      await signIn(
         email: _emailCtrl.text,
         senha: _senhaCtrl.text,
       );

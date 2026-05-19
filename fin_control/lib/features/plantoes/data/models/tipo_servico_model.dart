@@ -3,23 +3,32 @@ import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart'
 class TipoServicoModel extends TipoServico {
   const TipoServicoModel({
     required super.id,
+    required super.usuarioId,
     required super.nome,
-    required super.descricao,
+    super.local,
+    required super.valorServico,
+    super.valorDesconto = 0.0,
   });
 
   factory TipoServicoModel.fromJson(Map<String, dynamic> json) {
     return TipoServicoModel(
       id: json['id'] as String,
+      usuarioId: json['usuario_id'] as String,
       nome: json['nome'] as String,
-      descricao: json['descricao'] as String,
+      local: json['local'] as String?,
+      valorServico: double.tryParse(json['valor_servico'].toString()) ?? 0.0,
+      valorDesconto: double.tryParse(json['valor_desconto']?.toString() ?? '0.0') ?? 0.0,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'usuario_id': usuarioId,
       'nome': nome,
-      'descricao': descricao,
+      'local': local,
+      'valor_servico': valorServico,
+      'valor_desconto': valorDesconto,
     };
   }
 }

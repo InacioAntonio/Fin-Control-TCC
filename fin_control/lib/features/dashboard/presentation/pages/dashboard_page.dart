@@ -5,6 +5,8 @@ import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dar
 import 'package:fin_control/shared/widgets/organisms/header_profile_organism.dart';
 import 'package:fin_control/shared/widgets/molecules/total_pendente_molecule.dart';
 import 'package:fin_control/shared/widgets/organisms/shift_list_organism.dart';
+import 'package:fin_control/features/despesas/presentation/pages/categorias_page.dart';
+import 'package:fin_control/features/plantoes/presentation/pages/tipos_servico_page.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -24,6 +26,8 @@ class DashboardPage extends StatelessWidget {
                 const TotalPendenteMolecule(),
                 const SizedBox(height: 32),
                 _buildPrimaryCta(),
+                const SizedBox(height: 24),
+                _buildSupportTables(context),
                 const SizedBox(height: 32),
                 const ShiftListOrganism(),
               ],
@@ -91,6 +95,44 @@ class DashboardPage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSupportTables(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TiposServicoPage()));
+            },
+            icon: const Icon(Icons.medical_services_outlined, size: 18),
+            label: Text('Serviços', style: AppTypography.label),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              foregroundColor: AppColors.primary,
+              side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CategoriasPage()));
+            },
+            icon: const Icon(Icons.label_outline, size: 18),
+            label: Text('Categorias', style: AppTypography.label),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              foregroundColor: AppColors.primary,
+              side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
