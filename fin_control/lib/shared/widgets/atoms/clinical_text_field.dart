@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 
@@ -9,6 +10,8 @@ class ClinicalTextField extends StatelessWidget {
   final bool obscureText;
   final VoidCallback? onTogglePassword;
   final TextEditingController? controller;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
 
   const ClinicalTextField({
     super.key,
@@ -18,6 +21,8 @@ class ClinicalTextField extends StatelessWidget {
     this.obscureText = false,
     this.onTogglePassword,
     this.controller,
+    this.keyboardType,
+    this.inputFormatters,
   });
 
   @override
@@ -27,6 +32,8 @@ class ClinicalTextField extends StatelessWidget {
       child: TextField(
         controller: controller,
         obscureText: obscureText,
+        keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
         style: _buildTextStyle(),
         decoration: _buildInputDecoration(),
       ),

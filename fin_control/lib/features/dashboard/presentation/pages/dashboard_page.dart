@@ -19,7 +19,12 @@ class DashboardPage extends StatelessWidget {
         children: [
           // Main Scrollable Content
           SingleChildScrollView(
-            padding: const EdgeInsets.only(top: 100, bottom: 100, left: 24, right: 24),
+            padding: const EdgeInsets.only(
+              top: 100,
+              bottom: 100,
+              left: 24,
+              right: 24,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -33,7 +38,7 @@ class DashboardPage extends StatelessWidget {
               ],
             ),
           ),
-          
+
           // Fixed Header
           const Positioned(
             top: 0,
@@ -104,15 +109,19 @@ class DashboardPage extends StatelessWidget {
         Expanded(
           child: OutlinedButton.icon(
             onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TiposServicoPage()));
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const TiposServicoPage()),
+              );
             },
-            icon: const Icon(Icons.medical_services_outlined, size: 18),
+            icon: const Icon(Icons.work_outline, size: 18),
             label: Text('Serviços', style: AppTypography.label),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 12),
               foregroundColor: AppColors.primary,
               side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
           ),
         ),
@@ -120,7 +129,9 @@ class DashboardPage extends StatelessWidget {
         Expanded(
           child: OutlinedButton.icon(
             onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CategoriasPage()));
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const CategoriasPage()));
             },
             icon: const Icon(Icons.label_outline, size: 18),
             label: Text('Categorias', style: AppTypography.label),
@@ -128,7 +139,9 @@ class DashboardPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 12),
               foregroundColor: AppColors.primary,
               side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
           ),
         ),

@@ -23,7 +23,7 @@ class SupabaseTipoServicoRepository implements TipoServicoRepository {
   Future<TipoServico> createTipoServico(TipoServico tipoServico) async {
     final response = await _client
         .from('tipo_servico')
-        .insert((tipoServico as TipoServicoModel).toJson()..remove('id'))
+        .insert(TipoServicoModel.fromEntity(tipoServico).toJson()..remove('id'))
         .select()
         .single();
 
@@ -34,7 +34,7 @@ class SupabaseTipoServicoRepository implements TipoServicoRepository {
   Future<TipoServico> updateTipoServico(TipoServico tipoServico) async {
     final response = await _client
         .from('tipo_servico')
-        .update((tipoServico as TipoServicoModel).toJson())
+        .update(TipoServicoModel.fromEntity(tipoServico).toJson())
         .eq('id', tipoServico.id)
         .select()
         .single();

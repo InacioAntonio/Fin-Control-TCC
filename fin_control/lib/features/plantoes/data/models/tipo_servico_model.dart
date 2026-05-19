@@ -21,6 +21,17 @@ class TipoServicoModel extends TipoServico {
     );
   }
 
+  factory TipoServicoModel.fromEntity(TipoServico entity) {
+    return TipoServicoModel(
+      id: entity.id,
+      usuarioId: entity.usuarioId,
+      nome: entity.nome,
+      local: entity.local,
+      valorServico: entity.valorServico,
+      valorDesconto: entity.valorDesconto,
+    );
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,
