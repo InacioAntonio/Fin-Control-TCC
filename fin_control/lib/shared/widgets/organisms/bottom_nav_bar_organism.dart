@@ -1,10 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/core/router/app_router.dart';
 import 'dart:ui';
 
 class BottomNavBarOrganism extends StatelessWidget {
-  const BottomNavBarOrganism({super.key});
+  final int currentIndex;
+
+  const BottomNavBarOrganism({super.key, this.currentIndex = 0});
+
+  void _onItemTapped(BuildContext context, int index) {
+    if (index == currentIndex) return;
+
+    switch (index) {
+      case 0:
+        Navigator.of(context).pushReplacementNamed(AppRoutes.dashboard);
+        break;
+      case 1:
+        Navigator.of(context).pushNamed(AppRoutes.despesas);
+        break;
+      case 2:
+        Navigator.of(context).pushNamed(AppRoutes.plantoes);
+        break;
+      case 3:
+        Navigator.of(context).pushNamed(AppRoutes.relatorios);
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,25 +60,28 @@ class BottomNavBarOrganism extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildNavItem(
+                context: context,
                 icon: Icons.grid_view_rounded,
                 label: 'Home',
-                isActive: true,
+                index: 0,
               ),
               _buildNavItem(
+                context: context,
                 icon: Icons.account_balance_wallet_outlined,
-                label: 'Extrato',
-                isActive: false,
+                label: 'Despesas',
+                index: 1,
               ),
               _buildNavItem(
-                icon: Icons.notifications_none,
-                label: 'Alertas',
-                isActive: false,
-                hasBadge: true,
+                context: context,
+                icon: Icons.work_outline,
+                label: 'Plantões',
+                index: 2,
               ),
               _buildNavItem(
-                icon: Icons.person_outline,
-                label: 'Perfil',
-                isActive: false,
+                context: context,
+                icon: Icons.bar_chart_outlined,
+                label: 'Relatórios',
+                index: 3,
               ),
             ],
           ),
@@ -66,15 +91,18 @@ class BottomNavBarOrganism extends StatelessWidget {
   }
 
   Widget _buildNavItem({
+    required BuildContext context,
     required IconData icon,
     required String label,
-    required bool isActive,
+    required int index,
     bool hasBadge = false,
   }) {
+    final isActive = index == currentIndex;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () {},
+        onTap: () => _onItemTapped(context, index),
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -121,7 +149,7 @@ class BottomNavBarOrganism extends StatelessWidget {
                   color: isActive ? AppColors.primary : AppColors.outline,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 1.2, // tracking-widest
+                  letterSpacing: 1.2,
                 ),
               ),
             ],

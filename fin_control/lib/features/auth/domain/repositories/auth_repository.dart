@@ -7,12 +7,11 @@ abstract class AuthRepository {
     required String senha,
   });
 
-  Future<Usuario> signIn({
-    required String email,
-    required String senha,
-  });
+  Future<Usuario> signIn({required String email, required String senha});
 
   Future<void> signOut();
 
   Stream<Usuario?> get authStateChanges;
+
+  Future<Usuario?> getUsuarioAtual();
 }

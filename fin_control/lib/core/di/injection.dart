@@ -5,6 +5,7 @@ import 'package:fin_control/features/auth/data/repositories/supabase_auth_reposi
 import 'package:fin_control/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:fin_control/features/auth/domain/usecases/sign_up_usecase.dart';
 import 'package:fin_control/features/auth/domain/usecases/sign_out_usecase.dart';
+import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 
 import 'package:fin_control/features/despesas/domain/repositories/categoria_despesa_repository.dart';
 import 'package:fin_control/features/despesas/data/repositories/supabase_categoria_repository.dart';
@@ -16,9 +17,23 @@ import 'package:fin_control/features/despesas/domain/usecases/inicializar_catego
 import 'package:fin_control/features/despesas/domain/repositories/i_despesa_repository.dart';
 import 'package:fin_control/features/despesas/data/repositories/despesa_repository_impl.dart';
 import 'package:fin_control/features/despesas/domain/usecases/listar_despesas_usecase.dart';
+import 'package:fin_control/features/despesas/domain/usecases/obter_despesas_mensais_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/criar_despesa_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/atualizar_despesa_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/deletar_despesa_usecase.dart';
+
+import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repository.dart';
+import 'package:fin_control/features/plantoes/data/repositories/servico_repository_impl.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/buscar_servicos_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
+
+import 'package:fin_control/features/dashboard/domain/usecases/obter_resumo_financeiro_usecase.dart';
+import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
+
+import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_despesas_usecase.dart';
+import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_plantoes_usecase.dart';
+import 'package:fin_control/features/relatorios/domain/usecases/comparar_meses_usecase.dart';
+import 'package:fin_control/features/relatorios/presentation/controllers/relatorios_controller.dart';
 
 import 'package:fin_control/features/plantoes/domain/repositories/tipo_servico_repository.dart';
 import 'package:fin_control/features/plantoes/data/repositories/supabase_tipo_servico_repository.dart';
@@ -51,11 +66,18 @@ void setupDependencies() {
     () => DespesaRepositoryImpl(getIt<SupabaseClient>()),
   );
 
+  getIt.registerLazySingleton<IServicoRepository>(
+    () => ServicoRepositoryImpl(getIt<SupabaseClient>()),
+  );
+
   // --- UseCases ---
   // Auth
   getIt.registerLazySingleton(() => SignInUseCase(getIt<AuthRepository>()));
   getIt.registerLazySingleton(() => SignUpUseCase(getIt<AuthRepository>()));
   getIt.registerLazySingleton(() => SignOutUseCase(getIt<AuthRepository>()));
+  getIt.registerLazySingleton(
+    () => GetUsuarioAtualUseCase(getIt<AuthRepository>()),
+  );
 
   // Categorias
   getIt.registerLazySingleton(
@@ -91,6 +113,9 @@ void setupDependencies() {
     () => ListarDespesasUseCase(getIt<IDespesaRepository>()),
   );
   getIt.registerLazySingleton(
+    () => ObterDespesasMensaisUseCase(getIt<ListarDespesasUseCase>()),
+  );
+  getIt.registerLazySingleton(
     () => CriarDespesaUseCase(getIt<IDespesaRepository>()),
   );
   getIt.registerLazySingleton(
@@ -98,5 +123,45 @@ void setupDependencies() {
   );
   getIt.registerLazySingleton(
     () => DeletarDespesaUseCase(getIt<IDespesaRepository>()),
+  );
+
+  // Plantões
+  getIt.registerLazySingleton(
+    () => BuscarServicosUseCase(getIt<IServicoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ObterPlantoesMensaisUseCase(getIt<BuscarServicosUseCase>()),
+  );
+
+  // Dashboard
+  getIt.registerLazySingleton(
+    () => ObterResumoFinanceiroUseCase(
+      obterDespesasMensaisUseCase: getIt<ObterDespesasMensaisUseCase>(),
+      obterPlantoesMensaisUseCase: getIt<ObterPlantoesMensaisUseCase>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => DashboardController(getIt<ObterResumoFinanceiroUseCase>()),
+  );
+
+  // Relatórios
+  getIt.registerLazySingleton(
+    () => GerarRelatorioDespesasUseCase(getIt<ObterDespesasMensaisUseCase>()),
+  );
+  getIt.registerLazySingleton(
+    () => GerarRelatorioPlantoesUseCase(getIt<ObterPlantoesMensaisUseCase>()),
+  );
+  getIt.registerLazySingleton(
+    () => CompararMesesUseCase(
+      gerarRelatorioDespesas: getIt<GerarRelatorioDespesasUseCase>(),
+      gerarRelatorioPlantoes: getIt<GerarRelatorioPlantoesUseCase>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => RelatoriosController(
+      gerarRelatorioDespesas: getIt<GerarRelatorioDespesasUseCase>(),
+      gerarRelatorioPlantoes: getIt<GerarRelatorioPlantoesUseCase>(),
+      compararMeses: getIt<CompararMesesUseCase>(),
+    ),
   );
 }

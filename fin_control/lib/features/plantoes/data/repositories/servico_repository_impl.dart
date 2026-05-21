@@ -11,8 +11,8 @@ class ServicoRepositoryImpl implements IServicoRepository {
   @override
   Future<List<Servico>> buscarPorUsuario(String usuarioId) async {
     final response = await _client
-        .from('servicos')
-        .select('*, tipo:tipo_servicos(*)')
+        .from('servico')
+        .select('*, tipo:tipo_servico(*)')
         .eq('usuario_id', usuarioId);
 
     return _converter(response);
@@ -21,15 +21,19 @@ class ServicoRepositoryImpl implements IServicoRepository {
   @override
   Future<void> registrar(Servico servico) async {
     final model = _criarModelo(servico);
-    await _client.from('servicos').insert(model.toJson());
+    await _client.from('servico').insert(model.toJson());
   }
 
   @override
-  Future<void> atualizarStatus(String id, StatusServico novo, double valor) async {
-    await _client.from('servicos').update({
-      'status': novo.name,
-      'valor_recebido_real': valor,
-    }).eq('id', id);
+  Future<void> atualizarStatus(
+    String id,
+    StatusServico novo,
+    double valor,
+  ) async {
+    await _client
+        .from('servico')
+        .update({'status': novo.name, 'valor_recebido_real': valor})
+        .eq('id', id);
   }
 
   List<Servico> _converter(List<dynamic> data) {

@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
 import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
+import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
 import 'package:fin_control/features/despesas/domain/usecases/listar_despesas_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/deletar_despesa_usecase.dart';
+import 'package:fin_control/features/despesas/domain/usecases/get_categorias_usecase.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_summary_card.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_expense_card.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_form_widget.dart';
@@ -17,9 +20,11 @@ class DespesasPage extends StatefulWidget {
   State<DespesasPage> createState() => _DespesasPageState();
 }
 
-class _DespesasPageState extends State<DespesasPage> {
+class _DespesasPageState extends State<DespesasPage>
+    with AutomaticKeepAliveClientMixin {
   final _listarDespesas = getIt<ListarDespesasUseCase>();
   final _deletarDespesa = getIt<DeletarDespesaUseCase>();
+  final _getCategorias = getIt<GetCategoriasUseCase>();
 
   String get _userId {
     final user = Supabase.instance.client.auth.currentUser;
@@ -28,15 +33,39 @@ class _DespesasPageState extends State<DespesasPage> {
   }
 
   List<Despesa> _despesas = [];
+  List<CategoriaDespesa> _categorias = [];
   bool _isLoading = true;
+  bool _dadosCarregados = false;
   double _totalMes = 0;
   String? _categoriaMaiorGasto;
   double? _valorMaiorGasto;
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   void initState() {
     super.initState();
-    _loadDespesas();
+    // Só carrega dados na primeira vez
+    if (!_dadosCarregados) {
+      _inicializarDados();
+    }
+  }
+
+  Future<void> _inicializarDados() async {
+    setState(() => _isLoading = true);
+    try {
+      // Carrega categorias para usar no form
+      final categorias = await _getCategorias(_userId);
+      _categorias = categorias;
+      await _loadDespesas();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Erro ao inicializar: $e')));
+      }
+    }
   }
 
   Future<void> _loadDespesas() async {
@@ -46,6 +75,7 @@ class _DespesasPageState extends State<DespesasPage> {
       setState(() {
         _despesas = data;
         _calcularResumo();
+        _dadosCarregados = true;
       });
     } catch (e) {
       if (mounted) {
@@ -125,13 +155,17 @@ class _DespesasPageState extends State<DespesasPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) =>
-          DespesaFormWidget(despesa: despesa, onSave: _loadDespesas),
+      builder: (context) => DespesaFormWidget(
+        despesa: despesa,
+        onSave: _loadDespesas,
+        categorias: _categorias,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context); // Necessário para AutomaticKeepAliveClientMixin
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -175,11 +209,12 @@ class _DespesasPageState extends State<DespesasPage> {
                 ),
               ),
             ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.small(
         onPressed: () => _showFormModal(),
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add, color: AppColors.onPrimary),
       ),
+      bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 1),
     );
   }
 

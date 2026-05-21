@@ -16,8 +16,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class DespesaFormWidget extends StatefulWidget {
   final Despesa? despesa;
   final VoidCallback onSave;
+  final List<CategoriaDespesa>? categorias;
 
-  const DespesaFormWidget({super.key, this.despesa, required this.onSave});
+  const DespesaFormWidget({
+    super.key,
+    this.despesa,
+    required this.onSave,
+    this.categorias,
+  });
 
   bool get isEditing => despesa != null;
 
@@ -57,8 +63,30 @@ class _DespesaFormWidgetState extends State<DespesaFormWidget> {
           ? widget.despesa!.valor.toStringAsFixed(2)
           : '',
     );
-    _loadCategorias();
+    // Se categorias foram passadas, usa diretamente (sem loading)
+    if (widget.categorias != null && widget.categorias!.isNotEmpty) {
+      _usarCategoriasPassadas();
+    } else {
+      _loadCategorias();
+    }
     _descricaoCtrl.addListener(_onDescricaoChanged);
+  }
+
+  void _usarCategoriasPassadas() {
+    final categorias = widget.categorias!;
+    String? idInicial;
+
+    if (widget.isEditing) {
+      idInicial = widget.despesa!.categoria.id;
+    } else if (_descricaoCtrl.text.isNotEmpty) {
+      idInicial = _resolverCategoriaId(categorias, _descricaoCtrl.text);
+    }
+
+    setState(() {
+      _categorias = categorias;
+      _categoriaIdSelecionada = idInicial;
+      _isLoading = false;
+    });
   }
 
   @override
@@ -101,6 +129,14 @@ class _DespesaFormWidgetState extends State<DespesaFormWidget> {
       });
     } catch (e) {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  // Recarrega categorias se necessário (ex: após criar nova categoria)
+  Future<void> _recarregarCategorias() async {
+    if (widget.categorias != null) {
+      // Se vieram de fora, recarrega do servidor
+      await _loadCategorias();
     }
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/create_tipo_servico_usecase.dart';
@@ -22,7 +23,12 @@ class TiposServicoPage extends StatefulWidget {
 class _TiposServicoPageState extends State<TiposServicoPage> {
   final _getTiposServico = getIt<GetTiposServicoUseCase>();
   final _deleteTipoServico = getIt<DeleteTipoServicoUseCase>();
-  final _userId = Supabase.instance.client.auth.currentUser!.id;
+
+  String get _userId {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) throw StateError('Usuário não autenticado');
+    return user.id;
+  }
 
   List<TipoServico> _tipos = [];
   bool _isLoading = true;
@@ -115,6 +121,7 @@ class _TiposServicoPageState extends State<TiposServicoPage> {
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add, color: AppColors.onPrimary),
       ),
+      bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 2),
     );
   }
 

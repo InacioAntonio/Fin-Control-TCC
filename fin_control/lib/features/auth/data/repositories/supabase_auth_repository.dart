@@ -66,21 +66,33 @@ class SupabaseAuthRepository implements AuthRepository {
       final session = data.session;
       if (session == null) return null;
 
-      try {
-        final profile = await _client
-            .from('profiles')
-            .select()
-            .eq('id', session.user.id)
-            .single();
-
-        return UsuarioModel.fromJson(profile);
-      } catch (e) {
-        return UsuarioModel(
-          id: session.user.id,
-          nome: session.user.userMetadata?['nome'] ?? 'Sem Nome',
-          email: session.user.email ?? '',
-        );
-      }
+      return _usuarioFromSession(session);
     });
+  }
+
+  @override
+  Future<Usuario?> getUsuarioAtual() async {
+    final session = _client.auth.currentSession;
+    if (session == null) return null;
+
+    return _usuarioFromSession(session);
+  }
+
+  Future<Usuario?> _usuarioFromSession(Session session) async {
+    try {
+      final profile = await _client
+          .from('profiles')
+          .select()
+          .eq('id', session.user.id)
+          .single();
+
+      return UsuarioModel.fromJson(profile);
+    } catch (e) {
+      return UsuarioModel(
+        id: session.user.id,
+        nome: session.user.userMetadata?['nome'] ?? 'Sem Nome',
+        email: session.user.email ?? '',
+      );
+    }
   }
 }

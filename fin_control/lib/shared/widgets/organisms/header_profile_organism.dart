@@ -1,10 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/core/router/app_router.dart';
+import 'package:fin_control/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'dart:ui';
 
 class HeaderProfileOrganism extends StatelessWidget {
-  const HeaderProfileOrganism({super.key});
+  final _signOut = getIt<SignOutUseCase>();
+
+  HeaderProfileOrganism({super.key});
+
+  Future<void> _handleLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sair'),
+        content: const Text('Deseja realmente sair do aplicativo?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('Sair'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _signOut();
+      if (context.mounted) {
+        Navigator.of(
+          context,
+        ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +61,14 @@ class HeaderProfileOrganism extends StatelessWidget {
                       height: 40,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.15)),
+                        border: Border.all(
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.15,
+                          ),
+                        ),
                         image: const DecorationImage(
                           image: NetworkImage(
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuCkFXu5UseDKpmEVg7fOnrVIvO8dKTXNZZA-74mbOu-UUq8pNTHF1VDhx0lhArG_qxB1p7wZIiW7TH60TtO_8CGfpAsiA3VggXd6i6VJi8g1Ty3QowvEsPMq-ifMKDB-fe9fWU2oyZRTtQTvTK5SpUNqCNoOE30kFApW9WrSFqx2axyoplTZrBntvdcNh23GoupTdXHy9x6JvH3AJSNV1ABouRJxco7PS0POTcefA_lLTqWM-HhvKH0wv4JC5OXCJdb-4X5acMEydb4'
+                            'https://lh3.googleusercontent.com/aida-public/AB6AXuCkFXu5UseDKpmEVg7fOnrVIvO8dKTXNZZA-74mbOu-UUq8pNTHF1VDhx0lhArG_qxB1p7wZIiW7TH60TtO_8CGfpAsiA3VggXd6i6VJi8g1Ty3QowvEsPMq-ifMKDB-fe9fWU2oyZRTtQTvTK5SpUNqCNoOE30kFApW9WrSFqx2axyoplTZrBntvdcNh23GoupTdXHy9x6JvH3AJSNV1ABouRJxco7PS0POTcefA_lLTqWM-HhvKH0wv4JC5OXCJdb-4X5acMEydb4',
                           ),
                           fit: BoxFit.cover,
                         ),
@@ -62,14 +101,14 @@ class HeaderProfileOrganism extends StatelessWidget {
                   color: AppColors.surfaceContainerLow,
                   shape: const CircleBorder(),
                   child: InkWell(
-                    onTap: () {},
+                    onTap: () => _handleLogout(context),
                     customBorder: const CircleBorder(),
                     child: Container(
                       width: 40,
                       height: 40,
                       alignment: Alignment.center,
                       child: const Icon(
-                        Icons.notifications_outlined,
+                        Icons.logout_outlined,
                         color: AppColors.onSurfaceVariant,
                         size: 24,
                       ),

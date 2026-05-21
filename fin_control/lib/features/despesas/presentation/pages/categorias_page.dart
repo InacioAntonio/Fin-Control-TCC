@@ -6,7 +6,6 @@ import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.
 import 'package:fin_control/features/despesas/domain/usecases/get_categorias_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/create_categoria_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/delete_categoria_usecase.dart';
-import 'package:fin_control/features/despesas/domain/usecases/inicializar_categorias_padrao_usecase.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 
@@ -20,7 +19,6 @@ class CategoriasPage extends StatefulWidget {
 class _CategoriasPageState extends State<CategoriasPage> {
   final _getCategorias = getIt<GetCategoriasUseCase>();
   final _deleteCategoria = getIt<DeleteCategoriaUseCase>();
-  final _inicializarCategorias = getIt<InicializarCategoriasPadraoUseCase>();
 
   String get _userId {
     final user = Supabase.instance.client.auth.currentUser;
@@ -44,12 +42,7 @@ class _CategoriasPageState extends State<CategoriasPage> {
       _erro = null;
     });
     try {
-      var data = await _getCategorias(_userId);
-
-      if (data.isEmpty) {
-        data = await _inicializarCategorias(_userId);
-      }
-
+      final data = await _getCategorias(_userId);
       if (mounted) setState(() => _categorias = data);
     } catch (e) {
       if (mounted) {
