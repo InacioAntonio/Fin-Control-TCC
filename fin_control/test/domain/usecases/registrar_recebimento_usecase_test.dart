@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_recebimento_usecase.dart';
 
 void main() {
@@ -8,7 +9,9 @@ void main() {
   late TipoServico tipoPlantao;
 
   setUp(() {
-    usecase = RegistrarRecebimentoUseCase();
+    usecase = RegistrarRecebimentoUseCase(
+      const CalcularStatusRecebimentoUseCase(),
+    );
     tipoPlantao = const TipoServico(
       id: '1',
       usuarioId: '1',
@@ -54,7 +57,7 @@ void main() {
 
       final resultado = usecase.call(servico, 1000);
 
-      expect(resultado.status, StatusServico.divergente);
+      expect(resultado.status, StatusServico.pagoParcial);
       expect(resultado.valorRecebidoReal, 1000);
     },
   );

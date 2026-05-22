@@ -54,11 +54,17 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
       } else {
         data = await _buscarPendentes(usuario.id);
       }
-      if (mounted) setState(() => _pendentes = data);
+      if (mounted)
+        setState(() {
+          _pendentes = data;
+          _isLoading = false;
+        });
     } catch (e) {
-      if (mounted) setState(() => _erro = e.toString());
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted)
+        setState(() {
+          _erro = e.toString();
+          _isLoading = false;
+        });
     }
   }
 
@@ -71,8 +77,9 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
   }
 
   Map<String, List<Servico>> _agruparPorMes(List<Servico> lista) {
+    final sorted = [...lista]..sort((a, b) => b.data.compareTo(a.data));
     final map = <String, List<Servico>>{};
-    for (final s in lista) {
+    for (final s in sorted) {
       final chave = DateFormat('MMMM yyyy', 'pt_BR').format(s.data);
       map.putIfAbsent(chave, () => []).add(s);
     }

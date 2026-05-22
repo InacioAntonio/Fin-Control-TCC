@@ -75,7 +75,5 @@ class Servico {
 
   double get diferenca => valorLiquidoPrevisto - glosa - valorRecebidoReal;
 
-  double get divergencia => valorRecebidoReal - valorEsperado;
-
   bool get possuiDivergencia => diferenca.abs() > 0.01;
 }

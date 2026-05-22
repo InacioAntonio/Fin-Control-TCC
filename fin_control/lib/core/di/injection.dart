@@ -148,8 +148,11 @@ void setupDependencies() {
   getIt.registerLazySingleton(
     () => BuscarPendentesPorTipoUseCase(getIt<IServicoRepository>()),
   );
-  getIt.registerLazySingleton(() => RegistrarRecebimentoUseCase());
   getIt.registerLazySingleton(() => CalcularStatusRecebimentoUseCase());
+  getIt.registerLazySingleton(
+    () =>
+        RegistrarRecebimentoUseCase(getIt<CalcularStatusRecebimentoUseCase>()),
+  );
   getIt.registerLazySingleton(
     () => ConfirmarRecebimentoUseCase(
       getIt<IServicoRepository>(),

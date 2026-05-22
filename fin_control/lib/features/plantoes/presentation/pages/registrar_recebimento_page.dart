@@ -42,17 +42,12 @@ class _RegistrarRecebimentoPageState extends State<RegistrarRecebimentoPage> {
 
   double _parseMoeda(String texto) {
     if (texto.isEmpty) return 0;
-    // Remove símbolo de moeda e espaços
     final limpo = texto.replaceAll(RegExp(r'[R$\s]'), '');
-    // Detecta formato brasileiro (vírgula como decimal)
-    final temVirgulaDecimal = RegExp(
-      r'^\d{1,3}(\.\d{3})*,\d{2}$',
-    ).hasMatch(limpo);
-    if (temVirgulaDecimal) {
+    if (limpo.contains(',')) {
       return double.tryParse(limpo.replaceAll('.', '').replaceAll(',', '.')) ??
           0;
     }
-    return double.tryParse(limpo.replaceAll(',', '')) ?? 0;
+    return double.tryParse(limpo) ?? 0;
   }
 
   void _recalcular() {

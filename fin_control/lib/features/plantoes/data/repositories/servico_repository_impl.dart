@@ -19,6 +19,17 @@ class ServicoRepositoryImpl implements IServicoRepository {
   }
 
   @override
+  Future<List<Servico>> buscarPendentes(String usuarioId) async {
+    final response = await _client
+        .from('servico')
+        .select('*, tipo:tipo_servico(*)')
+        .eq('usuario_id', usuarioId)
+        .eq('status', 'PENDENTE');
+
+    return _converter(response);
+  }
+
+  @override
   Future<List<Servico>> buscarPendentesPorTipo(
     String usuarioId,
     String tipoServicoId,
@@ -67,7 +78,7 @@ class ServicoRepositoryImpl implements IServicoRepository {
       'glosa': glosa,
       'status': ServicoModel.statusToDb(novoStatus),
     };
-    if (observacoes != null) data['observacoes'] = observacoes;
+    data['observacoes'] = observacoes;
     await _client.from('servico').update(data).eq('id', servicoId);
   }
 

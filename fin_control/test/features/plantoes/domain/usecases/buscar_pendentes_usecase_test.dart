@@ -34,21 +34,11 @@ void main() {
     status: StatusServico.pendente,
   );
 
-  final servicoPago = Servico(
-    id: 'servico-2',
-    usuarioId: 'user-1',
-    tipo: tipoServico,
-    data: DateTime(2024, 10, 10),
-    valorHora: 100.0,
-    quantidade: 6,
-    valorRecebidoReal: 600.0,
-    status: StatusServico.pago,
-  );
-
   group('BuscarPendentesUseCase', () {
-    test('deve retornar apenas servicos com status PENDENTE', () async {
-      when(() => mockRepository.buscarPorUsuario('user-1'))
-          .thenAnswer((_) async => [servicoPendente, servicoPago]);
+    test('deve retornar o resultado do repositorio diretamente', () async {
+      when(
+        () => mockRepository.buscarPendentes('user-1'),
+      ).thenAnswer((_) async => [servicoPendente]);
 
       final resultado = await useCase('user-1');
 
@@ -57,22 +47,30 @@ void main() {
       expect(resultado.first.status, StatusServico.pendente);
     });
 
-    test('deve retornar lista vazia quando nao ha pendentes', () async {
-      when(() => mockRepository.buscarPorUsuario('user-1'))
-          .thenAnswer((_) async => [servicoPago]);
+    test(
+      'deve retornar lista vazia quando repositorio nao retorna pendentes',
+      () async {
+        when(
+          () => mockRepository.buscarPendentes('user-1'),
+        ).thenAnswer((_) async => []);
 
-      final resultado = await useCase('user-1');
+        final resultado = await useCase('user-1');
 
-      expect(resultado, isEmpty);
-    });
+        expect(resultado, isEmpty);
+      },
+    );
 
-    test('deve chamar repository.buscarPorUsuario com usuarioId correto', () async {
-      when(() => mockRepository.buscarPorUsuario('user-1'))
-          .thenAnswer((_) async => []);
+    test(
+      'deve chamar repository.buscarPendentes com usuarioId correto',
+      () async {
+        when(
+          () => mockRepository.buscarPendentes('user-1'),
+        ).thenAnswer((_) async => []);
 
-      await useCase('user-1');
+        await useCase('user-1');
 
-      verify(() => mockRepository.buscarPorUsuario('user-1')).called(1);
-    });
+        verify(() => mockRepository.buscarPendentes('user-1')).called(1);
+      },
+    );
   });
 }

@@ -1,14 +1,17 @@
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart';
 
 class RegistrarRecebimentoUseCase {
-  static const double _margemAceitavel = 0.01;
+  final CalcularStatusRecebimentoUseCase _calcularStatus;
 
-  Servico call(Servico servico, double valorRecebido) {
-    final diferenca = (valorRecebido - servico.valorEsperado).abs();
+  const RegistrarRecebimentoUseCase(this._calcularStatus);
 
-    final novoStatus = diferenca <= _margemAceitavel
-        ? StatusServico.pago
-        : StatusServico.divergente;
+  Servico call(Servico servico, double valorRecebido, {double glosa = 0}) {
+    final novoStatus = _calcularStatus(
+      servico: servico,
+      valorRecebido: valorRecebido,
+      glosa: glosa,
+    );
 
     return Servico(
       id: servico.id,
@@ -19,7 +22,7 @@ class RegistrarRecebimentoUseCase {
       quantidade: servico.quantidade,
       percentualDesconto: servico.percentualDesconto,
       valorRecebidoReal: valorRecebido,
-      glosa: servico.glosa,
+      glosa: glosa,
       status: novoStatus,
       tipoPlantao: servico.tipoPlantao,
       observacoes: servico.observacoes,

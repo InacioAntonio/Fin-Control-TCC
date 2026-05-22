@@ -65,14 +65,11 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
   double _parseMoeda(String texto) {
     if (texto.isEmpty) return 0;
     final limpo = texto.replaceAll(RegExp(r'[R$\s]'), '');
-    final temVirgulaDecimal = RegExp(
-      r'^\d{1,3}(\.\d{3})*,\d{2}$',
-    ).hasMatch(limpo);
-    if (temVirgulaDecimal) {
+    if (limpo.contains(',')) {
       return double.tryParse(limpo.replaceAll('.', '').replaceAll(',', '.')) ??
           0;
     }
-    return double.tryParse(limpo.replaceAll(',', '')) ?? 0;
+    return double.tryParse(limpo) ?? 0;
   }
 
   Future<void> _salvar() async {
@@ -97,7 +94,7 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
         quantidade: quantidade,
         valorHora: valorHora,
         tipoPlantao: _tipoPlantao,
-        percentualDesconto: widget.tipoServico.valorDesconto.toInt(),
+        percentualDesconto: widget.tipoServico.valorDesconto.round(),
         observacoes: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
       );
 

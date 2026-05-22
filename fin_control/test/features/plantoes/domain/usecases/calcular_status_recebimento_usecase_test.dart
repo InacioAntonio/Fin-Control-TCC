@@ -64,11 +64,29 @@ void main() {
       );
     });
 
-    test('retorna PENDENTE quando valorRecebido == 0 e sem glosa', () {
+    test('retorna PENDENTE quando valorRecebido == 0 e data futura', () {
       final s = _criarServico();
       expect(
-        useCase(servico: s, valorRecebido: 0, glosa: 0),
+        useCase(
+          servico: s,
+          valorRecebido: 0,
+          glosa: 0,
+          hoje: DateTime(2024, 10, 14),
+        ),
         StatusServico.pendente,
+      );
+    });
+
+    test('retorna ATRASADO quando valorRecebido == 0 e data no passado', () {
+      final s = _criarServico();
+      expect(
+        useCase(
+          servico: s,
+          valorRecebido: 0,
+          glosa: 0,
+          hoje: DateTime(2024, 10, 15),
+        ),
+        StatusServico.atrasado,
       );
     });
 

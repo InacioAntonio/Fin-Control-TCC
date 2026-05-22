@@ -6,6 +6,8 @@ import 'package:fin_control/features/plantoes/presentation/extensions/status_ser
 import 'package:intl/intl.dart';
 
 class PlantaoListItem extends StatelessWidget {
+  static final _dateFmt = DateFormat('dd/MM/yyyy');
+
   final Servico servico;
   final NumberFormat currencyFmt;
   final VoidCallback onTap;
@@ -19,7 +21,7 @@ class PlantaoListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dataFmt = DateFormat('dd/MM/yyyy').format(servico.data);
+    final dataFmt = _dateFmt.format(servico.data);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
