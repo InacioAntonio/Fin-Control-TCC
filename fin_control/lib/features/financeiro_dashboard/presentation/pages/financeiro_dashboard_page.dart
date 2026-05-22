@@ -28,6 +28,7 @@ class _FinanceiroDashboardPageState extends State<FinanceiroDashboardPage> {
     super.initState();
     _controller = getIt<FinanceiroDashboardController>();
     _controller.addListener(_onStateChanged);
+    _controller.resetParaMesAtual();
     _carregarDados();
   }
 

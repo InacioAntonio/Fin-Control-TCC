@@ -58,7 +58,16 @@ class FinanceiroDashboardController extends ChangeNotifier {
     return _mesAtual.isBefore(limite);
   }
 
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
+  void resetParaMesAtual() {
+    _mesAtual = DateTime(DateTime.now().year, DateTime.now().month, 1);
+  }
+
   Future<void> carregarDashboard(String usuarioId) async {
+    if (_isLoading) return;
+    _isLoading = true;
     _usuarioId = usuarioId;
     _state = const FinanceiroDashboardLoading();
     notifyListeners();
@@ -84,16 +93,18 @@ class FinanceiroDashboardController extends ChangeNotifier {
       _state = FinanceiroDashboardFailure('Erro ao carregar dados: $e');
     }
 
+    _isLoading = false;
     notifyListeners();
   }
 
   Future<void> irParaMesAnterior() async {
+    if (_isLoading) return;
     _mesAtual = DateTime(_mesAtual.year, _mesAtual.month - 1, 1);
     if (_usuarioId != null) await carregarDashboard(_usuarioId!);
   }
 
   Future<void> irParaProximoMes() async {
-    if (!podeAvancarMes) return;
+    if (_isLoading || !podeAvancarMes) return;
     _mesAtual = DateTime(_mesAtual.year, _mesAtual.month + 1, 1);
     if (_usuarioId != null) await carregarDashboard(_usuarioId!);
   }

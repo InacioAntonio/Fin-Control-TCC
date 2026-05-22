@@ -45,6 +45,10 @@ class RelatoriosController extends ChangeNotifier {
   String? _usuarioIdAtual;
   String? get usuarioIdAtual => _usuarioIdAtual;
 
+  /// Mês dos dados atualmente carregados
+  DateTime? _mesDadosCarregados;
+  DateTime? get mesDadosCarregados => _mesDadosCarregados;
+
   DateTime _mesSelecionado = DateTime.now();
   DateTime get mesSelecionado => _mesSelecionado;
 
@@ -60,12 +64,22 @@ class RelatoriosController extends ChangeNotifier {
   void reset() {
     _state = const RelatoriosStateLoading();
     _usuarioIdAtual = null;
-    _mesSelecionado = DateTime.now();
+    _mesDadosCarregados = null;
+    _mesSelecionado = DateTime(DateTime.now().year, DateTime.now().month, 1);
     notifyListeners();
   }
 
-  /// Verifica se os dados pertencem ao usuário informado
-  bool dadosPertencem(String usuarioId) => _usuarioIdAtual == usuarioId;
+  /// Reseta o mês selecionado para o mês atual
+  void resetMesSelecionado() {
+    _mesSelecionado = DateTime(DateTime.now().year, DateTime.now().month, 1);
+  }
+
+  /// Verifica se os dados pertencem ao usuário e ao mês informados
+  bool dadosPertencem(String usuarioId, DateTime mes) =>
+      _usuarioIdAtual == usuarioId &&
+      _mesDadosCarregados != null &&
+      _mesDadosCarregados!.year == mes.year &&
+      _mesDadosCarregados!.month == mes.month;
 
   /// Adiciona listener apenas se ainda não estiver registrado (evita duplicatas)
   void addUniqueListener(VoidCallback listener) {
@@ -89,6 +103,7 @@ class RelatoriosController extends ChangeNotifier {
   Future<void> carregarRelatorios(String usuarioId) async {
     _state = const RelatoriosStateLoading();
     _usuarioIdAtual = usuarioId;
+    _mesDadosCarregados = _mesSelecionado;
     notifyListeners();
 
     try {

@@ -31,6 +31,7 @@ class _RelatoriosPageState extends State<RelatoriosPage>
     super.initState();
     _controller = getIt<RelatoriosController>();
     _controller.addUniqueListener(_onStateChanged);
+    _controller.resetMesSelecionado();
     _verificarECarregarDados();
   }
 
@@ -50,9 +51,9 @@ class _RelatoriosPageState extends State<RelatoriosPage>
       if (mounted) Navigator.of(context).pushReplacementNamed(AppRoutes.login);
       return;
     }
-    // Recarrega se estado é loading OU se os dados não pertencem ao usuário atual
+    // Recarrega se estado é loading OU se os dados não pertencem ao usuário/mês atual
     if (_controller.state is RelatoriosStateLoading ||
-        !_controller.dadosPertencem(usuario.id)) {
+        !_controller.dadosPertencem(usuario.id, _controller.mesSelecionado)) {
       await _controller.carregarRelatorios(usuario.id);
     }
   }
