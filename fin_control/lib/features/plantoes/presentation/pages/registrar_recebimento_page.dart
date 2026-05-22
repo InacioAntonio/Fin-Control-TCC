@@ -5,8 +5,10 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart'
+    show CalcularStatusRecebimentoUseCase, ResultadoCalculoStatus;
 import 'package:fin_control/features/plantoes/presentation/extensions/status_servico_extension.dart';
+import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:intl/intl.dart';
 
 class RegistrarRecebimentoPage extends StatefulWidget {
@@ -27,7 +29,7 @@ class _RegistrarRecebimentoPageState extends State<RegistrarRecebimentoPage> {
   final _obsCtrl = TextEditingController();
 
   bool _isSaving = false;
-  StatusServico? _previewStatus;
+  ResultadoCalculoStatus? _previewStatus;
 
   final _fmt = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
   final _dateFmt = DateFormat('dd/MM/yyyy');
@@ -40,22 +42,9 @@ class _RegistrarRecebimentoPageState extends State<RegistrarRecebimentoPage> {
     super.dispose();
   }
 
-  double _parseMoeda(String texto) {
-    if (texto.isEmpty) return 0;
-    try {
-      final formatter = NumberFormat.currency(locale: 'pt_BR');
-      return formatter.parse(texto).toDouble();
-    } catch (_) {
-      final limpo = texto
-          .replaceAll(RegExp(r'[^\d,]'), '')
-          .replaceAll(',', '.');
-      return double.tryParse(limpo) ?? 0;
-    }
-  }
-
   void _recalcular() {
-    final valor = _parseMoeda(_valorCtrl.text);
-    final glosa = _parseMoeda(_glosaCtrl.text);
+    final valor = parseMoeda(_valorCtrl.text);
+    final glosa = parseMoeda(_glosaCtrl.text);
     if (valor <= 0 && glosa <= 0) {
       setState(() => _previewStatus = null);
       return;
@@ -70,7 +59,7 @@ class _RegistrarRecebimentoPageState extends State<RegistrarRecebimentoPage> {
   }
 
   Future<void> _confirmarRecebimento() async {
-    final valor = _parseMoeda(_valorCtrl.text);
+    final valor = parseMoeda(_valorCtrl.text);
     if (valor <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Informe o valor real recebido')),
@@ -78,7 +67,7 @@ class _RegistrarRecebimentoPageState extends State<RegistrarRecebimentoPage> {
       return;
     }
 
-    final glosa = _parseMoeda(_glosaCtrl.text);
+    final glosa = parseMoeda(_glosaCtrl.text);
     final obs = _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim();
 
     setState(() => _isSaving = true);
@@ -356,19 +345,20 @@ class _RegistrarRecebimentoPageState extends State<RegistrarRecebimentoPage> {
   Widget _buildFeedbackPreview() {
     if (_previewStatus == null) return const SizedBox.shrink();
 
-    final isPago = _previewStatus == StatusServico.pago;
-    final bg = _previewStatus!.bgColor;
-    final textColor = _previewStatus!.textColor;
+    final status = _previewStatus!.status;
+    final isPago = status == StatusServico.pago;
+    final bg = status.bgColor;
+    final textColor = status.textColor;
     final icon = isPago ? Icons.check_circle : Icons.warning_amber_rounded;
 
     String msg;
     if (isPago) {
       msg = 'Valor correto — sem divergências';
-    } else {
-      final valor = _parseMoeda(_valorCtrl.text);
-      final glosa = _parseMoeda(_glosaCtrl.text);
-      final dif = widget.servico.valorLiquidoPrevisto - glosa - valor;
+    } else if (status == StatusServico.pagoParcial) {
+      final dif = _previewStatus!.diferenca;
       msg = 'Divergência de ${_fmt.format(dif.abs())}';
+    } else {
+      msg = status.label;
     }
 
     return Container(

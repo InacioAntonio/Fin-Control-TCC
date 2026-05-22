@@ -5,7 +5,8 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart'
+    show CalcularStatusRecebimentoUseCase, ResultadoCalculoStatus;
 import 'package:intl/intl.dart';
 
 class RegistrarRecebimentoSheet extends StatefulWidget {
@@ -31,7 +32,7 @@ class _RegistrarRecebimentoSheetState extends State<RegistrarRecebimentoSheet> {
   final _calcularStatus = CalcularStatusRecebimentoUseCase();
 
   bool _isSaving = false;
-  StatusServico? _previewStatus;
+  ResultadoCalculoStatus? _previewStatus;
 
   final _currencyFormat = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
 

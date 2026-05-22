@@ -7,6 +7,7 @@ import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
+import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:intl/intl.dart';
 
 class RegistrarPlantaoSheet extends StatefulWidget {
@@ -62,22 +63,9 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
     if (picked != null) setState(() => _dataSelecionada = picked);
   }
 
-  double _parseMoeda(String texto) {
-    if (texto.isEmpty) return 0;
-    try {
-      final formatter = NumberFormat.currency(locale: 'pt_BR');
-      return formatter.parse(texto).toDouble();
-    } catch (_) {
-      final limpo = texto
-          .replaceAll(RegExp(r'[^\d,]'), '')
-          .replaceAll(',', '.');
-      return double.tryParse(limpo) ?? 0;
-    }
-  }
-
   Future<void> _salvar() async {
-    final valorHora = _parseMoeda(_valorHoraCtrl.text);
-    final quantidade = _parseMoeda(_quantidadeCtrl.text);
+    final valorHora = parseMoeda(_valorHoraCtrl.text);
+    final quantidade = parseMoeda(_quantidadeCtrl.text);
 
     if (valorHora <= 0 || quantidade <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(

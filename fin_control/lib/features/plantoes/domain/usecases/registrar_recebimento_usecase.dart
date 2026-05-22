@@ -7,7 +7,7 @@ class RegistrarRecebimentoUseCase {
   const RegistrarRecebimentoUseCase(this._calcularStatus);
 
   Servico call(Servico servico, double valorRecebido, {double glosa = 0}) {
-    final novoStatus = _calcularStatus(
+    final resultado = _calcularStatus(
       servico: servico,
       valorRecebido: valorRecebido,
       glosa: glosa,
@@ -23,7 +23,7 @@ class RegistrarRecebimentoUseCase {
       percentualDesconto: servico.percentualDesconto,
       valorRecebidoReal: valorRecebido,
       glosa: glosa,
-      status: novoStatus,
+      status: resultado.status,
       tipoPlantao: servico.tipoPlantao,
       observacoes: servico.observacoes,
     );

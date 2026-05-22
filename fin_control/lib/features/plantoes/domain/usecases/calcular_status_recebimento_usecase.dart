@@ -1,9 +1,16 @@
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 
+class ResultadoCalculoStatus {
+  final StatusServico status;
+  final double diferenca;
+
+  const ResultadoCalculoStatus({required this.status, required this.diferenca});
+}
+
 class CalcularStatusRecebimentoUseCase {
   const CalcularStatusRecebimentoUseCase();
 
-  StatusServico call({
+  ResultadoCalculoStatus call({
     required Servico servico,
     required double valorRecebido,
     required double glosa,
@@ -13,14 +20,36 @@ class CalcularStatusRecebimentoUseCase {
 
     if (valorRecebido > 0) {
       final diferenca = servico.valorLiquidoPrevisto - glosa - valorRecebido;
-      if (diferenca.abs() <= 0.01) return StatusServico.pago;
-      if (diferenca > 0.01) return StatusServico.pagoParcial;
-      return StatusServico.pago; // overpayment → pago
+      if (diferenca.abs() <= 0.01) {
+        return const ResultadoCalculoStatus(
+          status: StatusServico.pago,
+          diferenca: 0,
+        );
+      }
+      if (diferenca > 0.01) {
+        return ResultadoCalculoStatus(
+          status: StatusServico.pagoParcial,
+          diferenca: diferenca,
+        );
+      }
+      // overpayment → pago
+      return const ResultadoCalculoStatus(
+        status: StatusServico.pago,
+        diferenca: 0,
+      );
     }
 
     // valorRecebido == 0 (com ou sem glosa)
     final dataVencimento = servico.data.add(const Duration(days: 30));
-    if (dataVencimento.isBefore(dataReferencia)) return StatusServico.atrasado;
-    return StatusServico.pendente;
+    if (dataVencimento.isBefore(dataReferencia)) {
+      return const ResultadoCalculoStatus(
+        status: StatusServico.atrasado,
+        diferenca: 0,
+      );
+    }
+    return const ResultadoCalculoStatus(
+      status: StatusServico.pendente,
+      diferenca: 0,
+    );
   }
 }

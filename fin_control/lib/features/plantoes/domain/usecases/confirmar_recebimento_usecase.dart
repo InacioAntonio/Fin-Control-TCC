@@ -14,7 +14,7 @@ class ConfirmarRecebimentoUseCase {
     required double glosa,
     String? observacoes,
   }) async {
-    final novoStatus = _calcularStatus(
+    final resultado = _calcularStatus(
       servico: servico,
       valorRecebido: valorRecebido,
       glosa: glosa,
@@ -24,10 +24,10 @@ class ConfirmarRecebimentoUseCase {
       servicoId: servico.id,
       valorRecebidoReal: valorRecebido,
       glosa: glosa,
-      novoStatus: novoStatus,
+      novoStatus: resultado.status,
       observacoes: observacoes,
     );
 
-    return novoStatus;
+    return resultado.status;
   }
 }
