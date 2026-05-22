@@ -31,6 +31,13 @@ import 'package:fin_control/features/plantoes/domain/usecases/registrar_servico_
 import 'package:fin_control/features/dashboard/domain/usecases/obter_resumo_financeiro_usecase.dart';
 import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
 
+import 'package:fin_control/features/financeiro_dashboard/data/datasources/financeiro_dashboard_datasource.dart';
+import 'package:fin_control/features/financeiro_dashboard/data/repositories/financeiro_dashboard_repository_impl.dart';
+import 'package:fin_control/features/financeiro_dashboard/domain/repositories/i_financeiro_dashboard_repository.dart';
+import 'package:fin_control/features/financeiro_dashboard/domain/usecases/buscar_dashboard_usecase.dart';
+import 'package:fin_control/features/financeiro_dashboard/domain/usecases/salvar_meta_usecase.dart';
+import 'package:fin_control/features/financeiro_dashboard/presentation/controllers/financeiro_dashboard_controller.dart';
+
 import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_despesas_usecase.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_plantoes_usecase.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/comparar_meses_usecase.dart';
@@ -172,6 +179,28 @@ void setupDependencies() {
   );
   getIt.registerLazySingleton(
     () => DashboardController(getIt<ObterResumoFinanceiroUseCase>()),
+  );
+
+  // Financeiro Dashboard
+  getIt.registerLazySingleton(
+    () => FinanceiroDashboardDatasource(getIt<SupabaseClient>()),
+  );
+  getIt.registerLazySingleton<IFinanceiroDashboardRepository>(
+    () => FinanceiroDashboardRepositoryImpl(
+      getIt<FinanceiroDashboardDatasource>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => BuscarDashboardUseCase(getIt<IFinanceiroDashboardRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => SalvarMetaUseCase(getIt<IFinanceiroDashboardRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => FinanceiroDashboardController(
+      getIt<BuscarDashboardUseCase>(),
+      getIt<SalvarMetaUseCase>(),
+    ),
   );
 
   // Relatórios

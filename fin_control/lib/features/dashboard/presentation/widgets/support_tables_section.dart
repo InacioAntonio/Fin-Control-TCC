@@ -57,6 +57,13 @@ class SupportTablesSection extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: 16),
+        _buildOutlinedButton(
+          icon: Icons.account_balance_wallet_outlined,
+          label: 'Financeiro',
+          onPressed: () =>
+              Navigator.of(context).pushNamed(AppRoutes.financeiroDashboard),
+        ),
       ],
     );
   }
