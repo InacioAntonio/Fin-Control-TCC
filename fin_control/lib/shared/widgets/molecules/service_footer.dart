@@ -5,11 +5,13 @@ import 'package:fin_control/core/theme/typography.dart';
 class ServiceFooter extends StatelessWidget {
   final double valorBase;
   final VoidCallback? onRegistrarReceita;
+  final VoidCallback? onVerPendentes;
 
   const ServiceFooter({
     super.key,
     required this.valorBase,
     this.onRegistrarReceita,
+    this.onVerPendentes,
   });
 
   @override
@@ -50,49 +52,94 @@ class ServiceFooter extends StatelessWidget {
               ),
             ],
           ),
-          // Botão Registrar Receita
-          Container(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.gradStart, AppColors.gradEnd],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onRegistrarReceita,
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.add_circle_outline,
-                        color: AppColors.onPrimary,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Registrar Receita',
-                        style: AppTypography.label.copyWith(
-                          color: AppColors.onPrimary,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+          // Botões de ação
+          Row(
+            children: [
+              if (onVerPendentes != null) ...[
+                _buildVerPendentesButton(),
+                const SizedBox(width: 8),
+              ],
+              _buildRegistrarReceitaButton(),
+            ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildVerPendentesButton() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onVerPendentes,
+          borderRadius: BorderRadius.circular(8),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                Icon(Icons.schedule, color: AppColors.pendenteText, size: 18),
+                SizedBox(width: 6),
+                Text(
+                  'Pendentes',
+                  style: TextStyle(
+                    color: AppColors.onSurface,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRegistrarReceitaButton() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.gradStart, AppColors.gradEnd],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onRegistrarReceita,
+          borderRadius: BorderRadius.circular(8),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.add_circle_outline,
+                  color: AppColors.onPrimary,
+                  size: 18,
+                ),
+                SizedBox(width: 8),
+                Text(
+                  'Receita',
+                  style: TextStyle(
+                    color: AppColors.onPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

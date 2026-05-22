@@ -36,18 +36,22 @@ class AppColors {
   static const Color surfaceTint = Color(0xFF005cba);
   static const Color surfaceDim = Color(0xFFd9dadb);
   static const Color surfaceBright = Color(0xFFf8f9fa);
-  
+
   // Custom Gradients/Specifics
   static const Color gradStart = Color(0xFF005AB6);
   static const Color gradEnd = Color(0xFF1D73DC);
-  
+
   // Aliases for retro-compatibility if needed
   static const Color primaryText = onSurface;
   static const Color secondaryText = outline;
   static const Color pendenteBg = tertiaryContainer;
-  static const Color pendenteText = onTertiaryContainer; // Using closest
+  static const Color pendenteText = onTertiaryContainer;
   static const Color pagoBg = secondaryContainer;
   static const Color pagoText = onSecondaryContainer;
   static const Color divergenteBg = errorContainer;
   static const Color divergenteText = onErrorContainer;
+  static const Color pagoParcialBg = Color(0xFFFFF3E0);
+  static const Color pagoParcialText = Color(0xFFE65100);
+  static const Color atrasadoBg = Color(0xFFFFEBEE);
+  static const Color atrasadoText = Color(0xFFC62828);
 }

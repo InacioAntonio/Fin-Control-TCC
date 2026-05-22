@@ -1,4 +1,5 @@
 import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/core/router/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fin_control/core/theme/colors.dart';
@@ -9,11 +10,11 @@ import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_
 import 'package:fin_control/features/plantoes/domain/usecases/create_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/update_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/delete_tipo_servico_usecase.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/registrar_servico_usecase.dart';
 import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/service_card.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/registrar_plantao_sheet.dart';
 
 class TiposServicoPage extends StatefulWidget {
   const TiposServicoPage({super.key});
@@ -25,7 +26,6 @@ class TiposServicoPage extends StatefulWidget {
 class _TiposServicoPageState extends State<TiposServicoPage> {
   final _getTiposServico = getIt<GetTiposServicoUseCase>();
   final _deleteTipoServico = getIt<DeleteTipoServicoUseCase>();
-  final _registrarServico = getIt<RegistrarServicoUseCase>();
 
   String get _userId {
     final user = Supabase.instance.client.auth.currentUser;
@@ -200,130 +200,31 @@ class _TiposServicoPageState extends State<TiposServicoPage> {
       onEdit: () => _showEditModal(t),
       onDelete: () => _delete(t.id),
       onRegistrarReceita: () => _showRegistrarReceitaModal(t),
+      onVerPendentes: () => _onVerPendentes(t),
     );
   }
 
-  void _showRegistrarReceitaModal(TipoServico tipo) {
-    final valorCtrl = TextEditingController(
-      text: tipo.valorServico.toStringAsFixed(2),
-    );
-    final quantidadeCtrl = TextEditingController(text: '1');
+  void _onVerPendentes(TipoServico tipo) {
+    Navigator.pushNamed(
+      context,
+      AppRoutes.plantoesPendentes,
+      arguments: tipo,
+    ).then((_) => _loadTipos());
+  }
 
+  void _showRegistrarReceitaModal(TipoServico tipo) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surfaceContainerLowest,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          left: 24,
-          right: 24,
-          top: 24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Registrar Receita',
-              style: AppTypography.headline.copyWith(
-                fontSize: 20,
-                color: AppColors.onSurface,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              tipo.nome,
-              style: AppTypography.body.copyWith(
-                color: AppColors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 24),
-            ClinicalTextField(
-              controller: quantidadeCtrl,
-              hintText: 'Quantidade (ex: horas, sessões)',
-              icon: Icons.numbers,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              ],
-            ),
-            const SizedBox(height: 16),
-            ClinicalTextField(
-              controller: valorCtrl,
-              hintText: 'Valor recebido (R\$)',
-              icon: Icons.attach_money,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              ],
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () async {
-                final valor = double.tryParse(
-                  valorCtrl.text.replaceAll(',', '.'),
-                );
-                final qtd = double.tryParse(
-                  quantidadeCtrl.text.replaceAll(',', '.'),
-                );
-                if (valor == null || qtd == null || qtd <= 0) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('Preencha valores válidos')),
-                  );
-                  return;
-                }
-                try {
-                  await _registrarServico(
-                    tipoServico: tipo,
-                    valorRecebido: valor,
-                    quantidade: qtd,
-                  );
-                  // Invalida o cache do Dashboard para refletir os novos dados
-                  if (getIt.isRegistered<DashboardController>()) {
-                    getIt<DashboardController>().reset();
-                  }
-                  if (ctx.mounted) {
-                    Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Receita de R\$ ${valor.toStringAsFixed(2)} registrada!',
-                        ),
-                        backgroundColor: AppColors.secondary,
-                      ),
-                    );
-                  }
-                } catch (e) {
-                  if (ctx.mounted) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(
-                      SnackBar(content: Text('Erro ao registrar: $e')),
-                    );
-                  }
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                'Confirmar Receita',
-                style: AppTypography.label.copyWith(color: AppColors.onPrimary),
-              ),
-            ),
-            const SizedBox(height: 24),
-          ],
-        ),
+      backgroundColor: Colors.transparent,
+      builder: (_) => RegistrarPlantaoSheet(
+        tipoServico: tipo,
+        onSalvo: () {
+          _loadTipos();
+          if (getIt.isRegistered<DashboardController>()) {
+            getIt<DashboardController>().reset();
+          }
+        },
       ),
     );
   }

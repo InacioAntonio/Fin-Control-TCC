@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/features/plantoes/presentation/extensions/status_servico_extension.dart';
 
 class StatusBadge extends StatelessWidget {
   final StatusServico status;
@@ -10,28 +10,9 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color bg;
-    Color text;
-    String label;
-
-    switch (status) {
-      case StatusServico.pago:
-        bg = AppColors.pagoBg;
-        text = AppColors.pagoText;
-        label = 'Pago';
-        break;
-      case StatusServico.divergente:
-        bg = AppColors.divergenteBg;
-        text = AppColors.divergenteText;
-        label = 'Divergente';
-        break;
-      case StatusServico.pendente:
-      case StatusServico.cancelado:
-        bg = AppColors.pendenteBg;
-        text = AppColors.pendenteText;
-        label = 'Pendente';
-        break;
-    }
+    final bg = status.bgColor;
+    final text = status.textColor;
+    final label = status.label;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),

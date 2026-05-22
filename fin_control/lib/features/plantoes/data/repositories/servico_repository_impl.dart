@@ -19,6 +19,21 @@ class ServicoRepositoryImpl implements IServicoRepository {
   }
 
   @override
+  Future<List<Servico>> buscarPendentesPorTipo(
+    String usuarioId,
+    String tipoServicoId,
+  ) async {
+    final response = await _client
+        .from('servico')
+        .select('*, tipo:tipo_servico(*)')
+        .eq('usuario_id', usuarioId)
+        .eq('tipo_servico_id', tipoServicoId)
+        .eq('status', 'PENDENTE');
+
+    return _converter(response);
+  }
+
+  @override
   Future<void> registrar(Servico servico) async {
     final model = _criarModelo(servico);
     await _client.from('servico').insert(model.toJson());
@@ -33,10 +48,27 @@ class ServicoRepositoryImpl implements IServicoRepository {
     await _client
         .from('servico')
         .update({
-          'status': novo.name.toUpperCase(),
+          'status': ServicoModel.statusToDb(novo),
           'valor_recebido_real': valor,
         })
         .eq('id', id);
+  }
+
+  @override
+  Future<void> atualizarRecebimento({
+    required String servicoId,
+    required double valorRecebidoReal,
+    required double glosa,
+    required StatusServico novoStatus,
+    String? observacoes,
+  }) async {
+    final data = <String, dynamic>{
+      'valor_recebido_real': valorRecebidoReal,
+      'glosa': glosa,
+      'status': ServicoModel.statusToDb(novoStatus),
+    };
+    if (observacoes != null) data['observacoes'] = observacoes;
+    await _client.from('servico').update(data).eq('id', servicoId);
   }
 
   List<Servico> _converter(List<dynamic> data) {
@@ -51,8 +83,12 @@ class ServicoRepositoryImpl implements IServicoRepository {
       data: servico.data,
       valorHora: servico.valorHora,
       quantidade: servico.quantidade,
+      percentualDesconto: servico.percentualDesconto,
       valorRecebidoReal: servico.valorRecebidoReal,
+      glosa: servico.glosa,
       status: servico.status,
+      tipoPlantao: servico.tipoPlantao,
+      observacoes: servico.observacoes,
     );
   }
 }

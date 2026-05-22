@@ -10,6 +10,7 @@ class ServiceCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback? onRegistrarReceita;
+  final VoidCallback? onVerPendentes;
 
   const ServiceCard({
     super.key,
@@ -17,6 +18,7 @@ class ServiceCard extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     this.onRegistrarReceita,
+    this.onVerPendentes,
   });
 
   @override
@@ -83,10 +85,11 @@ class ServiceCard extends StatelessWidget {
 
                 const SizedBox(height: 24),
 
-                // Footer com valor e botão
+                // Footer com valor e botões
                 ServiceFooter(
                   valorBase: tipoServico.valorServico,
                   onRegistrarReceita: onRegistrarReceita,
+                  onVerPendentes: onVerPendentes,
                 ),
               ],
             ),

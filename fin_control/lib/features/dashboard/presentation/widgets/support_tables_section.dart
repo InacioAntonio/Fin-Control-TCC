@@ -16,7 +16,8 @@ class SupportTablesSection extends StatelessWidget {
               child: _buildOutlinedButton(
                 icon: Icons.work_outline,
                 label: 'Serviços',
-                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.plantoes),
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.plantoes),
               ),
             ),
             const SizedBox(width: 16),
@@ -24,20 +25,37 @@ class SupportTablesSection extends StatelessWidget {
               child: _buildOutlinedButton(
                 icon: Icons.label_outline,
                 label: 'Categorias',
-                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.despesasCategorias),
+                onPressed: () => Navigator.of(
+                  context,
+                ).pushNamed(AppRoutes.despesasCategorias),
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: _buildOutlinedButton(
-            icon: Icons.receipt_long_outlined,
-            label: 'Gerenciar Despesas',
-            foregroundColor: AppColors.error,
-            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.despesas),
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: _buildOutlinedButton(
+                icon: Icons.receipt_long_outlined,
+                label: 'Despesas',
+                foregroundColor: AppColors.error,
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.despesas),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: _buildOutlinedButton(
+                icon: Icons.schedule,
+                label: 'Pendentes',
+                foregroundColor: AppColors.tertiary,
+                onPressed: () => Navigator.of(
+                  context,
+                ).pushNamed(AppRoutes.plantoesPendentes),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -58,12 +76,8 @@ class SupportTablesSection extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 12),
         foregroundColor: color,
-        side: BorderSide(
-          color: color.withValues(alpha: 0.3),
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        side: BorderSide(color: color.withValues(alpha: 0.3)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
   }

@@ -9,8 +9,12 @@ class ServicoModel extends Servico {
     required super.data,
     required super.valorHora,
     required super.quantidade,
+    super.percentualDesconto,
     required super.valorRecebidoReal,
+    super.glosa,
     required super.status,
+    super.tipoPlantao,
+    super.observacoes,
   });
 
   factory ServicoModel.fromJson(Map<String, dynamic> json) {
@@ -21,14 +25,26 @@ class ServicoModel extends Servico {
       data: DateTime.parse(json['data'] as String),
       valorHora: (json['valor_hora'] as num).toDouble(),
       quantidade: (json['quantidade'] as num).toDouble(),
+      percentualDesconto: (json['percentual_desconto'] as num?)?.toInt() ?? 0,
       valorRecebidoReal:
           (json['valor_recebido_real'] as num?)?.toDouble() ?? 0.0,
-      status: StatusServico.values.firstWhere(
-        (e) =>
-            e.name.toLowerCase() == (json['status'] as String?)?.toLowerCase(),
-        orElse: () => StatusServico.pendente,
-      ),
+      glosa: (json['glosa'] as num?)?.toDouble() ?? 0.0,
+      status: _parseStatus(json['status'] as String?),
+      tipoPlantao: TipoPlantaoLabel.fromDb(json['tipo_plantao'] as String?),
+      observacoes: json['observacoes'] as String?,
     );
+  }
+
+  static StatusServico _parseStatus(String? raw) {
+    const map = {
+      'PENDENTE': StatusServico.pendente,
+      'PAGO': StatusServico.pago,
+      'PAGO_PARCIAL': StatusServico.pagoParcial,
+      'ATRASADO': StatusServico.atrasado,
+      'CANCELADO': StatusServico.cancelado,
+      'DIVERGENTE': StatusServico.divergente,
+    };
+    return map[raw?.toUpperCase()] ?? StatusServico.pendente;
   }
 
   Map<String, dynamic> toJson() {
@@ -38,13 +54,25 @@ class ServicoModel extends Servico {
       'data': data.toIso8601String(),
       'valor_hora': valorHora,
       'quantidade': quantidade,
+      'percentual_desconto': percentualDesconto,
       'valor_recebido_real': valorRecebidoReal,
-      'status': status.name.toUpperCase(),
+      'glosa': glosa,
+      'status': statusToDb(status),
+      if (tipoPlantao != null) 'tipo_plantao': tipoPlantao!.dbValue,
+      if (observacoes != null) 'observacoes': observacoes,
     };
-    // Só inclui id se não for vazio (novo registro: Supabase gera UUID)
     if (id.isNotEmpty) {
       json['id'] = id;
     }
     return json;
   }
+
+  static String statusToDb(StatusServico s) => const {
+    StatusServico.pendente: 'PENDENTE',
+    StatusServico.pago: 'PAGO',
+    StatusServico.pagoParcial: 'PAGO_PARCIAL',
+    StatusServico.atrasado: 'ATRASADO',
+    StatusServico.cancelado: 'CANCELADO',
+    StatusServico.divergente: 'DIVERGENTE',
+  }[s]!;
 }

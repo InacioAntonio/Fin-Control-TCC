@@ -42,6 +42,12 @@ import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_
 import 'package:fin_control/features/plantoes/domain/usecases/create_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/update_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/delete_tipo_servico_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/buscar_pendentes_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/buscar_pendentes_por_tipo_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/registrar_recebimento_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
 
 final getIt = GetIt.instance;
 
@@ -135,6 +141,23 @@ void setupDependencies() {
   );
   getIt.registerLazySingleton(
     () => RegistrarServicoUseCase(getIt<IServicoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => BuscarPendentesUseCase(getIt<IServicoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => BuscarPendentesPorTipoUseCase(getIt<IServicoRepository>()),
+  );
+  getIt.registerLazySingleton(() => RegistrarRecebimentoUseCase());
+  getIt.registerLazySingleton(() => CalcularStatusRecebimentoUseCase());
+  getIt.registerLazySingleton(
+    () => ConfirmarRecebimentoUseCase(
+      getIt<IServicoRepository>(),
+      getIt<CalcularStatusRecebimentoUseCase>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => RegistrarPlantaoUseCase(getIt<IServicoRepository>()),
   );
 
   // Dashboard

@@ -4,8 +4,12 @@ import 'package:fin_control/features/auth/presentation/pages/register_page.dart'
 import 'package:fin_control/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:fin_control/features/despesas/presentation/pages/despesas_page.dart';
 import 'package:fin_control/features/despesas/presentation/pages/categorias_page.dart';
+import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
+import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/features/plantoes/presentation/pages/registrar_recebimento_page.dart';
 import 'package:fin_control/features/plantoes/presentation/pages/tipos_servico_page.dart';
 import 'package:fin_control/features/plantoes/presentation/pages/divergencias_page.dart';
+import 'package:fin_control/features/plantoes/presentation/pages/plantoes_pendentes_page.dart';
 import 'package:fin_control/features/relatorios/presentation/pages/relatorios_page.dart';
 
 abstract class AppRoutes {
@@ -15,6 +19,8 @@ abstract class AppRoutes {
   static const despesas = '/despesas';
   static const despesasCategorias = '/despesas/categorias';
   static const plantoes = '/plantoes';
+  static const plantoesPendentes = '/plantoes/pendentes';
+  static const registrarRecebimento = '/plantoes/registrar-recebimento';
   static const plantoesDivergencias = '/plantoes/divergencias';
   static const relatorios = '/relatorios';
 }
@@ -34,6 +40,25 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const CategoriasPage());
       case AppRoutes.plantoes:
         return MaterialPageRoute(builder: (_) => const TiposServicoPage());
+      case AppRoutes.registrarRecebimento:
+        final args = settings.arguments;
+        if (args is! Servico) {
+          return MaterialPageRoute(
+            builder: (_) => const Scaffold(
+              body: Center(child: Text('Erro: serviço não informado')),
+            ),
+          );
+        }
+        return MaterialPageRoute(
+          builder: (_) => RegistrarRecebimentoPage(servico: args),
+        );
+      case AppRoutes.plantoesPendentes:
+        final tipoServico = settings.arguments is TipoServico
+            ? settings.arguments as TipoServico
+            : null;
+        return MaterialPageRoute(
+          builder: (_) => PlantoesPendentesPage(tipoServico: tipoServico),
+        );
       case AppRoutes.plantoesDivergencias:
         return MaterialPageRoute(builder: (_) => const DivergenciasPage());
       case AppRoutes.relatorios:
