@@ -21,24 +21,30 @@ class ServicoModel extends Servico {
       data: DateTime.parse(json['data'] as String),
       valorHora: (json['valor_hora'] as num).toDouble(),
       quantidade: (json['quantidade'] as num).toDouble(),
-      valorRecebidoReal: (json['valor_recebido_real'] as num).toDouble(),
+      valorRecebidoReal:
+          (json['valor_recebido_real'] as num?)?.toDouble() ?? 0.0,
       status: StatusServico.values.firstWhere(
-        (e) => e.name == json['status'],
+        (e) =>
+            e.name.toLowerCase() == (json['status'] as String?)?.toLowerCase(),
         orElse: () => StatusServico.pendente,
       ),
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
+    final json = <String, dynamic>{
       'usuario_id': usuarioId,
-      'tipo_id': tipo.id,
+      'tipo_servico_id': tipo.id,
       'data': data.toIso8601String(),
       'valor_hora': valorHora,
       'quantidade': quantidade,
       'valor_recebido_real': valorRecebidoReal,
-      'status': status.name,
+      'status': status.name.toUpperCase(),
     };
+    // Só inclui id se não for vazio (novo registro: Supabase gera UUID)
+    if (id.isNotEmpty) {
+      json['id'] = id;
+    }
+    return json;
   }
 }

@@ -26,6 +26,7 @@ import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repo
 import 'package:fin_control/features/plantoes/data/repositories/servico_repository_impl.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_servicos_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/registrar_servico_usecase.dart';
 
 import 'package:fin_control/features/dashboard/domain/usecases/obter_resumo_financeiro_usecase.dart';
 import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
@@ -131,6 +132,9 @@ void setupDependencies() {
   );
   getIt.registerLazySingleton(
     () => ObterPlantoesMensaisUseCase(getIt<BuscarServicosUseCase>()),
+  );
+  getIt.registerLazySingleton(
+    () => RegistrarServicoUseCase(getIt<IServicoRepository>()),
   );
 
   // Dashboard

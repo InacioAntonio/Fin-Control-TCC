@@ -32,7 +32,10 @@ class ServicoRepositoryImpl implements IServicoRepository {
   ) async {
     await _client
         .from('servico')
-        .update({'status': novo.name, 'valor_recebido_real': valor})
+        .update({
+          'status': novo.name.toUpperCase(),
+          'valor_recebido_real': valor,
+        })
         .eq('id', id);
   }
 

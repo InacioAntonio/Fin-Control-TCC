@@ -11,6 +11,7 @@ import 'package:fin_control/features/despesas/domain/usecases/get_categorias_use
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_summary_card.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_expense_card.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_form_widget.dart';
+import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DespesasPage extends StatefulWidget {
@@ -68,8 +69,15 @@ class _DespesasPageState extends State<DespesasPage>
     }
   }
 
+  void _invalidarDashboardCache() {
+    if (getIt.isRegistered<DashboardController>()) {
+      getIt<DashboardController>().reset();
+    }
+  }
+
   Future<void> _loadDespesas() async {
     setState(() => _isLoading = true);
+    _invalidarDashboardCache();
     try {
       final data = await _listarDespesas(_userId);
       setState(() {

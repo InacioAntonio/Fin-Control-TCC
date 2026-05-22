@@ -33,7 +33,21 @@ class DashboardController extends ChangeNotifier {
   DashboardState _state = const DashboardStateLoading();
   DashboardState get state => _state;
 
+  /// ID do usuário cujos dados estão carregados no estado atual
+  String? _usuarioIdAtual;
+  String? get usuarioIdAtual => _usuarioIdAtual;
+
   DashboardController(this._obterResumo);
+
+  /// Reseta o estado do controller (deve ser chamado no logout)
+  void reset() {
+    _state = const DashboardStateLoading();
+    _usuarioIdAtual = null;
+    notifyListeners();
+  }
+
+  /// Verifica se os dados pertencem ao usuário informado
+  bool dadosPertencem(String usuarioId) => _usuarioIdAtual == usuarioId;
 
   /// Adiciona listener apenas se ainda não estiver registrado (evita duplicatas)
   void addUniqueListener(VoidCallback listener) {
@@ -51,6 +65,7 @@ class DashboardController extends ChangeNotifier {
 
   Future<void> carregarResumo(String usuarioId) async {
     _state = const DashboardStateLoading();
+    _usuarioIdAtual = usuarioId;
     notifyListeners();
 
     try {

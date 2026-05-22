@@ -41,6 +41,10 @@ class RelatoriosController extends ChangeNotifier {
   RelatoriosState _state = const RelatoriosStateLoading();
   RelatoriosState get state => _state;
 
+  /// ID do usuário cujos dados estão carregados no estado atual
+  String? _usuarioIdAtual;
+  String? get usuarioIdAtual => _usuarioIdAtual;
+
   DateTime _mesSelecionado = DateTime.now();
   DateTime get mesSelecionado => _mesSelecionado;
 
@@ -51,6 +55,17 @@ class RelatoriosController extends ChangeNotifier {
   }) : _gerarRelatorioDespesas = gerarRelatorioDespesas,
        _gerarRelatorioPlantoes = gerarRelatorioPlantoes,
        _compararMeses = compararMeses;
+
+  /// Reseta o estado do controller (deve ser chamado no logout)
+  void reset() {
+    _state = const RelatoriosStateLoading();
+    _usuarioIdAtual = null;
+    _mesSelecionado = DateTime.now();
+    notifyListeners();
+  }
+
+  /// Verifica se os dados pertencem ao usuário informado
+  bool dadosPertencem(String usuarioId) => _usuarioIdAtual == usuarioId;
 
   /// Adiciona listener apenas se ainda não estiver registrado (evita duplicatas)
   void addUniqueListener(VoidCallback listener) {
@@ -73,6 +88,7 @@ class RelatoriosController extends ChangeNotifier {
 
   Future<void> carregarRelatorios(String usuarioId) async {
     _state = const RelatoriosStateLoading();
+    _usuarioIdAtual = usuarioId;
     notifyListeners();
 
     try {

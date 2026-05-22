@@ -31,16 +31,12 @@ class _RelatoriosPageState extends State<RelatoriosPage>
     super.initState();
     _controller = getIt<RelatoriosController>();
     _controller.addUniqueListener(_onStateChanged);
-    // Só carrega dados se ainda não foram carregados
-    if (_controller.state is RelatoriosStateLoading) {
-      _carregarDados();
-    }
+    _verificarECarregarDados();
   }
 
   @override
   void dispose() {
     _controller.removeUniqueListener(_onStateChanged);
-    // Não chama dispose no controller pois é singleton
     super.dispose();
   }
 
@@ -48,22 +44,22 @@ class _RelatoriosPageState extends State<RelatoriosPage>
     if (mounted) setState(() {});
   }
 
-  Future<void> _carregarDados() async {
+  Future<void> _verificarECarregarDados() async {
     final usuario = await _getUsuarioAtual();
-
     if (usuario == null) {
-      if (mounted) {
-        Navigator.of(context).pushReplacementNamed(AppRoutes.login);
-      }
+      if (mounted) Navigator.of(context).pushReplacementNamed(AppRoutes.login);
       return;
     }
-
-    await _controller.carregarRelatorios(usuario.id);
+    // Recarrega se estado é loading OU se os dados não pertencem ao usuário atual
+    if (_controller.state is RelatoriosStateLoading ||
+        !_controller.dadosPertencem(usuario.id)) {
+      await _controller.carregarRelatorios(usuario.id);
+    }
   }
 
   void _mudarMes(DateTime mes) {
     _controller.selecionarMes(mes);
-    _carregarDados();
+    _verificarECarregarDados();
   }
 
   @override
@@ -86,7 +82,7 @@ class _RelatoriosPageState extends State<RelatoriosPage>
       RelatoriosStateLoading() => const LoadingView(),
       RelatoriosStateFailure(:final message) => ErrorView(
         message: message,
-        onRetry: _carregarDados,
+        onRetry: _verificarECarregarDados,
       ),
       RelatoriosStateSuccess(:final relatorioDespesas, :final relatorioPlantoes)
           when relatorioDespesas != null && relatorioPlantoes != null =>

@@ -13,8 +13,9 @@ class SupabaseCategoriaRepository implements CategoriaDespesaRepository {
     final response = await _client
         .from('categoria_despesa')
         .select()
-        .eq('usuario_id', usuarioId)
-        .order('created_at', ascending: false);
+        .or('usuario_id.eq.$usuarioId,usuario_id.is.null')
+        .order('is_sistema', ascending: true)
+        .order('nome', ascending: true);
 
     return response
         .map((json) => CategoriaDespesaModel.fromJson(json))

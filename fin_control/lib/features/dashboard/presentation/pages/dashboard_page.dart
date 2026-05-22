@@ -33,9 +33,19 @@ class _DashboardPageState extends State<DashboardPage>
     super.initState();
     _controller = getIt<DashboardController>();
     _controller.addUniqueListener(_onStateChanged);
-    // Só carrega dados se ainda não foram carregados
-    if (_controller.state is DashboardStateLoading) {
-      _carregarDados();
+    _verificarECarregarDados();
+  }
+
+  Future<void> _verificarECarregarDados() async {
+    final usuario = await _getUsuarioAtual();
+    if (usuario == null) {
+      if (mounted) Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+      return;
+    }
+    // Recarrega se estado é loading OU se os dados não pertencem ao usuário atual
+    if (_controller.state is DashboardStateLoading ||
+        !_controller.dadosPertencem(usuario.id)) {
+      await _controller.carregarResumo(usuario.id);
     }
   }
 
@@ -48,19 +58,6 @@ class _DashboardPageState extends State<DashboardPage>
 
   void _onStateChanged() {
     if (mounted) setState(() {});
-  }
-
-  Future<void> _carregarDados() async {
-    final usuario = await _getUsuarioAtual();
-
-    if (usuario == null) {
-      if (mounted) {
-        Navigator.of(context).pushReplacementNamed(AppRoutes.login);
-      }
-      return;
-    }
-
-    await _controller.carregarResumo(usuario.id);
   }
 
   @override
@@ -83,7 +80,7 @@ class _DashboardPageState extends State<DashboardPage>
       DashboardStateLoading() => const LoadingView(),
       DashboardStateFailure(:final message) => ErrorView(
         message: message,
-        onRetry: _carregarDados,
+        onRetry: _verificarECarregarDados,
       ),
       DashboardStateEmpty() => const EmptyView(),
       DashboardStateSuccess(:final resumo) => _buildSuccessContent(resumo),

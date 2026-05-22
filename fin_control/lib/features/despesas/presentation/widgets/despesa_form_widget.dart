@@ -132,14 +132,6 @@ class _DespesaFormWidgetState extends State<DespesaFormWidget> {
     }
   }
 
-  // Recarrega categorias se necessário (ex: após criar nova categoria)
-  Future<void> _recarregarCategorias() async {
-    if (widget.categorias != null) {
-      // Se vieram de fora, recarrega do servidor
-      await _loadCategorias();
-    }
-  }
-
   String? _resolverCategoriaId(
     List<CategoriaDespesa> categorias,
     String descricao,
@@ -293,7 +285,7 @@ class _DespesaFormWidgetState extends State<DespesaFormWidget> {
 
     return DropdownButtonFormField<String>(
       key: ValueKey('cat_$_categoriaIdSelecionada'),
-      value: _categoriaIdSelecionada,
+      initialValue: _categoriaIdSelecionada,
       decoration: InputDecoration(
         labelText: 'Categoria',
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

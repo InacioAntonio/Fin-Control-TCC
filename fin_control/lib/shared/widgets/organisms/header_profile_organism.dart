@@ -4,6 +4,7 @@ import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/features/auth/domain/usecases/sign_out_usecase.dart';
+import 'package:fin_control/core/session/session_manager.dart';
 import 'dart:ui';
 
 class HeaderProfileOrganism extends StatelessWidget {
@@ -32,6 +33,8 @@ class HeaderProfileOrganism extends StatelessWidget {
     );
 
     if (confirmed == true) {
+      // Limpa todos os dados em cache antes de deslogar
+      SessionManager.resetAllControllers();
       await _signOut();
       if (context.mounted) {
         Navigator.of(
