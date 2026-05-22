@@ -9,13 +9,18 @@ class CalcularStatusRecebimentoUseCase {
     required double glosa,
     DateTime? hoje,
   }) {
-    final diferenca = servico.valorLiquidoPrevisto - glosa - valorRecebido;
+    final dataReferencia = hoje ?? DateTime.now();
 
-    if (diferenca.abs() <= 0.01) return StatusServico.pago;
-    if (diferenca < -0.01) return StatusServico.pago; // overpayment → pago
-    if (valorRecebido > 0) return StatusServico.pagoParcial;
+    if (valorRecebido > 0) {
+      final diferenca = servico.valorLiquidoPrevisto - glosa - valorRecebido;
+      if (diferenca.abs() <= 0.01) return StatusServico.pago;
+      if (diferenca > 0.01) return StatusServico.pagoParcial;
+      return StatusServico.pago; // overpayment → pago
+    }
 
-    // TODO: Implementar atrasado quando dataVencimento for adicionada à entidade
+    // valorRecebido == 0 (com ou sem glosa)
+    final dataVencimento = servico.data.add(const Duration(days: 30));
+    if (dataVencimento.isBefore(dataReferencia)) return StatusServico.atrasado;
     return StatusServico.pendente;
   }
 }

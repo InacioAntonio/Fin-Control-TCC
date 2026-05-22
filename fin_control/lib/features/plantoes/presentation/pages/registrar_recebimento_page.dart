@@ -42,11 +42,14 @@ class _RegistrarRecebimentoPageState extends State<RegistrarRecebimentoPage> {
 
   double _parseMoeda(String texto) {
     if (texto.isEmpty) return 0;
-    final limpo = texto.replaceAll(RegExp(r'[R$\s]'), '');
     try {
-      return NumberFormat.decimalPattern('pt_BR').parse(limpo).toDouble();
+      final formatter = NumberFormat.currency(locale: 'pt_BR');
+      return formatter.parse(texto).toDouble();
     } catch (_) {
-      return 0;
+      final limpo = texto
+          .replaceAll(RegExp(r'[^\d,]'), '')
+          .replaceAll(',', '.');
+      return double.tryParse(limpo) ?? 0;
     }
   }
 

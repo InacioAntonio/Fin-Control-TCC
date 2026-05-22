@@ -78,15 +78,31 @@ void main() {
     });
 
     test(
-      'retorna PENDENTE quando valorRecebido == 0 (atrasado requer dataVencimento)',
+      'retorna ATRASADO quando valorRecebido == 0 e passou 30 dias do servico',
       () {
-        final s = _criarServico();
+        final s = _criarServico(); // data = 2024-10-14
         expect(
           useCase(
             servico: s,
             valorRecebido: 0,
             glosa: 0,
-            hoje: DateTime(2024, 10, 15),
+            hoje: DateTime(2024, 11, 15), // > 30 dias após o plantão
+          ),
+          StatusServico.atrasado,
+        );
+      },
+    );
+
+    test(
+      'retorna PENDENTE quando valorRecebido == 0 e ainda nao passou 30 dias',
+      () {
+        final s = _criarServico(); // data = 2024-10-14
+        expect(
+          useCase(
+            servico: s,
+            valorRecebido: 0,
+            glosa: 0,
+            hoje: DateTime(2024, 10, 20), // < 30 dias após o plantão
           ),
           StatusServico.pendente,
         );
@@ -109,5 +125,37 @@ void main() {
         StatusServico.pago,
       );
     });
+
+    test(
+      'retorna PENDENTE quando glosa > 0 mas valorRecebido == 0 (dentro de 30 dias)',
+      () {
+        final s = _criarServico();
+        expect(
+          useCase(
+            servico: s,
+            valorRecebido: 0,
+            glosa: 200,
+            hoje: DateTime(2024, 10, 20),
+          ),
+          StatusServico.pendente,
+        );
+      },
+    );
+
+    test(
+      'retorna ATRASADO quando glosa > 0 mas valorRecebido == 0 (apos 30 dias)',
+      () {
+        final s = _criarServico(); // data = 2024-10-14
+        expect(
+          useCase(
+            servico: s,
+            valorRecebido: 0,
+            glosa: 200,
+            hoje: DateTime(2024, 11, 20), // > 30 dias
+          ),
+          StatusServico.atrasado,
+        );
+      },
+    );
   });
 }
