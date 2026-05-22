@@ -54,17 +54,19 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
       } else {
         data = await _buscarPendentes(usuario.id);
       }
-      if (mounted)
+      if (mounted) {
         setState(() {
           _pendentes = data;
           _isLoading = false;
         });
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _erro = e.toString();
           _isLoading = false;
         });
+      }
     }
   }
 
@@ -109,8 +111,9 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
 
   Widget _buildBody() {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
-    if (_erro != null)
+    if (_erro != null) {
       return _ErrorSection(erro: _erro!, onRetry: _loadPendentes);
+    }
     if (_pendentes.isEmpty) return const _EmptySection();
 
     final grupos = _agruparPorMes(_pendentes);

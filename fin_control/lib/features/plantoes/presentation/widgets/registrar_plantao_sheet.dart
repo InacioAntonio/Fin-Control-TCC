@@ -6,19 +6,17 @@ import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_usecase.dart';
+import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:intl/intl.dart';
 
 class RegistrarPlantaoSheet extends StatefulWidget {
-  final TipoServico tipoServico;
-  final VoidCallback onSalvo;
+  final TipoServico? tipoServico;
+  final VoidCallback? onSalvo;
 
-  const RegistrarPlantaoSheet({
-    super.key,
-    required this.tipoServico,
-    required this.onSalvo,
-  });
+  const RegistrarPlantaoSheet({super.key, this.tipoServico, this.onSalvo});
 
   @override
   State<RegistrarPlantaoSheet> createState() => _RegistrarPlantaoSheetState();
@@ -26,6 +24,8 @@ class RegistrarPlantaoSheet extends StatefulWidget {
 
 class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
   final _registrarPlantao = getIt<RegistrarPlantaoUseCase>();
+  final _getTiposServico = getIt<GetTiposServicoUseCase>();
+  final _getUsuarioAtual = getIt<GetUsuarioAtualUseCase>();
 
   late final TextEditingController _valorHoraCtrl;
   late final TextEditingController _quantidadeCtrl;
@@ -33,15 +33,51 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
 
   DateTime _dataSelecionada = DateTime.now();
   TipoPlantao? _tipoPlantao;
+  TipoServico? _tipoSelecionado;
+  List<TipoServico> _tiposDisponiveis = [];
   bool _isSaving = false;
+  bool _isLoadingTipos = false;
 
   @override
   void initState() {
     super.initState();
+    _tipoSelecionado = widget.tipoServico;
     _valorHoraCtrl = TextEditingController(
-      text: widget.tipoServico.valorServico.toStringAsFixed(2),
+      text: _tipoSelecionado?.valorServico.toStringAsFixed(2) ?? '',
     );
     _quantidadeCtrl = TextEditingController(text: '12');
+    if (widget.tipoServico == null) {
+      _carregarTiposServico();
+    }
+  }
+
+  Future<void> _carregarTiposServico() async {
+    setState(() => _isLoadingTipos = true);
+    try {
+      final usuario = await _getUsuarioAtual();
+      if (usuario == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Usuário não autenticado')),
+          );
+        }
+        return;
+      }
+      final tipos = await _getTiposServico(usuario.id);
+      if (mounted) {
+        setState(() {
+          _tiposDisponiveis = tipos;
+          _isLoadingTipos = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoadingTipos = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro ao carregar hospitais: $e')),
+        );
+      }
+    }
   }
 
   @override
@@ -64,6 +100,16 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
   }
 
   Future<void> _salvar() async {
+    final tipoServico = widget.tipoServico ?? _tipoSelecionado;
+    if (tipoServico == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Selecione um hospital/local de trabalho'),
+        ),
+      );
+      return;
+    }
+
     final valorHora = parseMoeda(_valorHoraCtrl.text);
     final quantidade = parseMoeda(_quantidadeCtrl.text);
 
@@ -80,18 +126,18 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
 
     try {
       await _registrarPlantao(
-        tipoServico: widget.tipoServico,
+        tipoServico: tipoServico,
         data: _dataSelecionada,
         quantidade: quantidade,
         valorHora: valorHora,
         tipoPlantao: _tipoPlantao,
-        percentualDesconto: widget.tipoServico.valorDesconto.round(),
+        percentualDesconto: tipoServico.valorDesconto.round(),
         observacoes: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
       );
 
       if (!mounted) return;
       Navigator.pop(context);
-      widget.onSalvo();
+      widget.onSalvo?.call();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Plantão registrado com sucesso!'),
@@ -130,6 +176,10 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
             const SizedBox(height: 20),
             _buildTitle(),
             const SizedBox(height: 24),
+            if (widget.tipoServico == null) ...[
+              _buildTipoServicoDropdown(),
+              const SizedBox(height: 16),
+            ],
             _buildDataPicker(),
             const SizedBox(height: 16),
             _buildTipoPlantaoDropdown(),
@@ -170,11 +220,74 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
           style: AppTypography.headlineSm.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
-        Text(
-          widget.tipoServico.nome,
-          style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
-        ),
+        if (widget.tipoServico != null)
+          Text(
+            widget.tipoServico!.nome,
+            style: AppTypography.body.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
       ],
+    );
+  }
+
+  Widget _buildTipoServicoDropdown() {
+    if (_isLoadingTipos) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.outlineVariant),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Carregando hospitais...',
+              style: AppTypography.body.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return DropdownButtonFormField<TipoServico>(
+      value: _tipoSelecionado,
+      decoration: InputDecoration(
+        labelText: 'Hospital / Local de trabalho',
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+        ),
+      ),
+      hint: const Text('Selecione'),
+      items: _tiposDisponiveis.map((tipo) {
+        return DropdownMenuItem(
+          value: tipo,
+          child: Text(
+            '${tipo.nome}${tipo.local != null ? ' - ${tipo.local}' : ''}',
+          ),
+        );
+      }).toList(),
+      onChanged: (v) {
+        setState(() {
+          _tipoSelecionado = v;
+          if (v != null) {
+            _valorHoraCtrl.text = v.valorServico.toStringAsFixed(2);
+          }
+        });
+      },
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
@@ -5,12 +6,14 @@ import 'package:fin_control/features/plantoes/domain/usecases/registrar_recebime
 
 void main() {
   late RegistrarRecebimentoUseCase useCase;
+  late CalcularStatusRecebimentoUseCase calcularStatusRecebimentoUseCase;
 
   setUp(() {
-    useCase = RegistrarRecebimentoUseCase();
+    calcularStatusRecebimentoUseCase = CalcularStatusRecebimentoUseCase();
+    useCase = RegistrarRecebimentoUseCase(calcularStatusRecebimentoUseCase);
   });
 
-  Servico _criarServicoPendente({
+  Servico criarServicoPendente({
     double valorHora = 100.0,
     double quantidade = 12.0,
     int percentualDesconto = 0,
@@ -35,7 +38,7 @@ void main() {
 
   group('RegistrarRecebimentoUseCase', () {
     test('deve retornar status PAGO quando valor igual ao esperado', () {
-      final servico = _criarServicoPendente();
+      final servico = criarServicoPendente();
       final resultado = useCase(servico, 1200.0);
 
       expect(resultado.status, StatusServico.pago);
@@ -43,14 +46,14 @@ void main() {
     });
 
     test('deve retornar status PAGO dentro da margem de R\$0.01', () {
-      final servico = _criarServicoPendente();
+      final servico = criarServicoPendente();
       final resultado = useCase(servico, 1200.005);
 
       expect(resultado.status, StatusServico.pago);
     });
 
     test('deve retornar status DIVERGENTE quando valor menor que esperado', () {
-      final servico = _criarServicoPendente();
+      final servico = criarServicoPendente();
       final resultado = useCase(servico, 1000.0);
 
       expect(resultado.status, StatusServico.divergente);
@@ -58,14 +61,14 @@ void main() {
     });
 
     test('deve retornar status DIVERGENTE quando valor maior que esperado', () {
-      final servico = _criarServicoPendente();
+      final servico = criarServicoPendente();
       final resultado = useCase(servico, 1500.0);
 
       expect(resultado.status, StatusServico.divergente);
     });
 
     test('deve considerar percentualDesconto no cálculo', () {
-      final servico = _criarServicoPendente(percentualDesconto: 10);
+      final servico = criarServicoPendente(percentualDesconto: 10);
       // valorEsperado = (100 * 12) * (1 - 10/100) = 1200 * 0.9 = 1080
       final resultado = useCase(servico, 1080.0);
 
@@ -73,7 +76,7 @@ void main() {
     });
 
     test('deve preservar campos do servico original', () {
-      final servico = _criarServicoPendente(percentualDesconto: 5);
+      final servico = criarServicoPendente(percentualDesconto: 5);
       final resultado = useCase(servico, 900.0);
 
       expect(resultado.id, servico.id);

@@ -12,6 +12,7 @@ import 'package:fin_control/features/dashboard/presentation/widgets/empty_view.d
 import 'package:fin_control/features/dashboard/presentation/widgets/resumo_cards_section.dart';
 import 'package:fin_control/features/dashboard/presentation/widgets/primary_cta_section.dart';
 import 'package:fin_control/features/dashboard/presentation/widgets/support_tables_section.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/registrar_plantao_sheet.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -60,6 +61,15 @@ class _DashboardPageState extends State<DashboardPage>
     if (mounted) setState(() {});
   }
 
+  void _abrirRegistrarPlantao(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) =>
+          RegistrarPlantaoSheet(onSalvo: () => _verificarECarregarDados()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context); // Necessário para AutomaticKeepAliveClientMixin
@@ -101,7 +111,7 @@ class _DashboardPageState extends State<DashboardPage>
         children: [
           ResumoCardsSection(resumo: resumo),
           const SizedBox(height: 24),
-          const PrimaryCtaSection(),
+          PrimaryCtaSection(onPressed: () => _abrirRegistrarPlantao(context)),
           const SizedBox(height: 24),
           const SupportTablesSection(),
           const SizedBox(height: 24),
