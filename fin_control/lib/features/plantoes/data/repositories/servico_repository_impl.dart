@@ -78,7 +78,7 @@ class ServicoRepositoryImpl implements IServicoRepository {
       'glosa': glosa,
       'status': ServicoModel.statusToDb(novoStatus),
     };
-    data['observacoes'] = observacoes;
+    if (observacoes != null) data['observacoes'] = observacoes;
     await _client.from('servico').update(data).eq('id', servicoId);
   }
 

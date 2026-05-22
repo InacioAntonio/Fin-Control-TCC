@@ -21,7 +21,7 @@ class RegistrarRecebimentoPage extends StatefulWidget {
 
 class _RegistrarRecebimentoPageState extends State<RegistrarRecebimentoPage> {
   final _confirmar = getIt<ConfirmarRecebimentoUseCase>();
-  final _calcular = CalcularStatusRecebimentoUseCase();
+  final _calcular = getIt<CalcularStatusRecebimentoUseCase>();
   final _valorCtrl = TextEditingController();
   final _glosaCtrl = TextEditingController();
   final _obsCtrl = TextEditingController();
@@ -43,11 +43,11 @@ class _RegistrarRecebimentoPageState extends State<RegistrarRecebimentoPage> {
   double _parseMoeda(String texto) {
     if (texto.isEmpty) return 0;
     final limpo = texto.replaceAll(RegExp(r'[R$\s]'), '');
-    if (limpo.contains(',')) {
-      return double.tryParse(limpo.replaceAll('.', '').replaceAll(',', '.')) ??
-          0;
+    try {
+      return NumberFormat.decimalPattern('pt_BR').parse(limpo).toDouble();
+    } catch (_) {
+      return 0;
     }
-    return double.tryParse(limpo) ?? 0;
   }
 
   void _recalcular() {

@@ -65,11 +65,11 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
   double _parseMoeda(String texto) {
     if (texto.isEmpty) return 0;
     final limpo = texto.replaceAll(RegExp(r'[R$\s]'), '');
-    if (limpo.contains(',')) {
-      return double.tryParse(limpo.replaceAll('.', '').replaceAll(',', '.')) ??
-          0;
+    try {
+      return NumberFormat.decimalPattern('pt_BR').parse(limpo).toDouble();
+    } catch (_) {
+      return 0;
     }
-    return double.tryParse(limpo) ?? 0;
   }
 
   Future<void> _salvar() async {

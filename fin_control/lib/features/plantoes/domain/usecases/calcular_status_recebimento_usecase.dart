@@ -15,10 +15,7 @@ class CalcularStatusRecebimentoUseCase {
     if (diferenca < -0.01) return StatusServico.pago; // overpayment → pago
     if (valorRecebido > 0) return StatusServico.pagoParcial;
 
-    final dataReferencia = hoje ?? DateTime.now();
-    final estaAtrasado = servico.data.isBefore(
-      DateTime(dataReferencia.year, dataReferencia.month, dataReferencia.day),
-    );
-    return estaAtrasado ? StatusServico.atrasado : StatusServico.pendente;
+    // TODO: Implementar atrasado quando dataVencimento for adicionada à entidade
+    return StatusServico.pendente;
   }
 }

@@ -77,18 +77,21 @@ void main() {
       );
     });
 
-    test('retorna ATRASADO quando valorRecebido == 0 e data no passado', () {
-      final s = _criarServico();
-      expect(
-        useCase(
-          servico: s,
-          valorRecebido: 0,
-          glosa: 0,
-          hoje: DateTime(2024, 10, 15),
-        ),
-        StatusServico.atrasado,
-      );
-    });
+    test(
+      'retorna PENDENTE quando valorRecebido == 0 (atrasado requer dataVencimento)',
+      () {
+        final s = _criarServico();
+        expect(
+          useCase(
+            servico: s,
+            valorRecebido: 0,
+            glosa: 0,
+            hoje: DateTime(2024, 10, 15),
+          ),
+          StatusServico.pendente,
+        );
+      },
+    );
 
     test('considera percentual de desconto no valorLiquidoPrevisto', () {
       final s = _criarServico(desconto: 10);
