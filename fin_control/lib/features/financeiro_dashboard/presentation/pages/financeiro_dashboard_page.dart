@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/controllers/financeiro_dashboard_controller.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/financeiro_loading_view.dart';
@@ -64,6 +65,7 @@ class _FinanceiroDashboardPageState extends State<FinanceiroDashboardPage> {
         title: const Text('Financeiro'),
       ),
       body: _buildBody(),
+      bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 4),
     );
   }
 

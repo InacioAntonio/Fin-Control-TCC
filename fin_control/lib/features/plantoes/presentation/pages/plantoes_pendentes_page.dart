@@ -10,6 +10,7 @@ import 'package:fin_control/features/plantoes/domain/usecases/buscar_pendentes_p
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/plantao_list_item.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/plantoes_totalizador_card.dart';
+import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
 import 'package:intl/intl.dart';
 
 class PlantoesPendentesPage extends StatefulWidget {
@@ -94,6 +95,7 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
       backgroundColor: AppColors.surface,
       appBar: _buildAppBar(),
       body: _buildBody(),
+      bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 2),
     );
   }
 

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/router/app_router.dart';
-import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/features/relatorios/presentation/controllers/relatorios_controller.dart';
 import 'package:fin_control/features/relatorios/presentation/widgets/loading_view.dart';
@@ -74,7 +73,6 @@ class _RelatoriosPageState extends State<RelatoriosPage>
         elevation: 0,
       ),
       body: _buildContent(),
-      bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 3),
     );
   }
 
@@ -88,8 +86,24 @@ class _RelatoriosPageState extends State<RelatoriosPage>
       RelatoriosStateSuccess(:final relatorioDespesas, :final relatorioPlantoes)
           when relatorioDespesas != null && relatorioPlantoes != null =>
         _buildSuccessContent(relatorioDespesas, relatorioPlantoes),
-      // TODO: Handle this case.
-      RelatoriosStateSuccess() => throw UnimplementedError(),
+      // Dados parciais: um ou ambos os relatórios ainda são nulos (carregamento
+      // incompleto ou falha silenciosa em um dos use cases).
+      RelatoriosStateSuccess(:final relatorioDespesas, :final relatorioPlantoes)
+          when relatorioDespesas == null || relatorioPlantoes == null =>
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Não foi possível carregar o relatório completo.'),
+              TextButton(
+                onPressed: _verificarECarregarDados,
+                child: const Text('Tentar novamente'),
+              ),
+            ],
+          ),
+        ),
+      // Unreachable: satisfies Dart sealed-class exhaustiveness check.
+      _ => const SizedBox.shrink(),
     };
   }
 

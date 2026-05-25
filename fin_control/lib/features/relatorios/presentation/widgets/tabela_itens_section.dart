@@ -11,7 +11,10 @@ class TabelaItensSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currencyFormat = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
+    final currencyFormat = NumberFormat.currency(
+      locale: 'pt_BR',
+      symbol: 'R\$',
+    );
     final dateFormat = DateFormat('dd/MM');
 
     if (relatorio.itens.isEmpty) {
@@ -35,7 +38,7 @@ class TabelaItensSection extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: relatorio.itens.length,
-            separatorBuilder: (_, __) => Divider(
+            separatorBuilder: (_, _) => Divider(
               height: 1,
               color: AppColors.outline.withValues(alpha: 0.2),
               indent: 16,
@@ -47,11 +50,15 @@ class TabelaItensSection extends StatelessWidget {
                 dense: true,
                 title: Text(
                   item.descricao,
-                  style: AppTypography.body.copyWith(color: AppColors.onSurface),
+                  style: AppTypography.body.copyWith(
+                    color: AppColors.onSurface,
+                  ),
                 ),
                 subtitle: Text(
                   '${item.categoria} • ${dateFormat.format(item.data)}',
-                  style: AppTypography.label.copyWith(color: AppColors.onSurfaceVariant),
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
                 ),
                 trailing: Text(
                   currencyFormat.format(item.valor),

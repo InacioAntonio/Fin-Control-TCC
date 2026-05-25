@@ -12,19 +12,29 @@ class BottomNavBarOrganism extends StatelessWidget {
   void _onItemTapped(BuildContext context, int index) {
     if (index == currentIndex) return;
 
+    // pushReplacementNamed é intencional: evita empilhamento de rotas na bottom
+    // nav bar — o botão back não deve navegar entre tabs, apenas sair do app.
     switch (index) {
       case 0:
         Navigator.of(context).pushReplacementNamed(AppRoutes.dashboard);
         break;
       case 1:
-        Navigator.of(context).pushNamed(AppRoutes.despesas);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.despesas);
         break;
       case 2:
-        Navigator.of(context).pushNamed(AppRoutes.plantoes);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.plantoesPendentes);
         break;
       case 3:
-        Navigator.of(context).pushNamed(AppRoutes.relatorios);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.servicos);
         break;
+      case 4:
+        Navigator.of(
+          context,
+        ).pushReplacementNamed(AppRoutes.financeiroDashboard);
+        break;
+      // NOTA: "Relatórios" foi removido da BottomNavBar por decisão de UX.
+      // Acesso disponível apenas via botão "Ver Relatórios" no Dashboard.
+      // Índices: 0=Home, 1=Despesas, 2=Plantões, 3=Serviços, 4=Financeiro
     }
   }
 
@@ -38,8 +48,8 @@ class BottomNavBarOrganism extends StatelessWidget {
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(context).padding.bottom + 12,
             top: 12,
-            left: 16,
-            right: 16,
+            left: 8,
+            right: 8,
           ),
           decoration: BoxDecoration(
             color: AppColors.surfaceContainerLowest.withValues(alpha: 0.8),
@@ -57,31 +67,37 @@ class BottomNavBarOrganism extends StatelessWidget {
             ],
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _buildNavItem(
                 context: context,
-                icon: Icons.grid_view_rounded,
+                icon: Icons.home_outlined,
                 label: 'Home',
                 index: 0,
               ),
               _buildNavItem(
                 context: context,
-                icon: Icons.account_balance_wallet_outlined,
+                icon: Icons.receipt_long_outlined,
                 label: 'Despesas',
                 index: 1,
               ),
               _buildNavItem(
                 context: context,
-                icon: Icons.work_outline,
+                icon: Icons.local_hospital_outlined,
                 label: 'Plantões',
                 index: 2,
               ),
               _buildNavItem(
                 context: context,
-                icon: Icons.bar_chart_outlined,
-                label: 'Relatórios',
+                icon: Icons.work_outline,
+                label: 'Serviços',
                 index: 3,
+              ),
+              _buildNavItem(
+                context: context,
+                icon: Icons.account_balance_wallet_outlined,
+                label: 'Financeiro',
+                index: 4,
               ),
             ],
           ),
@@ -105,7 +121,7 @@ class BottomNavBarOrganism extends StatelessWidget {
         onTap: () => _onItemTapped(context, index),
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           decoration: isActive
               ? BoxDecoration(
                   color: AppColors.primaryContainer.withValues(alpha: 0.2),
@@ -147,9 +163,9 @@ class BottomNavBarOrganism extends StatelessWidget {
                 label.toUpperCase(),
                 style: AppTypography.label.copyWith(
                   color: isActive ? AppColors.primary : AppColors.outline,
-                  fontSize: 10,
+                  fontSize: 9,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 1.2,
+                  letterSpacing: 0.8,
                 ),
               ),
             ],

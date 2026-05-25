@@ -19,6 +19,21 @@ class ServicoRepositoryImpl implements IServicoRepository {
   }
 
   @override
+  Future<List<Servico>> buscarUltimos(
+    String usuarioId, {
+    int limite = 5,
+  }) async {
+    final response = await _client
+        .from('servico')
+        .select('*, tipo:tipo_servico(*)')
+        .eq('usuario_id', usuarioId)
+        .order('data', ascending: false)
+        .limit(limite);
+
+    return _converter(response);
+  }
+
+  @override
   Future<List<Servico>> buscarPendentes(String usuarioId) async {
     final response = await _client
         .from('servico')

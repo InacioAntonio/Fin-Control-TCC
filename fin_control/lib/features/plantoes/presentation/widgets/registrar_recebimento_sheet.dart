@@ -300,10 +300,12 @@ class _RegistrarRecebimentoSheetState extends State<RegistrarRecebimentoSheet> {
 
   Widget _buildComparacaoSection() {
     if (_previewStatus == null) return const SizedBox.shrink();
-    if (_previewStatus == StatusServico.pago) return _buildFeedbackCorreto();
+    if (_previewStatus!.status == StatusServico.pago) {
+      return _buildFeedbackCorreto();
+    }
 
-    final glosa = double.tryParse(_glosaCtrl.text.replaceAll(',', '.')) ?? 0;
-    final valor = double.tryParse(_valorCtrl.text.replaceAll(',', '.')) ?? 0;
+    final glosa = _parseMoeda(_glosaCtrl.text);
+    final valor = _parseMoeda(_valorCtrl.text);
     final diferenca = widget.servico.valorLiquidoPrevisto - glosa - valor;
     return _buildFeedbackDivergente(diferenca);
   }

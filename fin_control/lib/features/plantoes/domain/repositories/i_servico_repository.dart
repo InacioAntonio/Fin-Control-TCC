@@ -2,6 +2,7 @@ import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 
 abstract class IServicoRepository {
   Future<List<Servico>> buscarPorUsuario(String usuarioId);
+  Future<List<Servico>> buscarUltimos(String usuarioId, {int limite = 5});
   Future<List<Servico>> buscarPendentes(String usuarioId);
   Future<List<Servico>> buscarPendentesPorTipo(
     String usuarioId,

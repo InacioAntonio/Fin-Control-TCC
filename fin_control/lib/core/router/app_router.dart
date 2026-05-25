@@ -12,6 +12,7 @@ import 'package:fin_control/features/plantoes/presentation/pages/divergencias_pa
 import 'package:fin_control/features/plantoes/presentation/pages/plantoes_pendentes_page.dart';
 import 'package:fin_control/features/relatorios/presentation/pages/relatorios_page.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/pages/financeiro_dashboard_page.dart';
+import 'package:fin_control/features/plantoes/presentation/pages/servicos_page.dart';
 
 abstract class AppRoutes {
   static const login = '/login';
@@ -25,6 +26,7 @@ abstract class AppRoutes {
   static const plantoesDivergencias = '/plantoes/divergencias';
   static const relatorios = '/relatorios';
   static const financeiroDashboard = '/financeiro-dashboard';
+  static const servicos = '/servicos';
 }
 
 class AppRouter {
@@ -69,6 +71,8 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (_) => const FinanceiroDashboardPage(),
         );
+      case AppRoutes.servicos:
+        return MaterialPageRoute(builder: (_) => const ServicosPage());
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(
