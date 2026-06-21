@@ -6,6 +6,7 @@ import 'package:fin_control/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:fin_control/features/auth/domain/usecases/sign_up_usecase.dart';
 import 'package:fin_control/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
+import 'package:fin_control/features/auth/domain/usecases/update_profile_usecase.dart';
 
 import 'package:fin_control/features/despesas/domain/repositories/categoria_despesa_repository.dart';
 import 'package:fin_control/features/despesas/data/repositories/supabase_categoria_repository.dart';
@@ -91,6 +92,9 @@ void setupDependencies() {
   getIt.registerLazySingleton(() => SignOutUseCase(getIt<AuthRepository>()));
   getIt.registerLazySingleton(
     () => GetUsuarioAtualUseCase(getIt<AuthRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => UpdateProfileUseCase(getIt<AuthRepository>()),
   );
 
   // Categorias
