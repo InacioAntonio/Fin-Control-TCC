@@ -8,6 +8,7 @@ abstract class IServicoRepository {
     String usuarioId,
     String tipoServicoId,
   );
+  Future<List<Servico>> buscarDivergencias(String usuarioId);
   Future<void> registrar(Servico servico);
   Future<void> atualizarStatus(
     String servicoId,
@@ -20,5 +21,7 @@ abstract class IServicoRepository {
     required double glosa,
     required StatusServico novoStatus,
     String? observacoes,
+    String? notaFiscal,
+    DateTime? mesCompetencia,
   });
 }

@@ -15,6 +15,9 @@ class ServicoModel extends Servico {
     required super.status,
     super.tipoPlantao,
     super.observacoes,
+    super.notaFiscal,
+    super.mesCompetencia,
+    super.statusRelatorio,
   });
 
   factory ServicoModel.fromJson(Map<String, dynamic> json) {
@@ -32,7 +35,20 @@ class ServicoModel extends Servico {
       status: _parseStatus(json['status'] as String?),
       tipoPlantao: TipoPlantaoLabel.fromDb(json['tipo_plantao'] as String?),
       observacoes: json['observacoes'] as String?,
+      notaFiscal: json['nota_fiscal'] as String?,
+      mesCompetencia: json['mes_competencia'] != null
+          ? DateTime.tryParse(json['mes_competencia'] as String)
+          : null,
+      statusRelatorio: _parseStatusRelatorio(json['status_relatorio'] as String?),
     );
+  }
+
+  static StatusRelatorio? _parseStatusRelatorio(String? raw) {
+    const map = {
+      'ASSINADO': StatusRelatorio.assinado,
+      'PENDENTE': StatusRelatorio.pendente,
+    };
+    return map[raw?.toUpperCase()];
   }
 
   static StatusServico _parseStatus(String? raw) {
@@ -60,6 +76,13 @@ class ServicoModel extends Servico {
       'status': statusToDb(status),
       if (tipoPlantao != null) 'tipo_plantao': tipoPlantao!.dbValue,
       if (observacoes != null) 'observacoes': observacoes,
+      if (notaFiscal != null) 'nota_fiscal': notaFiscal,
+      if (mesCompetencia != null)
+        'mes_competencia': mesCompetencia!.toIso8601String(),
+      if (statusRelatorio != null)
+        'status_relatorio': statusRelatorio == StatusRelatorio.assinado
+            ? 'ASSINADO'
+            : 'PENDENTE',
     };
     if (id.isNotEmpty) {
       json['id'] = id;

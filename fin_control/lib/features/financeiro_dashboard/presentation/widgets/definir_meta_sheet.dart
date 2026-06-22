@@ -64,83 +64,57 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-        left: 24,
-        right: 24,
-        top: 24,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClinicalTextField(
+          controller: _valorCtrl,
+          hintText: 'Valor da meta (R\$)',
+          icon: Icons.savings_outlined,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        ),
+        const SizedBox(height: 20),
+        Text(
+          'Alerta ao atingir ${_percentualAlerta.round()}%',
+          style: AppTypography.label.copyWith(color: AppColors.onSurface),
+        ),
+        Slider(
+          value: _percentualAlerta,
+          min: 70,
+          max: 90,
+          divisions: 4,
+          activeColor: AppColors.primary,
+          label: '${_percentualAlerta.round()}%',
+          onChanged: (v) => setState(() => _percentualAlerta = v),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: _isSaving ? null : _salvar,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.onPrimary,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
+            child: _isSaving
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      color: AppColors.onPrimary,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : const Text('Salvar Meta'),
           ),
-          const SizedBox(height: 20),
-          Text(
-            'Meta de Economia',
-            style: AppTypography.headlineSm.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 20),
-          ClinicalTextField(
-            controller: _valorCtrl,
-            hintText: 'Valor da meta (R\$)',
-            icon: Icons.savings_outlined,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Alerta ao atingir ${_percentualAlerta.round()}%',
-            style: AppTypography.label.copyWith(color: AppColors.onSurface),
-          ),
-          Slider(
-            value: _percentualAlerta,
-            min: 70,
-            max: 90,
-            divisions: 4,
-            activeColor: AppColors.primary,
-            label: '${_percentualAlerta.round()}%',
-            onChanged: (v) => setState(() => _percentualAlerta = v),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _isSaving ? null : _salvar,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.onPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: _isSaving
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        color: AppColors.onPrimary,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : const Text('Salvar Meta'),
-            ),
-          ),
-          const SizedBox(height: 8),
-        ],
-      ),
+        ),
+        const SizedBox(height: 8),
+      ],
     );
   }
 }

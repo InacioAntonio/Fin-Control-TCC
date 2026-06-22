@@ -60,6 +60,18 @@ class ServicoRepositoryImpl implements IServicoRepository {
   }
 
   @override
+  Future<List<Servico>> buscarDivergencias(String usuarioId) async {
+    final response = await _client
+        .from('servico')
+        .select('*, tipo:tipo_servico(*)')
+        .eq('usuario_id', usuarioId)
+        .or('status.eq.DIVERGENTE,status.eq.PAGO_PARCIAL')
+        .order('data', ascending: false);
+
+    return _converter(response);
+  }
+
+  @override
   Future<void> registrar(Servico servico) async {
     final model = _criarModelo(servico);
     await _client.from('servico').insert(model.toJson());
@@ -87,6 +99,8 @@ class ServicoRepositoryImpl implements IServicoRepository {
     required double glosa,
     required StatusServico novoStatus,
     String? observacoes,
+    String? notaFiscal,
+    DateTime? mesCompetencia,
   }) async {
     final data = <String, dynamic>{
       'valor_recebido_real': valorRecebidoReal,
@@ -94,6 +108,10 @@ class ServicoRepositoryImpl implements IServicoRepository {
       'status': ServicoModel.statusToDb(novoStatus),
     };
     if (observacoes != null) data['observacoes'] = observacoes;
+    if (notaFiscal != null) data['nota_fiscal'] = notaFiscal;
+    if (mesCompetencia != null) {
+      data['mes_competencia'] = mesCompetencia.toIso8601String();
+    }
     await _client.from('servico').update(data).eq('id', servicoId);
   }
 
@@ -115,6 +133,9 @@ class ServicoRepositoryImpl implements IServicoRepository {
       status: servico.status,
       tipoPlantao: servico.tipoPlantao,
       observacoes: servico.observacoes,
+      notaFiscal: servico.notaFiscal,
+      mesCompetencia: servico.mesCompetencia,
+      statusRelatorio: servico.statusRelatorio,
     );
   }
 }

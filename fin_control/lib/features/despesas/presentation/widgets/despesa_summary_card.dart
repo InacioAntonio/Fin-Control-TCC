@@ -96,8 +96,9 @@ class DespesaSummaryCard extends StatelessWidget {
   }
 
   Widget _buildTotalValue() {
+    final valorFormatado = totalMes.toStringAsFixed(2).replaceAll('.', ',');
     return Text(
-      'R\$ ${totalMes.toStringAsFixed(2)}',
+      'R\$ $valorFormatado',
       style: AppTypography.display.copyWith(
         fontSize: 36,
         fontWeight: FontWeight.w800,
@@ -154,7 +155,7 @@ class DespesaSummaryCard extends StatelessWidget {
           children: [
             Text(
               valorMaiorGasto != null
-                  ? 'R\$ ${valorMaiorGasto!.toStringAsFixed(2)}'
+                  ? 'R\$ ${valorMaiorGasto!.toStringAsFixed(2).replaceAll('.', ',')}'
                   : 'R\$ 0,00',
               style: AppTypography.headlineSm.copyWith(
                 fontWeight: FontWeight.bold,

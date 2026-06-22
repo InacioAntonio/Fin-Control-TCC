@@ -11,6 +11,8 @@ enum StatusServico {
 
 enum TipoPlantao { diurno, noturno, feriado, sobreaviso, fimDeSemana }
 
+enum StatusRelatorio { assinado, pendente }
+
 extension TipoPlantaoLabel on TipoPlantao {
   String get label => const {
     TipoPlantao.diurno: 'Diurno',
@@ -50,6 +52,9 @@ class Servico {
   final StatusServico status;
   final TipoPlantao? tipoPlantao;
   final String? observacoes;
+  final String? notaFiscal;
+  final DateTime? mesCompetencia;
+  final StatusRelatorio? statusRelatorio;
 
   const Servico({
     required this.id,
@@ -64,6 +69,9 @@ class Servico {
     required this.status,
     this.tipoPlantao,
     this.observacoes,
+    this.notaFiscal,
+    this.mesCompetencia,
+    this.statusRelatorio,
   });
 
   double get valorBrutoPrevisto => valorHora * quantidade;

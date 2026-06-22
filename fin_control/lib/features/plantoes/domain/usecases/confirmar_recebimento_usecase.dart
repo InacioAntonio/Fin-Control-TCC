@@ -13,6 +13,8 @@ class ConfirmarRecebimentoUseCase {
     required double valorRecebido,
     required double glosa,
     String? observacoes,
+    String? notaFiscal,
+    DateTime? mesCompetencia,
   }) async {
     final resultado = _calcularStatus(
       servico: servico,
@@ -26,6 +28,8 @@ class ConfirmarRecebimentoUseCase {
       glosa: glosa,
       novoStatus: resultado.status,
       observacoes: observacoes,
+      notaFiscal: notaFiscal,
+      mesCompetencia: mesCompetencia,
     );
 
     return resultado.status;

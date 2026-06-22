@@ -3,7 +3,7 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/tipos_servico_tab.dart';
-import 'package:fin_control/features/despesas/presentation/widgets/categorias_tab.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/divergencias_tab.dart';
 
 class ServicosPage extends StatelessWidget {
   const ServicosPage({super.key});
@@ -15,24 +15,25 @@ class ServicosPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.surface,
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           title: Text(
             'Cadastros',
             style: AppTypography.headline.copyWith(fontSize: 20),
           ),
           backgroundColor: Colors.transparent,
           elevation: 0,
-          bottom: TabBar(
+          bottom: const TabBar(
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.onSurfaceVariant,
             indicatorColor: AppColors.primary,
-            tabs: const [
+            tabs: [
               Tab(text: 'Serviços'),
-              Tab(text: 'Categorias'),
+              Tab(text: 'Divergências'),
             ],
           ),
         ),
-        body: TabBarView(
-          children: [const TiposServicoTab(), const CategoriasTab()],
+        body: const TabBarView(
+          children: [TiposServicoTab(), DivergenciasTab()],
         ),
         bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 3),
       ),
