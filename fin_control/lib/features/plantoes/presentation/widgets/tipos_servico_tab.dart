@@ -12,6 +12,7 @@ import 'package:fin_control/features/plantoes/domain/usecases/delete_tipo_servic
 import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/service_card.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/registrar_plantao_sheet.dart';
+import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 
 class TiposServicoTab extends StatefulWidget {
@@ -73,22 +74,9 @@ class _TiposServicoTabState extends State<TiposServicoTab> {
   }
 
   void _showFormModal(TipoServico? tipo) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surfaceContainerLowest,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 24,
-          right: 24,
-          top: 24,
-        ),
-        child: _TipoServicoForm(tipoServico: tipo, onSave: _loadTipos),
-      ),
+    context.showAppBottomSheet(
+      title: tipo != null ? 'Editar Serviço' : 'Novo Serviço',
+      child: _TipoServicoForm(tipoServico: tipo, onSave: _loadTipos),
     );
   }
 
@@ -131,30 +119,29 @@ class _TiposServicoTabState extends State<TiposServicoTab> {
       );
     }
 
-    if (_tipos.isEmpty) {
-      return Center(
-        child: Text(
-          'Nenhum serviço encontrado.',
-          style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
-        ),
-      );
-    }
-
     return Stack(
       children: [
-        ListView.builder(
-          padding: const EdgeInsets.all(24),
-          itemCount: _tipos.length,
-          itemBuilder: (context, index) {
-            final t = _tipos[index];
-            return ServiceCard(
-              tipoServico: t,
-              onEdit: () => _showEditModal(t),
-              onDelete: () => _delete(t.id),
-              onRegistrarReceita: () => _showRegistrarReceitaModal(t),
-            );
-          },
-        ),
+        if (_tipos.isEmpty)
+          Center(
+            child: Text(
+              'Nenhum serviço encontrado.',
+              style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
+            ),
+          )
+        else
+          ListView.builder(
+            padding: const EdgeInsets.all(24),
+            itemCount: _tipos.length,
+            itemBuilder: (context, index) {
+              final t = _tipos[index];
+              return ServiceCard(
+                tipoServico: t,
+                onEdit: () => _showEditModal(t),
+                onDelete: () => _delete(t.id),
+                onRegistrarReceita: () => _showRegistrarReceitaModal(t),
+              );
+            },
+          ),
         Positioned(
           right: 24,
           bottom: 24,
@@ -169,11 +156,10 @@ class _TiposServicoTabState extends State<TiposServicoTab> {
   }
 
   void _showRegistrarReceitaModal(TipoServico tipo) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => RegistrarPlantaoSheet(
+    context.showAppBottomSheet(
+      title: 'Registrar Plantão',
+      subtitle: tipo.nome,
+      child: RegistrarPlantaoSheet(
         tipoServico: tipo,
         onSalvo: () {
           _loadTipos();

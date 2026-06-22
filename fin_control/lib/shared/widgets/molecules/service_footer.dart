@@ -43,7 +43,7 @@ class ServiceFooter extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'R\$ ${valorBase.toStringAsFixed(2)}',
+                'R\$ ${valorBase.toStringAsFixed(2).replaceAll('.', ',')}',
                 style: AppTypography.headlineSm.copyWith(
                   color: AppColors.secondary,
                   fontSize: 18,

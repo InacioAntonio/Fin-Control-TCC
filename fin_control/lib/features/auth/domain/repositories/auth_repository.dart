@@ -11,6 +11,8 @@ abstract class AuthRepository {
 
   Future<void> signOut();
 
+  Future<void> updateProfile({required String nome, String? avatarPath});
+
   Stream<Usuario?> get authStateChanges;
 
   Future<Usuario?> getUsuarioAtual();

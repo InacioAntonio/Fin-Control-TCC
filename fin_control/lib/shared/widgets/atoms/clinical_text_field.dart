@@ -12,6 +12,7 @@ class ClinicalTextField extends StatelessWidget {
   final TextEditingController? controller;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
+  final bool enabled;
 
   const ClinicalTextField({
     super.key,
@@ -23,6 +24,7 @@ class ClinicalTextField extends StatelessWidget {
     this.controller,
     this.keyboardType,
     this.inputFormatters,
+    this.enabled = true,
   });
 
   @override
@@ -34,6 +36,8 @@ class ClinicalTextField extends StatelessWidget {
         obscureText: obscureText,
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,
+        enabled: enabled,
+        textAlign: TextAlign.start,
         style: _buildTextStyle(),
         decoration: _buildInputDecoration(),
       ),

@@ -44,7 +44,8 @@ void main() {
 
         final result = await useCase(usuarioId, mesReferencia: mesReferencia);
 
-        expect(result.totalPendente, 0);
+        expect(result.saldoMes, 0);
+        expect(result.saldoPendente, 0);
         expect(result.totalDespesasMes, 0);
         expect(result.totalPlantoesMes, 0);
         expect(result.quantidadeDespesas, 0);
@@ -101,7 +102,8 @@ void main() {
 
       final result = await useCase(usuarioId, mesReferencia: mesReferencia);
 
-      expect(result.totalPendente, 150.0); // 200 - 50
+      expect(result.saldoMes, -50.0); // 0 recebido - 50 despesas
+      expect(result.saldoPendente, 200.0); // plantão pendente
       expect(result.totalDespesasMes, 50.0);
       expect(result.totalPlantoesMes, 200.0);
       expect(result.quantidadeDespesas, 1);
