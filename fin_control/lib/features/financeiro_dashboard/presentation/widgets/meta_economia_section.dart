@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/meta_economia.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/definir_meta_sheet.dart';
 
@@ -125,10 +126,9 @@ class MetaEconomiaSection extends StatelessWidget {
   };
 
   void _abrirSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => DefinirMetaSheet(
+    context.showAppBottomSheet(
+      title: meta != null ? 'Editar Meta' : 'Definir Meta',
+      child: DefinirMetaSheet(
         valorMetaAtual: meta?.valorMeta,
         percentualAlertaAtual: meta?.percentualAlerta,
         onSalvar: onSalvarMeta,
