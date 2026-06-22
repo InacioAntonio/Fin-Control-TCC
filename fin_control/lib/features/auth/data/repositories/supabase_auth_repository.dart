@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fin_control/features/auth/domain/entities/usuario.dart';
 import 'package:fin_control/features/auth/domain/repositories/auth_repository.dart';
@@ -61,6 +62,31 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> updateProfile({required String nome, String? avatarPath}) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) throw Exception('Usuário não autenticado');
+
+    final data = <String, dynamic>{'nome': nome};
+
+    if (avatarPath != null) {
+      final ext = avatarPath.split('.').last;
+      final uploadPath = '$userId/avatar.$ext';
+      await _client.storage.from('avatars').upload(uploadPath, File(avatarPath),
+          fileOptions: const FileOptions(upsert: true));
+      final avatarUrl = _client.storage.from('avatars').getPublicUrl(uploadPath);
+      data['avatar_url'] = avatarUrl;
+    }
+
+    await _client.from('profiles').upsert({
+      'id': userId,
+      ...data,
+      'updated_at': DateTime.now().toIso8601String(),
+    });
+
+    await _client.auth.updateUser(UserAttributes(data: {'nome': nome}));
+  }
+
+  @override
   Stream<Usuario?> get authStateChanges {
     return _client.auth.onAuthStateChange.asyncMap((data) async {
       final session = data.session;
@@ -92,6 +118,7 @@ class SupabaseAuthRepository implements AuthRepository {
         id: session.user.id,
         nome: session.user.userMetadata?['nome'] ?? 'Sem Nome',
         email: session.user.email ?? '',
+        avatarUrl: session.user.userMetadata?['avatar_url'] as String?,
       );
     }
   }

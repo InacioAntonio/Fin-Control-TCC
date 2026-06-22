@@ -56,6 +56,7 @@ import 'package:fin_control/features/plantoes/domain/usecases/registrar_recebime
 import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/buscar_divergencias_usecase.dart';
 
 final getIt = GetIt.instance;
 
@@ -172,6 +173,9 @@ void setupDependencies() {
   );
   getIt.registerLazySingleton(
     () => RegistrarPlantaoUseCase(getIt<IServicoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => BuscarDivergenciasUseCase(getIt<IServicoRepository>()),
   );
 
   // Dashboard

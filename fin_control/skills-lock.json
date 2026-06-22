@@ -1,6 +1,228 @@
 {
   "version": 1,
   "skills": {
+    "dart-add-unit-test": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-add-unit-test/SKILL.md",
+      "computedHash": "d7b6773f201b6b4eae2094aa8bf5e78fb91d2eed75a40d1e0dd1d0d9ddf4bd81"
+    },
+    "dart-build-cli-app": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-build-cli-app/SKILL.md",
+      "computedHash": "28d006e13d8d5905fe2c66d4cd52f126379152f21180b5018767e2cb9c2ee766"
+    },
+    "dart-collect-coverage": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-collect-coverage/SKILL.md",
+      "computedHash": "340c2a6c108f74dd2102959f16eda4e9d1a6f95db8f0c83f8653af296a939e8d"
+    },
+    "dart-fix-runtime-errors": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-fix-runtime-errors/SKILL.md",
+      "computedHash": "9ef686008502d655a5b0ace8a0cad8bf443d44674677366bc95e39aac2a150cb"
+    },
+    "dart-generate-test-mocks": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-generate-test-mocks/SKILL.md",
+      "computedHash": "ecd2ad5cde500f385321e40273e0f458fd4c89a61228c05b2745b83438c18ca9"
+    },
+    "dart-genkit": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-genkit/SKILL.md",
+      "computedHash": "4e3ff90d0906de25e282fd74244d0ac2767a6167055ad202013b764b93b38ba9"
+    },
+    "dart-logic-patterns": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-logic-patterns/SKILL.md",
+      "computedHash": "bc8d032723216ce32858a36c86d17f51458e6fdb4a8a5c22e4236e6ccac3db16"
+    },
+    "dart-memory": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-memory/SKILL.md",
+      "computedHash": "955eb1c9fe28e81745826c105d4311d2cc02159beca57174313f1155f38b365a"
+    },
+    "dart-migrate-to-checks-package": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-migrate-to-checks-package/SKILL.md",
+      "computedHash": "7199e0f7b50d9571bccd150b7d92c274c18e5de73c76bc9a7225d9be93366fe9"
+    },
+    "dart-modern-syntax": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-modern-syntax/SKILL.md",
+      "computedHash": "c6df907cc65cbaa77a576142ba1bb49147c81865ed9516010e1b8525414d7a50"
+    },
+    "dart-optimization": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-optimization/SKILL.md",
+      "computedHash": "65eed6411d317faed84c6465935b75b4d85df1d429348d6512252bb41bc9256f"
+    },
+    "dart-run-static-analysis": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-run-static-analysis/SKILL.md",
+      "computedHash": "ba60ff870697f0c293dfe326a09cd1c15930012ca351df7fea96359ab62827ee"
+    },
+    "dart-tooling": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-tooling/SKILL.md",
+      "computedHash": "a6e71333a14ca79650587e28cc5385cf0cd25a7ecb70dc30660341e47ab2a2b9"
+    },
+    "dart-use-pattern-matching": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/dart/dart-use-pattern-matching/SKILL.md",
+      "computedHash": "811046f17703037d8c613157c528375aac44f8e7b2bef6268e9a8d4b71836f3f"
+    },
+    "flutter-add-integration-test": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-add-integration-test/SKILL.md",
+      "computedHash": "2945da611cad115734af146fca675b9dce0ac0894da5fa6545ca3aef94302b60"
+    },
+    "flutter-add-widget-preview": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-add-widget-preview/SKILL.md",
+      "computedHash": "f86343648d8514f694186bd94ad7b63e722c6d151cdde30c2744488850412802"
+    },
+    "flutter-add-widget-test": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-add-widget-test/SKILL.md",
+      "computedHash": "59589cf9e6c86b0c802d6803a91d9d92ceea98cf026c519cefa18472c98c6a30"
+    },
+    "flutter-apply-architecture-best-practices": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-apply-architecture-best-practices/SKILL.md",
+      "computedHash": "c0e5f03c639eeaa3de55387fc172858bb068ab08e958b608c97e257443c32c91"
+    },
+    "flutter-bloc": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-bloc/SKILL.md",
+      "computedHash": "971202ce319530fbbc3922c9e0e02072b6ba9e18872aec5984cd16779cf2817c"
+    },
+    "flutter-bloc-forms": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-bloc-forms/SKILL.md",
+      "computedHash": "26d69eac6b7a6915dccf8d6a267c0ed688ffb3260080493c36c1f57f68ea342a"
+    },
+    "flutter-build-responsive-layout": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-build-responsive-layout/SKILL.md",
+      "computedHash": "cf96f9bf3063d6a1c9919393ff9f0ea3ff95bbbb167ae9abd4b085110b5cb82b"
+    },
+    "flutter-code-gen": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-code-gen/SKILL.md",
+      "computedHash": "f39c42775641cea56c605d0a9633b4c159213f8f4fc70ec23fe0137921225494"
+    },
+    "flutter-config": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-config/SKILL.md",
+      "computedHash": "ac45071427162a431d7db7e0854754c12b9dfea2f3537ff04c9984c029a2aaf1"
+    },
+    "flutter-debugging": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-debugging/SKILL.md",
+      "computedHash": "b8da7e706aac82b14ae1a75890e8fc2bd3520334bad7c6bd02a6be7c083f7262"
+    },
+    "flutter-devtools": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-devtools/SKILL.md",
+      "computedHash": "d15c219e1e94e4404a27736124509481a29fa1bb9eb9ce7db1ecd7825468a628"
+    },
+    "flutter-dio": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-dio/SKILL.md",
+      "computedHash": "c14cecd3d781d9008c96ea31949430ed20b7a304c2a409884989a35346197c79"
+    },
+    "flutter-fix-layout-issues": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-fix-layout-issues/SKILL.md",
+      "computedHash": "8fe99c1ab442276436074c2e906cf10ddd306c707f9a8fbf3503534cceb5d20a"
+    },
+    "flutter-implement-json-serialization": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-implement-json-serialization/SKILL.md",
+      "computedHash": "3ba43cee7bcbbc0ab4623a7ae5edaa8425a40664d5ef4b857bbc388c2fbd86c6"
+    },
+    "flutter-isar": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-isar/SKILL.md",
+      "computedHash": "b3503f4181114ccec06e1acaf0c48b8d38f6d5948cc570dc0034d46d31fcaa81"
+    },
+    "flutter-native": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-native/SKILL.md",
+      "computedHash": "deb429245b9c49f43f960233efc275bb31dea5686d7c2be4e87f18df177e8b72"
+    },
+    "flutter-security": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-security/SKILL.md",
+      "computedHash": "d7cb58e4991527e96f43d4dc1a3df3ae5fe5937f2e5cdb03699532fe24be4246"
+    },
+    "flutter-setup-declarative-routing": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-setup-declarative-routing/SKILL.md",
+      "computedHash": "997a1f72a78c3bd1d138de5a9199b5036c67c336f01388a3ec82965d63871223"
+    },
+    "flutter-setup-localization": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-setup-localization/SKILL.md",
+      "computedHash": "14f23f9ba98e83b8fed6941c5a165451add1db980931a200101eae013d5cb6e0"
+    },
+    "flutter-spm": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-spm/SKILL.md",
+      "computedHash": "f68dc23b09b9f448f16c0b6664d6beb4ff058c0b203608b57a4c0801706327c6"
+    },
+    "flutter-testing": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-testing/SKILL.md",
+      "computedHash": "3ac12ab560858fa33a264f5aca86bcf6724a1380c2ae5406f33293d00b9061da"
+    },
+    "flutter-ui": {
+      "source": "dhruvanbhalara/skills",
+      "sourceType": "github",
+      "skillPath": "skills/flutter/flutter-ui/SKILL.md",
+      "computedHash": "520c95231554b25ed052b0e5b9c9ce43185d73ad845955bc28e7f0ab7eaafe0e"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "93f53fd1c0352d3d7ec17b8f73d7351bf76f4821e55d123c9d2abc2c53ba48e4"
+    },
     "supabase": {
       "source": "supabase/agent-skills",
       "sourceType": "github",
