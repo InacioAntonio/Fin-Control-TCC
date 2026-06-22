@@ -1,5 +1,6 @@
 class ResumoFinanceiroEntity {
-  final double totalPendente;
+  final double saldoMes;
+  final double saldoPendente;
   final double totalDespesasMes;
   final double totalPlantoesMes;
   final int quantidadeDespesas;
@@ -8,7 +9,8 @@ class ResumoFinanceiroEntity {
   final double? valorMaiorDespesa;
 
   const ResumoFinanceiroEntity({
-    required this.totalPendente,
+    required this.saldoMes,
+    required this.saldoPendente,
     required this.totalDespesasMes,
     required this.totalPlantoesMes,
     required this.quantidadeDespesas,
@@ -22,7 +24,8 @@ class ResumoFinanceiroEntity {
       identical(this, other) ||
       other is ResumoFinanceiroEntity &&
           runtimeType == other.runtimeType &&
-          totalPendente == other.totalPendente &&
+          saldoMes == other.saldoMes &&
+          saldoPendente == other.saldoPendente &&
           totalDespesasMes == other.totalDespesasMes &&
           totalPlantoesMes == other.totalPlantoesMes &&
           quantidadeDespesas == other.quantidadeDespesas &&
@@ -32,7 +35,8 @@ class ResumoFinanceiroEntity {
 
   @override
   int get hashCode => Object.hash(
-    totalPendente,
+    saldoMes,
+    saldoPendente,
     totalDespesasMes,
     totalPlantoesMes,
     quantidadeDespesas,

@@ -1,6 +1,7 @@
 import 'package:fin_control/features/dashboard/domain/entities/resumo_financeiro_entity.dart';
 import 'package:fin_control/features/despesas/domain/usecases/obter_despesas_mensais_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 
 class ObterResumoFinanceiroUseCase {
   final ObterDespesasMensaisUseCase _obterDespesasMensais;
@@ -26,10 +27,18 @@ class ObterResumoFinanceiroUseCase {
     );
 
     final totalDespesas = despesas.fold<double>(0, (sum, d) => sum + d.valor);
-    final totalPlantoes = plantoes.fold<double>(
-      0,
-      (sum, p) => sum + p.valorEsperado,
-    );
+
+    double totalPlantoesRecebido = 0;
+    double totalPlantoesPendente = 0;
+    for (final p in plantoes) {
+      final valor = p.valorEsperado;
+      if (p.status == StatusServico.pendente || p.status == StatusServico.atrasado) {
+        totalPlantoesPendente += valor;
+      } else if (p.status == StatusServico.pago || p.status == StatusServico.pagoParcial) {
+        totalPlantoesRecebido += p.valorRecebidoReal;
+      }
+    }
+    final totalPlantoes = totalPlantoesRecebido + totalPlantoesPendente;
 
     String? categoriaMaior;
     double? valorMaior;
@@ -52,7 +61,8 @@ class ObterResumoFinanceiroUseCase {
     }
 
     return ResumoFinanceiroEntity(
-      totalPendente: totalPlantoes - totalDespesas,
+      saldoMes: totalPlantoesRecebido - totalDespesas,
+      saldoPendente: totalPlantoesPendente,
       totalDespesasMes: totalDespesas,
       totalPlantoesMes: totalPlantoes,
       quantidadeDespesas: despesas.length,

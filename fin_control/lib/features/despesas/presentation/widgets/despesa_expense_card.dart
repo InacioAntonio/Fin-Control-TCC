@@ -8,13 +8,11 @@ import 'package:intl/intl.dart';
 class DespesaExpenseCard extends StatelessWidget {
   final Despesa despesa;
   final VoidCallback onEdit;
-  final VoidCallback onDelete;
 
   const DespesaExpenseCard({
     super.key,
     required this.despesa,
     required this.onEdit,
-    required this.onDelete,
   });
 
   String _formatarData(DateTime data) {
@@ -30,54 +28,35 @@ class DespesaExpenseCard extends StatelessWidget {
     }
   }
 
-  @override
+@override
   Widget build(BuildContext context) {
     final nome = despesa.categoria.nome;
 
-    return Dismissible(
-      key: Key(despesa.id),
-      direction: DismissDirection.endToStart,
-      onDismissed: (_) => onDelete(),
-      background: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: AppColors.error,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 24),
-        child: const Icon(
-          Icons.delete_outline,
-          color: AppColors.onPrimary,
-          size: 24,
-        ),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.outlineVariant.withValues(alpha: 0.15),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.outlineVariant.withValues(alpha: 0.15),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: InkWell(
-          onTap: onEdit,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                _buildCategoriaIcon(nome),
-                const SizedBox(width: 16),
-                _buildInfo(nome),
-                _buildValor(),
-              ],
-            ),
+      child: InkWell(
+        onTap: onEdit,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              _buildCategoriaIcon(nome),
+              const SizedBox(width: 16),
+              _buildInfo(nome),
+              _buildValor(),
+            ],
           ),
         ),
       ),
@@ -154,6 +133,7 @@ class DespesaExpenseCard extends StatelessWidget {
   }
 
   Widget _buildValor() {
+    final valorFormatado = despesa.valor.toStringAsFixed(2).replaceAll('.', ',');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -165,7 +145,7 @@ class DespesaExpenseCard extends StatelessWidget {
           ),
         ),
         Text(
-          despesa.valor.toStringAsFixed(2).replaceAll('.', ','),
+          valorFormatado,
           style: AppTypography.headlineSm.copyWith(
             fontWeight: FontWeight.w700,
             fontSize: 18,

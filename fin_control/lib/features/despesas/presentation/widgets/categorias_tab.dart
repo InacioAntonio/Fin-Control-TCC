@@ -6,6 +6,7 @@ import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.
 import 'package:fin_control/features/despesas/domain/usecases/delete_categoria_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/get_categorias_usecase.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/add_categoria_form.dart';
+import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
 
 class CategoriasTab extends StatefulWidget {
@@ -51,22 +52,9 @@ class _CategoriasTabState extends State<CategoriasTab>
   }
 
   void _showAddModal() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surfaceContainerLowest,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 24,
-          right: 24,
-          top: 24,
-        ),
-        child: const AddCategoriaForm(),
-      ),
+    context.showAppBottomSheet(
+      title: 'Nova Categoria',
+      child: const AddCategoriaForm(),
     ).then((salvou) {
       if (salvou == true) _loadCategorias();
     });
@@ -98,21 +86,20 @@ class _CategoriasTabState extends State<CategoriasTab>
       );
     }
 
-    if (_categorias.isEmpty) {
-      return Center(
-        child: Text(
-          'Nenhuma categoria encontrada.',
-          style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
-        ),
-      );
-    }
-
     return Stack(
       children: [
-        ListView.builder(
-          padding: const EdgeInsets.all(24),
-          itemCount: _categorias.length,
-          itemBuilder: (context, index) {
+        if (_categorias.isEmpty)
+          Center(
+            child: Text(
+              'Nenhuma categoria encontrada.',
+              style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
+            ),
+          )
+        else
+          ListView.builder(
+            padding: const EdgeInsets.all(24),
+            itemCount: _categorias.length,
+            itemBuilder: (context, index) {
             final cat = _categorias[index];
             return Container(
               margin: const EdgeInsets.only(bottom: 12),

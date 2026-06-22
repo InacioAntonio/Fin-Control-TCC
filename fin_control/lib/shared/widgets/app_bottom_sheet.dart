@@ -106,12 +106,15 @@ class AppBottomSheet extends StatelessWidget {
           ),
         ] else if (trailing != null)
           Expanded(child: trailing!),
-        if (showCloseButton)
+        if (showCloseButton) ...[
+          const Spacer(),
           IconButton(
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.close),
             color: AppColors.onSurfaceVariant,
           ),
+          const Spacer(),
+        ],
       ],
     );
   }

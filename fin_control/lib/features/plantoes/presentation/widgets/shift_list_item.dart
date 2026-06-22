@@ -36,7 +36,7 @@ class ShiftListItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  'R\$ ${servico.valorEsperado.toStringAsFixed(2)}',
+                  'R\$ ${servico.valorEsperado.toStringAsFixed(2).replaceAll('.', ',')}',
                   style: AppTypography.headlineSm,
                 ),
                 const SizedBox(height: 8),

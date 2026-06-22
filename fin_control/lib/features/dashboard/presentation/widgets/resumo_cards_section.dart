@@ -19,15 +19,17 @@ class ResumoCardsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildMainCard(currencyFormat),
+        _buildSaldoMesCard(currencyFormat),
+        const SizedBox(height: 12),
+        _buildSaldoPendenteCard(currencyFormat),
         const SizedBox(height: 16),
         _buildSecondaryCards(currencyFormat),
       ],
     );
   }
 
-  Widget _buildMainCard(NumberFormat format) {
-    final isPositive = resumo.totalPendente >= 0;
+  Widget _buildSaldoMesCard(NumberFormat format) {
+    final isPositive = resumo.saldoMes >= 0;
 
     return Container(
       width: double.infinity,
@@ -53,15 +55,22 @@ class ResumoCardsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Saldo do Mês',
-            style: AppTypography.label.copyWith(
-              color: AppColors.onPrimary.withValues(alpha: 0.9),
-            ),
+          Row(
+            children: [
+              const Icon(Icons.account_balance_wallet_outlined,
+                  color: Colors.white70, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                'Saldo do Mês',
+                style: AppTypography.label.copyWith(
+                  color: AppColors.onPrimary.withValues(alpha: 0.9),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           Text(
-            format.format(resumo.totalPendente),
+            format.format(resumo.saldoMes),
             style: AppTypography.headline.copyWith(
               color: AppColors.onPrimary,
               fontWeight: FontWeight.bold,
@@ -76,6 +85,58 @@ class ResumoCardsSection extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSaldoPendenteCard(NumberFormat format) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.tertiary.withValues(alpha: 0.3)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.tertiary.withValues(alpha: 0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.hourglass_empty,
+                  color: AppColors.tertiary, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                'Saldo Pendente (a receber)',
+                style: AppTypography.label.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            format.format(resumo.saldoPendente),
+            style: AppTypography.headline.copyWith(
+              color: AppColors.onSurface,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${resumo.quantidadePlantoes} plantões no total',
+            style: AppTypography.label.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );

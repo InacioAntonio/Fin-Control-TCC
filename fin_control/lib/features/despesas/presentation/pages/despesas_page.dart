@@ -3,6 +3,8 @@ import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
+import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
+import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
 import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
 import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
 import 'package:fin_control/features/despesas/domain/usecases/listar_despesas_usecase.dart';
@@ -132,41 +134,21 @@ class _DespesasPageState extends State<DespesasPage>
     }
   }
 
-  void _confirmarDelete(String id) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Confirmar exclusão'),
-        content: const Text('Deseja realmente excluir esta despesa?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _deletar(id);
-            },
-            child: const Text(
-              'Excluir',
-              style: TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
-    );
+  Future<void> _confirmarDelete(String id) async {
+    final confirmed = await context.showDeleteConfirmationBottomSheet(itemName: 'despesa');
+    if (confirmed) {
+      _deletar(id);
+    }
   }
 
   void _showFormModal({Despesa? despesa}) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => DespesaFormWidget(
+    context.showAppBottomSheet(
+      title: despesa != null ? 'Editar Despesa' : 'Nova Despesa',
+      child: DespesaFormWidget(
         despesa: despesa,
         onSave: _loadDespesas,
         categorias: _categorias,
+        onDelete: despesa != null ? () => _confirmarDelete(despesa.id) : null,
       ),
     );
   }
@@ -177,13 +159,10 @@ class _DespesasPageState extends State<DespesasPage>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: AppColors.surface,
         elevation: 0,
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
         title: Text(
           'Gestão de Despesas',
           style: AppTypography.headlineSm.copyWith(fontWeight: FontWeight.bold),
@@ -337,7 +316,6 @@ class _DespesasPageState extends State<DespesasPage>
               (d) => DespesaExpenseCard(
                 despesa: d,
                 onEdit: () => _showFormModal(despesa: d),
-                onDelete: () => _confirmarDelete(d.id),
               ),
             ),
       ],

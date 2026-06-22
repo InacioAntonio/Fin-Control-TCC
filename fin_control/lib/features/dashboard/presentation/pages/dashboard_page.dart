@@ -5,6 +5,7 @@ import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
 import 'package:fin_control/shared/widgets/organisms/header_profile_organism.dart';
+import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/features/auth/domain/entities/usuario.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
@@ -68,10 +69,9 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   void _abrirRegistrarPlantao(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => RegistrarPlantaoSheet(
+    context.showAppBottomSheet(
+      title: 'Registrar Plantão',
+      child: RegistrarPlantaoSheet(
         onSalvo: () {
           _verificarECarregarDados();
           _refreshNotifier.value++;

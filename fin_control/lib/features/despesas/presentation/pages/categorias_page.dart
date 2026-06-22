@@ -2,6 +2,7 @@ import 'package:fin_control/core/di/injection.dart';
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
 import 'package:fin_control/features/despesas/domain/usecases/get_categorias_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/create_categoria_usecase.dart';
@@ -54,22 +55,9 @@ class _CategoriasPageState extends State<CategoriasPage> {
   }
 
   void _showAddModal() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surfaceContainerLowest,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 24,
-          right: 24,
-          top: 24,
-        ),
-        child: const _AddCategoriaForm(),
-      ),
+    context.showAppBottomSheet(
+      title: 'Nova Categoria',
+      child: const _AddCategoriaForm(),
     ).then((_) => _loadCategorias());
   }
 
@@ -225,14 +213,6 @@ class _AddCategoriaFormState extends State<_AddCategoriaForm> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Nova Categoria',
-          style: AppTypography.headline.copyWith(
-            fontSize: 20,
-            color: AppColors.onSurface,
-          ),
-        ),
-        const SizedBox(height: 24),
         ClinicalTextField(
           controller: _nomeCtrl,
           hintText: 'Ex: Alimentação',

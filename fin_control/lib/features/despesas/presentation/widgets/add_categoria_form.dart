@@ -54,14 +54,6 @@ class _AddCategoriaFormState extends State<AddCategoriaForm>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Nova Categoria',
-          style: AppTypography.headline.copyWith(
-            fontSize: 20,
-            color: AppColors.onSurface,
-          ),
-        ),
-        const SizedBox(height: 24),
         ClinicalTextField(
           controller: _nomeCtrl,
           hintText: 'Ex: Alimentação',
