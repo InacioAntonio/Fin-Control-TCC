@@ -9,7 +9,7 @@ import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/d
 class MetaEconomiaSection extends StatelessWidget {
   final MetaEconomia? meta;
   final double economiaAtual;
-  final Future<void> Function(double valorMeta, int percentualAlerta) onSalvarMeta;
+  final Future<void> Function(double valorMeta, int percentualAlerta, String nome) onSalvarMeta;
 
   const MetaEconomiaSection({
     super.key,
@@ -74,7 +74,7 @@ class MetaEconomiaSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Meta de Economia',
+              meta!.nome,
               style: AppTypography.title.copyWith(fontWeight: FontWeight.bold),
             ),
             TextButton(
@@ -131,6 +131,7 @@ class MetaEconomiaSection extends StatelessWidget {
       child: DefinirMetaSheet(
         valorMetaAtual: meta?.valorMeta,
         percentualAlertaAtual: meta?.percentualAlerta,
+        nomeAtual: meta?.nome,
         onSalvar: onSalvarMeta,
       ),
     );

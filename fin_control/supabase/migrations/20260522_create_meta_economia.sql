@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS meta_economia (
   ano integer NOT NULL CHECK (ano >= 2020),
   valor_meta numeric NOT NULL CHECK (valor_meta > 0),
   percentual_alerta integer NOT NULL DEFAULT 80 CHECK (percentual_alerta BETWEEN 1 AND 100),
+  nome TEXT NOT NULL DEFAULT 'Minha Meta',
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (usuario_id, mes, ano)
 );

@@ -74,6 +74,7 @@ class FinanceiroDashboardDatasource {
     required int ano,
     required double valorMeta,
     required int percentualAlerta,
+    required String nome,
   }) async {
     await _client.from('meta_economia').upsert({
       'usuario_id': usuarioId,
@@ -81,6 +82,7 @@ class FinanceiroDashboardDatasource {
       'ano': ano,
       'valor_meta': valorMeta,
       'percentual_alerta': percentualAlerta,
+      'nome': nome,
     }, onConflict: 'usuario_id,mes,ano');
   }
 
@@ -164,6 +166,7 @@ class FinanceiroDashboardDatasource {
       ano: row['ano'] as int,
       valorMeta: (row['valor_meta'] as num).toDouble(),
       percentualAlerta: row['percentual_alerta'] as int,
+      nome: (row['nome'] as String?) ?? 'Minha Meta',
     );
   }
 }

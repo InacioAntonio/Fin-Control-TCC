@@ -13,6 +13,7 @@ class ClinicalTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final bool enabled;
+  final int? maxLength;
 
   const ClinicalTextField({
     super.key,
@@ -25,6 +26,7 @@ class ClinicalTextField extends StatelessWidget {
     this.keyboardType,
     this.inputFormatters,
     this.enabled = true,
+    this.maxLength,
   });
 
   @override
@@ -37,6 +39,7 @@ class ClinicalTextField extends StatelessWidget {
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,
         enabled: enabled,
+        maxLength: maxLength,
         textAlign: TextAlign.start,
         style: _buildTextStyle(),
         decoration: _buildInputDecoration(),

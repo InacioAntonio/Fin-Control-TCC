@@ -24,6 +24,7 @@ class FinanceiroDashboardRepositoryImpl
     required int ano,
     required double valorMeta,
     required int percentualAlerta,
+    required String nome,
   }) {
     return _datasource.salvarMeta(
       usuarioId: usuarioId,
@@ -31,6 +32,7 @@ class FinanceiroDashboardRepositoryImpl
       ano: ano,
       valorMeta: valorMeta,
       percentualAlerta: percentualAlerta,
+      nome: nome,
     );
   }
 }

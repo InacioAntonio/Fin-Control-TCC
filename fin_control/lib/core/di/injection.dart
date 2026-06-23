@@ -39,6 +39,8 @@ import 'package:fin_control/features/financeiro_dashboard/domain/usecases/buscar
 import 'package:fin_control/features/financeiro_dashboard/domain/usecases/salvar_meta_usecase.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/controllers/financeiro_dashboard_controller.dart';
 
+import 'package:fin_control/core/services/notification_service.dart';
+
 import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_despesas_usecase.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_plantoes_usecase.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/comparar_meses_usecase.dart';
@@ -196,6 +198,8 @@ void setupDependencies() {
     () => DashboardController(getIt<ObterResumoFinanceiroUseCase>()),
   );
 
+  getIt.registerLazySingleton(() => NotificationService());
+
   // Financeiro Dashboard
   getIt.registerLazySingleton(
     () => FinanceiroDashboardDatasource(getIt<SupabaseClient>()),
@@ -215,6 +219,7 @@ void setupDependencies() {
     () => FinanceiroDashboardController(
       getIt<BuscarDashboardUseCase>(),
       getIt<SalvarMetaUseCase>(),
+      getIt<NotificationService>(),
     ),
   );
 

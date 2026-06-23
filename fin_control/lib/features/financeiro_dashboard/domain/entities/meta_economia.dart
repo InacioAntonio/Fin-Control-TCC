@@ -7,6 +7,7 @@ class MetaEconomia {
   final int ano;
   final double valorMeta;
   final int percentualAlerta;
+  final String nome;
 
   const MetaEconomia({
     required this.id,
@@ -15,6 +16,7 @@ class MetaEconomia {
     required this.ano,
     required this.valorMeta,
     required this.percentualAlerta,
+    required this.nome,
   });
 
   double percentualAtingido(double economiaAtual) {

@@ -11,6 +11,7 @@ class SalvarMetaUseCase {
     required int ano,
     required double valorMeta,
     required int percentualAlerta,
+    required String nome,
   }) {
     return _repository.salvarMeta(
       usuarioId: usuarioId,
@@ -18,6 +19,7 @@ class SalvarMetaUseCase {
       ano: ano,
       valorMeta: valorMeta,
       percentualAlerta: percentualAlerta,
+      nome: nome,
     );
   }
 }

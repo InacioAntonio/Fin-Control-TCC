@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:fin_control/core/services/notification_service.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/dashboard_data.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/usecases/buscar_dashboard_usecase.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/usecases/salvar_meta_usecase.dart';
@@ -39,6 +40,7 @@ class FinanceiroDashboardFailure extends FinanceiroDashboardState {
 class FinanceiroDashboardController extends ChangeNotifier {
   final BuscarDashboardUseCase _buscarDashboard;
   final SalvarMetaUseCase _salvarMeta;
+  final NotificationService _notificationService;
 
   FinanceiroDashboardState _state = const FinanceiroDashboardLoading();
   FinanceiroDashboardState get state => _state;
@@ -46,7 +48,14 @@ class FinanceiroDashboardController extends ChangeNotifier {
   late DateTime _mesAtual;
   String? _usuarioId;
 
-  FinanceiroDashboardController(this._buscarDashboard, this._salvarMeta) {
+  bool _alertDispatched = false;
+  bool _goalDispatched = false;
+
+  FinanceiroDashboardController(
+    this._buscarDashboard,
+    this._salvarMeta,
+    this._notificationService,
+  ) {
     _mesAtual = DateTime(DateTime.now().year, DateTime.now().month, 1);
   }
 
@@ -61,8 +70,15 @@ class FinanceiroDashboardController extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  bool get hasUser => _usuarioId != null;
+
   void resetParaMesAtual() {
     _mesAtual = DateTime(DateTime.now().year, DateTime.now().month, 1);
+  }
+
+  void _resetNotificationFlags() {
+    _alertDispatched = false;
+    _goalDispatched = false;
   }
 
   Future<void> carregarDashboard(String usuarioId) async {
@@ -89,6 +105,7 @@ class FinanceiroDashboardController extends ChangeNotifier {
               mes: _mesAtual.month,
               ano: _mesAtual.year,
             );
+      _verificarNotificacoes(data);
     } catch (e) {
       _state = FinanceiroDashboardFailure('Erro ao carregar dados: $e');
     }
@@ -97,14 +114,36 @@ class FinanceiroDashboardController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _verificarNotificacoes(DashboardData data) {
+    final meta = data.meta;
+    if (meta == null) return;
+
+    final totalSpent = data.totalDespesas;
+    final alertThreshold = meta.valorMeta * meta.percentualAlerta / 100;
+
+    if (!_goalDispatched && totalSpent >= meta.valorMeta) {
+      _goalDispatched = true;
+      _alertDispatched = true;
+      _notificationService.showGoalReachedNotification(meta.nome);
+    } else if (!_alertDispatched && totalSpent >= alertThreshold) {
+      _alertDispatched = true;
+      _notificationService.showAlertNotification(
+        meta.nome,
+        meta.percentualAlerta,
+      );
+    }
+  }
+
   Future<void> irParaMesAnterior() async {
     if (_isLoading) return;
+    _resetNotificationFlags();
     _mesAtual = DateTime(_mesAtual.year, _mesAtual.month - 1, 1);
     if (_usuarioId != null) await carregarDashboard(_usuarioId!);
   }
 
   Future<void> irParaProximoMes() async {
     if (_isLoading || !podeAvancarMes) return;
+    _resetNotificationFlags();
     _mesAtual = DateTime(_mesAtual.year, _mesAtual.month + 1, 1);
     if (_usuarioId != null) await carregarDashboard(_usuarioId!);
   }
@@ -112,6 +151,7 @@ class FinanceiroDashboardController extends ChangeNotifier {
   Future<void> salvarMeta({
     required double valorMeta,
     required int percentualAlerta,
+    required String nome,
   }) async {
     if (_usuarioId == null) return;
     await _salvarMeta(
@@ -120,7 +160,14 @@ class FinanceiroDashboardController extends ChangeNotifier {
       ano: _mesAtual.year,
       valorMeta: valorMeta,
       percentualAlerta: percentualAlerta,
+      nome: nome,
     );
     await carregarDashboard(_usuarioId!);
+  }
+
+  Future<void> notificarNovaDespesa() async {
+    if (_usuarioId != null && !_isLoading) {
+      await carregarDashboard(_usuarioId!);
+    }
   }
 }

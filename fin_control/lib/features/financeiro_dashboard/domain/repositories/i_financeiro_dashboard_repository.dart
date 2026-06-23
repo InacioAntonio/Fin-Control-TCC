@@ -9,5 +9,6 @@ abstract interface class IFinanceiroDashboardRepository {
     required int ano,
     required double valorMeta,
     required int percentualAlerta,
+    required String nome,
   });
 }

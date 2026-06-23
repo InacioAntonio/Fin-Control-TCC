@@ -15,6 +15,7 @@ import 'package:fin_control/features/despesas/presentation/widgets/despesa_expen
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_form_widget.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_sections.dart';
 import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
+import 'package:fin_control/features/financeiro_dashboard/presentation/controllers/financeiro_dashboard_controller.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DespesasPage extends StatefulWidget {
@@ -49,7 +50,12 @@ class _DespesasPageState extends State<DespesasPage> with AutomaticKeepAliveClie
     catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao inicializar: $e'))); }
   }
 
-  void _invalidarDashboardCache() { if (getIt.isRegistered<DashboardController>()) getIt<DashboardController>().reset(); }
+  void _invalidarDashboardCache() {
+    if (getIt.isRegistered<DashboardController>()) getIt<DashboardController>().reset();
+    if (getIt.isRegistered<FinanceiroDashboardController>()) {
+      getIt<FinanceiroDashboardController>().notificarNovaDespesa();
+    }
+  }
 
   Future<void> _loadDespesas() async {
     setState(() => _isLoading = true); _invalidarDashboardCache();

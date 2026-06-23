@@ -7,12 +7,14 @@ import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 class DefinirMetaSheet extends StatefulWidget {
   final double? valorMetaAtual;
   final int? percentualAlertaAtual;
-  final Future<void> Function(double valorMeta, int percentualAlerta) onSalvar;
+  final String? nomeAtual;
+  final Future<void> Function(double valorMeta, int percentualAlerta, String nome) onSalvar;
 
   const DefinirMetaSheet({
     super.key,
     this.valorMetaAtual,
     this.percentualAlertaAtual,
+    this.nomeAtual,
     required this.onSalvar,
   });
 
@@ -22,6 +24,7 @@ class DefinirMetaSheet extends StatefulWidget {
 
 class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
   late final TextEditingController _valorCtrl;
+  late final TextEditingController _nomeCtrl;
   late double _percentualAlerta;
   bool _isSaving = false;
 
@@ -31,16 +34,25 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
     _valorCtrl = TextEditingController(
       text: widget.valorMetaAtual?.toStringAsFixed(2) ?? '',
     );
+    _nomeCtrl = TextEditingController(text: widget.nomeAtual ?? '');
     _percentualAlerta = (widget.percentualAlertaAtual ?? 80).toDouble();
   }
 
   @override
   void dispose() {
     _valorCtrl.dispose();
+    _nomeCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _salvar() async {
+    final nome = _nomeCtrl.text.trim();
+    if (nome.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Informe um nome para a meta')),
+      );
+      return;
+    }
     final valor = parseMoeda(_valorCtrl.text);
     if (valor <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -50,7 +62,7 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
     }
     setState(() => _isSaving = true);
     try {
-      await widget.onSalvar(valor, _percentualAlerta.round());
+      await widget.onSalvar(valor, _percentualAlerta.round(), nome);
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
@@ -68,6 +80,13 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        ClinicalTextField(
+          controller: _nomeCtrl,
+          hintText: 'Nome da meta',
+          icon: Icons.flag_outlined,
+          maxLength: 40,
+        ),
+        const SizedBox(height: 16),
         ClinicalTextField(
           controller: _valorCtrl,
           hintText: 'Valor da meta (R\$)',
