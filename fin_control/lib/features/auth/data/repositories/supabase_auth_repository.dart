@@ -63,10 +63,13 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> updateProfile({required String nome, String? avatarPath}) async {
-    final userId = _client.auth.currentUser?.id;
-    if (userId == null) throw Exception('Usuário não autenticado');
+    final user = _client.auth.currentUser;
+    if (user == null) throw Exception('Usuário não autenticado');
+    final userId = user.id;
+    final email = user.email;
+    if (email == null) throw Exception('Usuário sem email');
 
-    final data = <String, dynamic>{'nome': nome};
+    final data = <String, dynamic>{'nome': nome, 'email': email};
 
     if (avatarPath != null) {
       final ext = avatarPath.split('.').last;
@@ -80,7 +83,6 @@ class SupabaseAuthRepository implements AuthRepository {
     await _client.from('profiles').upsert({
       'id': userId,
       ...data,
-      'updated_at': DateTime.now().toIso8601String(),
     });
 
     await _client.auth.updateUser(UserAttributes(data: {'nome': nome}));

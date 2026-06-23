@@ -38,8 +38,7 @@ class ServicoRepositoryImpl implements IServicoRepository {
     final response = await _client
         .from('servico')
         .select('*, tipo:tipo_servico(*)')
-        .eq('usuario_id', usuarioId)
-        .eq('status', 'PENDENTE');
+        .eq('usuario_id', usuarioId);
 
     return _converter(response);
   }
@@ -53,8 +52,7 @@ class ServicoRepositoryImpl implements IServicoRepository {
         .from('servico')
         .select('*, tipo:tipo_servico(*)')
         .eq('usuario_id', usuarioId)
-        .eq('tipo_servico_id', tipoServicoId)
-        .eq('status', 'PENDENTE');
+        .eq('tipo_servico_id', tipoServicoId);
 
     return _converter(response);
   }

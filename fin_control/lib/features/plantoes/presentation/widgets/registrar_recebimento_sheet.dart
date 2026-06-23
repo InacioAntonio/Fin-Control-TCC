@@ -9,6 +9,7 @@ import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_re
 import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_form_fields.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_feedback_widgets.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_info_card.dart';
+import 'package:fin_control/core/helpers/moeda_parser.dart';
 
 class RegistrarRecebimentoSheet extends StatefulWidget {
   final Servico servico;
@@ -33,22 +34,20 @@ class _RegistrarRecebimentoSheetState extends State<RegistrarRecebimentoSheet> {
   @override
   void dispose() { _valorCtrl.dispose(); _glosaCtrl.dispose(); _obsCtrl.dispose(); _nfCtrl.dispose(); super.dispose(); }
 
-  double _parseMoeda(String texto) => double.tryParse(texto.replaceAll('.', '').replaceAll(',', '.')) ?? 0;
-
   void _recalcularPreview() {
-    final valor = _parseMoeda(_valorCtrl.text);
-    final glosa = _parseMoeda(_glosaCtrl.text);
+    final valor = parseMoeda(_valorCtrl.text);
+    final glosa = parseMoeda(_glosaCtrl.text);
     if (valor <= 0 && glosa <= 0) { setState(() => _previewStatus = null); return; }
     setState(() { _previewStatus = _calcularStatus(servico: widget.servico, valorRecebido: valor, glosa: glosa); });
   }
 
   Future<void> _confirmar() async {
-    final valor = _parseMoeda(_valorCtrl.text);
+    final valor = parseMoeda(_valorCtrl.text);
     if (valor <= 0) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Informe um valor válido'))); return; }
     setState(() => _isSaving = true);
     try {
       final novoStatus = await _confirmarRecebimento(servico: widget.servico, valorRecebido: valor,
-        glosa: _parseMoeda(_glosaCtrl.text),
+        glosa: parseMoeda(_glosaCtrl.text),
         observacoes: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
         notaFiscal: _nfCtrl.text.trim().isEmpty ? null : _nfCtrl.text.trim(),
         mesCompetencia: _mesCompetencia);
@@ -96,7 +95,7 @@ class _RegistrarRecebimentoSheetState extends State<RegistrarRecebimentoSheet> {
   Widget _buildComparacaoSection() {
     if (_previewStatus == null) return const SizedBox.shrink();
     if (_previewStatus!.status == StatusServico.pago) return const FeedbackCorretoWidget();
-    final diferenca = widget.servico.valorLiquidoPrevisto - _parseMoeda(_glosaCtrl.text) - _parseMoeda(_valorCtrl.text);
+    final diferenca = widget.servico.valorLiquidoPrevisto - parseMoeda(_glosaCtrl.text) - parseMoeda(_valorCtrl.text);
     return FeedbackDivergenteWidget(diferenca: diferenca);
   }
 }
