@@ -19,11 +19,11 @@ Future<void> main() async {
   await initializeDateFormatting('pt_BR', null);
 
   final supabaseUrl = dotenv.env['SUPABASE_URL'];
-  final supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'];
+  final supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'] ?? dotenv.env['SUPABASE_PUBLISHABLE_KEY'];
 
   if (supabaseUrl == null || supabaseAnonKey == null) {
     throw Exception(
-      'Missing Supabase configuration. Please ensure .env file exists with SUPABASE_URL and SUPABASE_ANON_KEY',
+      'Missing Supabase configuration. Please ensure .env file exists with SUPABASE_URL and SUPABASE_ANON_KEY / SUPABASE_PUBLISHABLE_KEY',
     );
   }
 

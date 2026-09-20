@@ -47,6 +47,7 @@ app.*.map.json
 # Security / Environment Variables
 .env
 .env.*
+!.env.example
 *.env
 *.keys
 *.secret
