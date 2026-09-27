@@ -42,6 +42,7 @@ class AppColors {
   static const Color gradEnd = Color(0xFF1D73DC);
 
   // Aliases for retro-compatibility if needed
+  static const Color placeholder = Color(0xFF64748B);
   static const Color primaryText = onSurface;
   static const Color secondaryText = outline;
   static const Color pendenteBg = tertiaryContainer;

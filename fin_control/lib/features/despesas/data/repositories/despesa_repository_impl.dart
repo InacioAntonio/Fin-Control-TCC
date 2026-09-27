@@ -13,7 +13,8 @@ class DespesaRepositoryImpl implements IDespesaRepository {
     final response = await _client
         .from('despesa')
         .select('*, categoria:categoria_despesa(*)')
-        .eq('usuario_id', usuarioId);
+        .eq('usuario_id', usuarioId)
+        .order('data', ascending: false);
 
     return _converter(response);
   }
@@ -49,6 +50,8 @@ class DespesaRepositoryImpl implements IDespesaRepository {
   }
 
   List<Despesa> _converter(List<dynamic> data) {
-    return data.map((json) => DespesaModel.fromJson(json)).toList();
+    final list = data.map((json) => DespesaModel.fromJson(json)).toList();
+    list.sort((a, b) => b.data.compareTo(a.data));
+    return list;
   }
 }

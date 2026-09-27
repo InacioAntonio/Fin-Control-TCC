@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/core/services/notification_service.dart';
+import 'package:fin_control/core/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -54,11 +55,7 @@ class FinControlApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [Locale('pt', 'BR'), Locale('en')],
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF8F9FA),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF005BAC)),
-      ),
+      theme: AppTheme.lightTheme,
       initialRoute: AppRoutes.login,
       onGenerateRoute: AppRouter.onGenerateRoute,
     );

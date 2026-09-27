@@ -1,7 +1,9 @@
-double parseMoeda(String texto) {
-  if (texto.isEmpty) return 0;
+double? tryParseMoeda(String texto) {
+  final trimmed = texto.trim();
+  if (trimmed.isEmpty) return null;
   // Strip any character that is not a digit, comma, or dot.
-  final soDigitos = texto.replaceAll(RegExp(r'[^\d,.]'), '');
+  final soDigitos = trimmed.replaceAll(RegExp(r'[^\d,.]'), '');
+  if (soDigitos.isEmpty) return null;
 
   // Determine decimal separator by which appears last.
   final ultimaVirgula = soDigitos.lastIndexOf(',');
@@ -28,5 +30,9 @@ double parseMoeda(String texto) {
     normalizado = soDigitos;
   }
 
-  return double.tryParse(normalizado) ?? 0;
+  return double.tryParse(normalizado);
+}
+
+double parseMoeda(String texto) {
+  return tryParseMoeda(texto) ?? 0.0;
 }

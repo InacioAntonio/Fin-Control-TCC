@@ -29,10 +29,12 @@ class _DespesasPageState extends State<DespesasPage> with AutomaticKeepAliveClie
   final _listarDespesas = getIt<ListarDespesasUseCase>();
   final _deletarDespesa = getIt<DeletarDespesaUseCase>();
   final _getCategorias = getIt<GetCategoriasUseCase>();
+  final _searchCtrl = TextEditingController();
   List<Despesa> _despesas = [];
   List<CategoriaDespesa> _categorias = [];
   bool _isLoading = true;
   bool _dadosCarregados = false;
+  bool _verTodas = false;
   double _totalMes = 0;
   String? _categoriaMaiorGasto;
   double? _valorMaiorGasto;
@@ -42,12 +44,38 @@ class _DespesasPageState extends State<DespesasPage> with AutomaticKeepAliveClie
   bool get wantKeepAlive => true;
 
   @override
-  void initState() { super.initState(); if (!_dadosCarregados) _inicializarDados(); }
+  void initState() {
+    super.initState();
+    if (!_dadosCarregados) _inicializarDados();
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  List<Despesa> get _despesasFiltradas {
+    final query = _searchCtrl.text.trim().toLowerCase();
+    if (query.isEmpty) return _despesas;
+    return _despesas.where((d) {
+      return d.descricao.toLowerCase().contains(query) ||
+          d.categoria.nome.toLowerCase().contains(query);
+    }).toList();
+  }
 
   Future<void> _inicializarDados() async {
     setState(() => _isLoading = true);
-    try { _categorias = await _getCategorias(_userId); await _loadDespesas(); }
-    catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao inicializar: $e'))); }
+    try {
+      _categorias = await _getCategorias(_userId);
+      await _loadDespesas();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível inicializar os dados de despesas.')),
+        );
+      }
+    }
   }
 
   void _invalidarDashboardCache() {
@@ -58,27 +86,57 @@ class _DespesasPageState extends State<DespesasPage> with AutomaticKeepAliveClie
   }
 
   Future<void> _loadDespesas() async {
-    setState(() => _isLoading = true); _invalidarDashboardCache();
+    setState(() => _isLoading = true);
+    _invalidarDashboardCache();
     try {
       final data = await _listarDespesas(_userId);
       if (!mounted) return;
-      setState(() { _despesas = data; _calcularResumo(); _dadosCarregados = true; });
-    } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao carregar despesas: $e'))); }
-    finally { if (mounted) setState(() => _isLoading = false); }
+      data.sort((a, b) => b.data.compareTo(a.data));
+      setState(() {
+        _despesas = data;
+        _calcularResumo();
+        _dadosCarregados = true;
+      });
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível carregar as despesas.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   void _calcularResumo() {
-    if (_despesas.isEmpty) { _totalMes = 0; _categoriaMaiorGasto = null; _valorMaiorGasto = null; return; }
+    if (_despesas.isEmpty) {
+      _totalMes = 0;
+      _categoriaMaiorGasto = null;
+      _valorMaiorGasto = null;
+      return;
+    }
     _totalMes = _despesas.fold(0, (s, d) => s + d.valor);
     final cats = <String, double>{};
-    for (final d in _despesas) cats[d.categoria.nome] = (cats[d.categoria.nome] ?? 0) + d.valor;
+    for (final d in _despesas) {
+      cats[d.categoria.nome] = (cats[d.categoria.nome] ?? 0) + d.valor;
+    }
     final maior = cats.entries.reduce((a, b) => a.value > b.value ? a : b);
-    _categoriaMaiorGasto = maior.key; _valorMaiorGasto = maior.value;
+    _categoriaMaiorGasto = maior.key;
+    _valorMaiorGasto = maior.value;
   }
 
   Future<void> _deletar(String id) async {
-    try { await _deletarDespesa(id); _loadDespesas(); }
-    catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao deletar: $e'))); }
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _deletarDespesa(id);
+      await _loadDespesas();
+    } catch (_) {
+      if (mounted) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Não foi possível excluir a despesa. Tente novamente.')),
+        );
+      }
+    }
   }
 
   Future<void> _confirmarDelete(String id) async {
@@ -87,31 +145,84 @@ class _DespesasPageState extends State<DespesasPage> with AutomaticKeepAliveClie
   }
 
   void _showFormModal({Despesa? despesa}) {
-    context.showAppBottomSheet(title: despesa != null ? 'Editar Despesa' : 'Nova Despesa',
-      child: DespesaFormWidget(despesa: despesa, onSave: _loadDespesas, categorias: _categorias,
-          onDelete: despesa != null ? () => _confirmarDelete(despesa.id) : null));
+    context.showAppBottomSheet(
+      title: despesa != null ? 'Editar Despesa' : 'Nova Despesa',
+      child: DespesaFormWidget(
+        despesa: despesa,
+        onSave: _loadDespesas,
+        categorias: _categorias,
+        onDelete: despesa != null ? () => _confirmarDelete(despesa.id) : null,
+      ),
+    ).then((_) => _loadDespesas());
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return Scaffold(backgroundColor: AppColors.background,
-      appBar: AppBar(automaticallyImplyLeading: false, backgroundColor: AppColors.surface, elevation: 0, centerTitle: true,
-        title: Text('Gestão de Despesas', style: AppTypography.headlineSm.copyWith(fontWeight: FontWeight.bold)),
-        actions: [IconButton(icon: const Icon(Icons.more_vert), onPressed: () {})]),
-      body: _isLoading ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(onRefresh: _loadDespesas,
-              child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(24),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  DespesaSummaryCard(totalMes: _totalMes, categoriaMaiorGasto: _categoriaMaiorGasto, valorMaiorGasto: _valorMaiorGasto),
-                  const SizedBox(height: 24), const DespesaSearchBar(), const SizedBox(height: 16),
-                  const DespesaSmartHint(), const SizedBox(height: 24),
-                  DespesaListSection(itemCount: _despesas.length > 5 ? 5 : _despesas.length,
-                      itemBuilder: (i) => DespesaExpenseCard(despesa: _despesas[i],
-                          onEdit: () => _showFormModal(despesa: _despesas[i]))),
-                ]))),
-      floatingActionButton: FloatingActionButton.small(onPressed: () => _showFormModal(),
-          backgroundColor: AppColors.primary, child: const Icon(Icons.add, color: AppColors.onPrimary)),
+    final lista = _despesasFiltradas;
+    final isSearching = _searchCtrl.text.trim().isNotEmpty;
+    final showAll = _verTodas || isSearching;
+    final displayCount = showAll ? lista.length : (lista.length > 5 ? 5 : lista.length);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+        title: Text(
+          'Gestão de Despesas',
+          style: AppTypography.headline.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        iconTheme: const IconThemeData(color: AppColors.onSurface),
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _loadDespesas,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DespesaSummaryCard(
+                      totalMes: _totalMes,
+                      categoriaMaiorGasto: _categoriaMaiorGasto,
+                      valorMaiorGasto: _valorMaiorGasto,
+                    ),
+                    const SizedBox(height: 24),
+                    DespesaSearchBar(
+                      controller: _searchCtrl,
+                      onChanged: (_) => setState(() {}),
+                      onClear: () => setState(() {}),
+                    ),
+                    const SizedBox(height: 16),
+                    const DespesaSmartHint(),
+                    const SizedBox(height: 24),
+                    DespesaListSection(
+                      itemCount: displayCount,
+                      isShowingAll: showAll,
+                      showToggleButton: lista.length > 5 && !isSearching,
+                      onVerTodas: () => setState(() => _verTodas = !_verTodas),
+                      itemBuilder: (i) => DespesaExpenseCard(
+                        despesa: lista[i],
+                        onEdit: () => _showFormModal(despesa: lista[i]),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+      floatingActionButton: FloatingActionButton.small(
+        onPressed: () => _showFormModal(),
+        backgroundColor: AppColors.primary,
+        child: const Icon(Icons.add, color: AppColors.onPrimary),
+      ),
       bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 1),
     );
   }

@@ -21,14 +21,29 @@ class _AddCategoriaFormState extends State<AddCategoriaForm> with AuthenticatedU
   void dispose() { _nomeCtrl.dispose(); super.dispose(); }
 
   Future<void> _save() async {
-    if (_nomeCtrl.text.isEmpty) return;
+    final nome = _nomeCtrl.text.trim();
+    if (nome.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Informe o nome da categoria.')),
+      );
+      return;
+    }
     setState(() => _isSaving = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     try {
-      await _createCategoria(CategoriaDespesa(id: '', usuarioId: await getUserId(), nome: _nomeCtrl.text));
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao salvar: $e')));
-    } finally { if (mounted) setState(() => _isSaving = false); }
+      final userId = await getUserId();
+      await _createCategoria(CategoriaDespesa(id: '', usuarioId: userId, nome: nome));
+      if (mounted) navigator.pop(true);
+    } catch (_) {
+      if (mounted) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Não foi possível salvar a categoria. Tente novamente.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   @override

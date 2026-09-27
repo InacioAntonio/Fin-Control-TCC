@@ -51,13 +51,20 @@ class _CategoriasPageState extends State<CategoriasPage> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.surface,
     appBar: AppBar(
-      title: Text('Categorias', style: AppTypography.headline.copyWith(fontSize: 20)),
+      title: Text(
+        'Categorias',
+        style: AppTypography.headline.copyWith(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
       backgroundColor: Colors.transparent,
       elevation: 0,
+      centerTitle: false,
       iconTheme: const IconThemeData(color: AppColors.onSurface),
     ),
     body: _isLoading ? const Center(child: CircularProgressIndicator()) : _buildList(),
-    floatingActionButton: FloatingActionButton(
+    floatingActionButton: FloatingActionButton.small(
       onPressed: _showAddModal,
       backgroundColor: AppColors.primary,
       child: const Icon(Icons.add, color: AppColors.onPrimary),
@@ -65,12 +72,23 @@ class _CategoriasPageState extends State<CategoriasPage> {
   );
 
   Widget _buildList() {
-    if (_erro != null) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Text('Erro ao carregar categorias', style: AppTypography.body.copyWith(color: AppColors.error)),
-      const SizedBox(height: 12),
-      ElevatedButton.icon(onPressed: _loadCategorias, icon: const Icon(Icons.refresh), label: const Text('Tentar novamente')),
-    ]));
-    if (_categorias.isEmpty) return Center(child: Text('Nenhuma categoria encontrada.', style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant)));
+    if (_erro != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Erro ao carregar categorias', style: AppTypography.body.copyWith(color: AppColors.error)),
+            const SizedBox(height: 12),
+            ElevatedButton.icon(onPressed: _loadCategorias, icon: const Icon(Icons.refresh), label: const Text('Tentar novamente')),
+          ],
+        ),
+      );
+    }
+    if (_categorias.isEmpty) {
+      return Center(
+        child: Text('Nenhuma categoria encontrada.', style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant)),
+      );
+    }
     return ListView.builder(
       padding: const EdgeInsets.all(24),
       itemCount: _categorias.length,

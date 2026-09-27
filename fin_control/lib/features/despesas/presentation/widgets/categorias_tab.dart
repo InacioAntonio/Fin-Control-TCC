@@ -133,7 +133,7 @@ class _CategoriasTabState extends State<CategoriasTab>
         Positioned(
           right: 24,
           bottom: 24,
-          child: FloatingActionButton(
+          child: FloatingActionButton.small(
             onPressed: _showAddModal,
             backgroundColor: AppColors.primary,
             child: const Icon(Icons.add, color: AppColors.onPrimary),
@@ -144,14 +144,15 @@ class _CategoriasTabState extends State<CategoriasTab>
   }
 
   Future<void> _delete(String id) async {
+    final messenger = ScaffoldMessenger.of(context);
     try {
       await _deleteCategoria(id);
-      _loadCategorias();
-    } catch (e) {
+      await _loadCategorias();
+    } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Erro ao deletar: $e')));
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Não foi possível excluir a categoria. Tente novamente.')),
+        );
       }
     }
   }
