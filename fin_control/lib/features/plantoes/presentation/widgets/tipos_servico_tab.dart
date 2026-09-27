@@ -19,7 +19,8 @@ class TiposServicoTab extends StatefulWidget {
   State<TiposServicoTab> createState() => _TiposServicoTabState();
 }
 
-class _TiposServicoTabState extends State<TiposServicoTab> with AuthenticatedUserMixin {
+class _TiposServicoTabState extends State<TiposServicoTab>
+    with AuthenticatedUserMixin {
   final _getTiposServico = getIt<GetTiposServicoUseCase>();
   final _deleteTipoServico = getIt<DeleteTipoServicoUseCase>();
   List<TipoServico> _tipos = [];
@@ -27,56 +28,120 @@ class _TiposServicoTabState extends State<TiposServicoTab> with AuthenticatedUse
   String? _erro;
 
   @override
-  void initState() { super.initState(); _loadTipos(); }
+  void initState() {
+    super.initState();
+    _loadTipos();
+  }
 
   Future<void> _loadTipos() async {
-    setState(() { _isLoading = true; _erro = null; });
-    try { final userId = await getUserId(); final data = await _getTiposServico(userId); if (mounted) setState(() => _tipos = data); }
-    catch (e) { if (mounted) setState(() => _erro = e.toString()); }
-    finally { if (mounted) setState(() => _isLoading = false); }
+    setState(() {
+      _isLoading = true;
+      _erro = null;
+    });
+    try {
+      final userId = await getUserId();
+      final data = await _getTiposServico(userId);
+      if (mounted) setState(() => _tipos = data);
+    } catch (_) {
+      if (mounted) setState(() => _erro = 'Não foi possível carregar a lista de serviços.');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   void _showFormModal(TipoServico? tipo) {
-    context.showAppBottomSheet(title: tipo != null ? 'Editar Serviço' : 'Novo Serviço',
-        child: TipoServicoForm(tipoServico: tipo, onSave: _loadTipos));
+    context.showAppBottomSheet(
+      title: tipo != null ? 'Editar Serviço' : 'Novo Serviço',
+      child: TipoServicoForm(tipoServico: tipo, onSave: _loadTipos),
+    );
   }
 
   void _showRegistrarReceitaModal(TipoServico tipo) {
-    context.showAppBottomSheet(title: 'Registrar Plantão', subtitle: tipo.nome,
-      child: RegistrarPlantaoSheet(tipoServico: tipo, onSalvo: () {
-        _loadTipos();
-        if (getIt.isRegistered<DashboardController>()) {
-          getIt<DashboardController>().reset();
-        }
-      }));
+    context.showAppBottomSheet(
+      title: 'Registrar Plantão',
+      subtitle: tipo.nome,
+      child: RegistrarPlantaoSheet(
+        tipoServico: tipo,
+        onSalvo: () {
+          _loadTipos();
+          if (getIt.isRegistered<DashboardController>()) {
+            getIt<DashboardController>().reset();
+          }
+        },
+      ),
+    );
   }
 
   Future<void> _delete(String id) async {
-    try { await _deleteTipoServico(id); _loadTipos(); }
-    catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao deletar: $e'))); }
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _deleteTipoServico(id);
+      await _loadTipos();
+    } catch (_) {
+      if (mounted) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Não foi possível remover o serviço. Tente novamente.'),
+          ),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
-    if (_erro != null) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Text('Erro ao carregar serviços', style: AppTypography.body.copyWith(color: AppColors.error)),
-      const SizedBox(height: 12),
-      ElevatedButton.icon(onPressed: _loadTipos, icon: const Icon(Icons.refresh), label: const Text('Tentar novamente')),
-    ]));
-    return Stack(children: [
-      if (_tipos.isEmpty)
-        Center(child: Text('Nenhum serviço encontrado.', style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant)))
-      else
-        ListView.builder(padding: const EdgeInsets.all(24), itemCount: _tipos.length,
+    if (_erro != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Erro ao carregar serviços',
+              style: AppTypography.body.copyWith(color: AppColors.error),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              onPressed: _loadTipos,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Tentar novamente'),
+            ),
+          ],
+        ),
+      );
+    }
+    return Stack(
+      children: [
+        if (_tipos.isEmpty)
+          Center(
+            child: Text(
+              'Nenhum serviço encontrado.',
+              style: AppTypography.body.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+          )
+        else
+          ListView.builder(
+            padding: const EdgeInsets.all(24),
+            itemCount: _tipos.length,
             itemBuilder: (_, i) => ServiceCard(
               tipoServico: _tipos[i],
               onEdit: () => _showFormModal(_tipos[i]),
               onDelete: () => _delete(_tipos[i].id),
               onRegistrarReceita: () => _showRegistrarReceitaModal(_tipos[i]),
-            )),
-      Positioned(right: 24, bottom: 24, child: FloatingActionButton(onPressed: () => _showFormModal(null),
-          backgroundColor: AppColors.primary, child: const Icon(Icons.add, color: AppColors.onPrimary))),
-    ]);
+            ),
+          ),
+        Positioned(
+          right: 24,
+          bottom: 24,
+          child: FloatingActionButton.small(
+            onPressed: () => _showFormModal(null),
+            backgroundColor: AppColors.primary,
+            child: const Icon(Icons.add, color: AppColors.onPrimary),
+          ),
+        ),
+      ],
+    );
   }
 }

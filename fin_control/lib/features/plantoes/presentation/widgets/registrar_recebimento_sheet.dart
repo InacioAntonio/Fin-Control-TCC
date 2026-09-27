@@ -43,22 +43,48 @@ class _RegistrarRecebimentoSheetState extends State<RegistrarRecebimentoSheet> {
 
   Future<void> _confirmar() async {
     final valor = parseMoeda(_valorCtrl.text);
-    if (valor <= 0) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Informe um valor válido'))); return; }
+    if (valor <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Informe um valor válido')),
+      );
+      return;
+    }
     setState(() => _isSaving = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     try {
-      final novoStatus = await _confirmarRecebimento(servico: widget.servico, valorRecebido: valor,
+      final novoStatus = await _confirmarRecebimento(
+        servico: widget.servico,
+        valorRecebido: valor,
         glosa: parseMoeda(_glosaCtrl.text),
         observacoes: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
         notaFiscal: _nfCtrl.text.trim().isEmpty ? null : _nfCtrl.text.trim(),
-        mesCompetencia: _mesCompetencia);
-      if (!mounted) return;
+        mesCompetencia: _mesCompetencia,
+      );
       final (bg, msg) = novoStatus == StatusServico.pagoParcial
           ? (AppColors.pagoParcialBg, 'Pagamento parcial registrado — verifique glosa')
           : (AppColors.pagoBg, 'Recebimento confirmado ✓');
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: bg, content: Text(msg, style: const TextStyle(color: AppColors.onSecondaryContainer))));
       widget.onConfirmado();
-      if (mounted) Navigator.pop(context);
-    } catch (e) { if (mounted) { setState(() => _isSaving = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao confirmar: $e'))); } }
+      if (mounted) {
+        navigator.pop();
+        messenger.showSnackBar(
+          SnackBar(
+            backgroundColor: bg,
+            content: Text(
+              msg,
+              style: const TextStyle(color: AppColors.onSecondaryContainer),
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isSaving = false);
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Não foi possível confirmar o recebimento. Tente novamente.')),
+        );
+      }
+    }
   }
 
   @override

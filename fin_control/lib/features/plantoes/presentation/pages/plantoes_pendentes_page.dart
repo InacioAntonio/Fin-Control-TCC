@@ -74,13 +74,17 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        automaticallyImplyLeading: false,
+        automaticallyImplyLeading: widget.tipoServico != null,
         backgroundColor: Colors.transparent,
         elevation: 0,
+        centerTitle: false,
         iconTheme: const IconThemeData(color: AppColors.onSurface),
         title: Text(
           widget.tipoServico != null ? 'Plantões — ${widget.tipoServico!.nome}' : 'Histórico de Plantões',
-          style: AppTypography.headline.copyWith(fontSize: 20),
+          style: AppTypography.headline.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: switch (state) {
@@ -149,9 +153,9 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
       controller: _searchCtrl,
       decoration: InputDecoration(
         filled: true,
-        fillColor: AppColors.surfaceContainerHigh,
+        fillColor: Colors.white,
         hintText: 'Buscar por hospital, instituição...',
-        hintStyle: AppTypography.body.copyWith(color: AppColors.outline),
+        hintStyle: AppTypography.body.copyWith(color: AppColors.placeholder),
         prefixIcon: const Icon(Icons.search, color: AppColors.outline),
         suffixIcon: _searchCtrl.text.isNotEmpty
             ? IconButton(
@@ -161,11 +165,15 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
             : null,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
         ),
-        focusedBorder: OutlineInputBorder(
+        enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderSide: BorderSide(color: AppColors.primary, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
       ),

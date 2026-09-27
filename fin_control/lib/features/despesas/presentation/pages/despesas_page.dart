@@ -25,21 +25,22 @@ class DespesasPage extends StatefulWidget {
   State<DespesasPage> createState() => _DespesasPageState();
 }
 
-class _DespesasPageState extends State<DespesasPage> with AutomaticKeepAliveClientMixin {
+class _DespesasPageState extends State<DespesasPage>
+    with AutomaticKeepAliveClientMixin {
   final _listarDespesas = getIt<ListarDespesasUseCase>();
   final _deletarDespesa = getIt<DeletarDespesaUseCase>();
   final _getCategorias = getIt<GetCategoriasUseCase>();
-  final _searchCtrl = TextEditingController();
   List<Despesa> _despesas = [];
   List<CategoriaDespesa> _categorias = [];
   bool _isLoading = true;
   bool _dadosCarregados = false;
-  bool _verTodas = false;
   double _totalMes = 0;
   String? _categoriaMaiorGasto;
   double? _valorMaiorGasto;
 
-  String get _userId => Supabase.instance.client.auth.currentUser?.id ?? (throw StateError('Não autenticado'));
+  String get _userId =>
+      Supabase.instance.client.auth.currentUser?.id ??
+      (throw StateError('Não autenticado'));
   @override
   bool get wantKeepAlive => true;
 
@@ -49,37 +50,24 @@ class _DespesasPageState extends State<DespesasPage> with AutomaticKeepAliveClie
     if (!_dadosCarregados) _inicializarDados();
   }
 
-  @override
-  void dispose() {
-    _searchCtrl.dispose();
-    super.dispose();
-  }
-
-  List<Despesa> get _despesasFiltradas {
-    final query = _searchCtrl.text.trim().toLowerCase();
-    if (query.isEmpty) return _despesas;
-    return _despesas.where((d) {
-      return d.descricao.toLowerCase().contains(query) ||
-          d.categoria.nome.toLowerCase().contains(query);
-    }).toList();
-  }
-
   Future<void> _inicializarDados() async {
     setState(() => _isLoading = true);
     try {
       _categorias = await _getCategorias(_userId);
       await _loadDespesas();
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível inicializar os dados de despesas.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Erro ao inicializar: $e')));
       }
     }
   }
 
   void _invalidarDashboardCache() {
-    if (getIt.isRegistered<DashboardController>()) getIt<DashboardController>().reset();
+    if (getIt.isRegistered<DashboardController>()) {
+      getIt<DashboardController>().reset();
+    }
     if (getIt.isRegistered<FinanceiroDashboardController>()) {
       getIt<FinanceiroDashboardController>().notificarNovaDespesa();
     }
@@ -91,16 +79,15 @@ class _DespesasPageState extends State<DespesasPage> with AutomaticKeepAliveClie
     try {
       final data = await _listarDespesas(_userId);
       if (!mounted) return;
-      data.sort((a, b) => b.data.compareTo(a.data));
       setState(() {
         _despesas = data;
         _calcularResumo();
         _dadosCarregados = true;
       });
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível carregar as despesas.')),
+          SnackBar(content: Text('Erro ao carregar despesas: $e')),
         );
       }
     } finally {
@@ -126,21 +113,22 @@ class _DespesasPageState extends State<DespesasPage> with AutomaticKeepAliveClie
   }
 
   Future<void> _deletar(String id) async {
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await _deletarDespesa(id);
-      await _loadDespesas();
-    } catch (_) {
+      _loadDespesas();
+    } catch (e) {
       if (mounted) {
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Não foi possível excluir a despesa. Tente novamente.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Erro ao deletar: $e')));
       }
     }
   }
 
   Future<void> _confirmarDelete(String id) async {
-    final confirmed = await context.showDeleteConfirmationBottomSheet(itemName: 'despesa');
+    final confirmed = await context.showDeleteConfirmationBottomSheet(
+      itemName: 'despesa',
+    );
     if (confirmed) _deletar(id);
   }
 
@@ -153,32 +141,26 @@ class _DespesasPageState extends State<DespesasPage> with AutomaticKeepAliveClie
         categorias: _categorias,
         onDelete: despesa != null ? () => _confirmarDelete(despesa.id) : null,
       ),
-    ).then((_) => _loadDespesas());
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final lista = _despesasFiltradas;
-    final isSearching = _searchCtrl.text.trim().isNotEmpty;
-    final showAll = _verTodas || isSearching;
-    final displayCount = showAll ? lista.length : (lista.length > 5 ? 5 : lista.length);
-
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.surface,
         elevation: 0,
-        centerTitle: false,
+        centerTitle: true,
         title: Text(
           'Gestão de Despesas',
-          style: AppTypography.headline.copyWith(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTypography.headlineSm.copyWith(fontWeight: FontWeight.bold),
         ),
-        iconTheme: const IconThemeData(color: AppColors.onSurface),
+        actions: [
+          IconButton(icon: const Icon(Icons.more_vert), onPressed: () {}),
+        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -196,22 +178,15 @@ class _DespesasPageState extends State<DespesasPage> with AutomaticKeepAliveClie
                       valorMaiorGasto: _valorMaiorGasto,
                     ),
                     const SizedBox(height: 24),
-                    DespesaSearchBar(
-                      controller: _searchCtrl,
-                      onChanged: (_) => setState(() {}),
-                      onClear: () => setState(() {}),
-                    ),
+                    const DespesaSearchBar(),
                     const SizedBox(height: 16),
                     const DespesaSmartHint(),
                     const SizedBox(height: 24),
                     DespesaListSection(
-                      itemCount: displayCount,
-                      isShowingAll: showAll,
-                      showToggleButton: lista.length > 5 && !isSearching,
-                      onVerTodas: () => setState(() => _verTodas = !_verTodas),
+                      itemCount: _despesas.length > 5 ? 5 : _despesas.length,
                       itemBuilder: (i) => DespesaExpenseCard(
-                        despesa: lista[i],
-                        onEdit: () => _showFormModal(despesa: lista[i]),
+                        despesa: _despesas[i],
+                        onEdit: () => _showFormModal(despesa: _despesas[i]),
                       ),
                     ),
                   ],

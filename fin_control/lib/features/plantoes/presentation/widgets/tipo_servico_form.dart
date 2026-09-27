@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fin_control/core/di/injection.dart';
-import 'package:fin_control/core/theme/colors.dart';
-import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/create_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/update_tipo_servico_usecase.dart';
 import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
+import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
 
 class TipoServicoForm extends StatefulWidget {
   final TipoServico? tipoServico;
@@ -59,31 +59,35 @@ class _TipoServicoFormState extends State<TipoServicoForm>
   }
 
   Future<void> _save() async {
-    if (_nomeCtrl.text.isEmpty || _valorCtrl.text.isEmpty) {
+    final nome = _nomeCtrl.text.trim();
+    final localText = _localCtrl.text.trim();
+    final local = localText.isEmpty ? null : localText;
+    final valorServico = parseMoeda(_valorCtrl.text);
+    final valorDesconto = _descontoCtrl.text.trim().isEmpty ? 0.0 : parseMoeda(_descontoCtrl.text);
+
+    if (nome.isEmpty || _valorCtrl.text.trim().isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Por favor, preencha o Nome e o Valor Padrão.'),
+            content: Text('Por favor, preencha o Nome e o Valor Base da Hora.'),
           ),
         );
       }
       return;
     }
 
-    final valorServico = double.tryParse(_valorCtrl.text.replaceAll(',', '.'));
-    if (valorServico == null) {
+    if (valorServico <= 0) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Valor inválido')),
+          const SnackBar(content: Text('Informe um valor por hora válido.')),
         );
       }
       return;
     }
-    final valorDesconto = _descontoCtrl.text.isEmpty
-        ? 0.0
-        : (double.tryParse(_descontoCtrl.text.replaceAll(',', '.')) ?? 0.0);
 
     setState(() => _isSaving = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
 
     try {
       final tipo = widget.tipoServico;
@@ -92,8 +96,8 @@ class _TipoServicoFormState extends State<TipoServicoForm>
           TipoServico(
             id: tipo.id,
             usuarioId: tipo.usuarioId,
-            nome: _nomeCtrl.text,
-            local: _localCtrl.text.isEmpty ? null : _localCtrl.text,
+            nome: nome,
+            local: local,
             valorServico: valorServico,
             valorDesconto: valorDesconto,
           ),
@@ -104,23 +108,29 @@ class _TipoServicoFormState extends State<TipoServicoForm>
           TipoServico(
             id: '',
             usuarioId: userId,
-            nome: _nomeCtrl.text,
-            local: _localCtrl.text.isEmpty ? null : _localCtrl.text,
+            nome: nome,
+            local: local,
             valorServico: valorServico,
             valorDesconto: valorDesconto,
           ),
         );
       }
       widget.onSave();
-      if (mounted) Navigator.pop(context);
-    } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Erro ao salvar: $e')));
+        navigator.pop();
+      }
+    } catch (_) {
+      if (mounted) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Não foi possível salvar o serviço. Tente novamente.'),
+          ),
+        );
       }
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
     }
   }
 
@@ -130,29 +140,27 @@ class _TipoServicoFormState extends State<TipoServicoForm>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          widget.isEditing ? 'Editar Serviço' : 'Novo Serviço',
-          style: AppTypography.headline.copyWith(
-            fontSize: 20,
-            color: AppColors.onSurface,
-          ),
-        ),
-        const SizedBox(height: 24),
         ClinicalTextField(
           controller: _nomeCtrl,
-          hintText: 'Ex: Consultoria de UX',
-          icon: Icons.work_outline,
+          labelText: 'Vínculo / Especialidade',
+          hintText: 'Ex: Plantão UTI Adulto, PS Infantil',
+          helperText: 'Identificação do plantão ou especialidade médica',
+          icon: Icons.local_hospital_outlined,
         ),
         const SizedBox(height: 16),
         ClinicalTextField(
           controller: _localCtrl,
-          hintText: 'Nome do Cliente ou "Remoto"',
-          icon: Icons.business_center_outlined,
+          labelText: 'Hospital / Local de Atendimento',
+          hintText: 'Ex: Hospital Santa Casa, UPA Central',
+          helperText: 'Instituição ou local onde o plantão é realizado',
+          icon: Icons.business_outlined,
         ),
         const SizedBox(height: 16),
         ClinicalTextField(
           controller: _valorCtrl,
-          hintText: 'Valor Padrão da Hora/Projeto (Ex: 150.00)',
+          labelText: 'Valor Base por Hora',
+          hintText: 'Ex: 120.00',
+          helperText: 'Valor acordado por hora de trabalho (R\$)',
           icon: Icons.attach_money,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
@@ -162,7 +170,9 @@ class _TipoServicoFormState extends State<TipoServicoForm>
         const SizedBox(height: 16),
         ClinicalTextField(
           controller: _descontoCtrl,
-          hintText: 'Desconto/Imposto Padrão % (Opcional)',
+          labelText: 'Retenção / Imposto Padrão (%)',
+          hintText: 'Ex: 11.5 (opcional)',
+          helperText: 'Percentual estimado retido em folha/RPA',
           icon: Icons.percent,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
@@ -170,32 +180,12 @@ class _TipoServicoFormState extends State<TipoServicoForm>
           ],
         ),
         const SizedBox(height: 24),
-        ElevatedButton(
-          onPressed: _isSaving ? null : _save,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          child: _isSaving
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    color: AppColors.onPrimary,
-                    strokeWidth: 2,
-                  ),
-                )
-              : Text(
-                  'Salvar Serviço',
-                  style: AppTypography.label.copyWith(
-                    color: AppColors.onPrimary,
-                  ),
-                ),
+        FormSaveButton(
+          isSaving: _isSaving,
+          onPressed: _save,
+          label: widget.isEditing ? 'Salvar Alterações' : 'Cadastrar Serviço',
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
       ],
     );
   }

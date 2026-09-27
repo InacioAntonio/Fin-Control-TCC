@@ -64,18 +64,40 @@ class _RegistrarRecebimentoPageState extends State<RegistrarRecebimentoPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0,
-          iconTheme: const IconThemeData(color: AppColors.onSurface),
-          title: Text('Registrar Recebimento', style: AppTypography.headline.copyWith(fontSize: 20))),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+        iconTheme: const IconThemeData(color: AppColors.onSurface),
+        title: Text(
+          'Registrar Recebimento',
+          style: AppTypography.headline.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
       body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Column(
         crossAxisAlignment: CrossAxisAlignment.start, children: [
           RecebimentoInfoCard(servico: widget.servico),
           const SizedBox(height: 24),
           Text('Lançar Recebimento', style: AppTypography.title.copyWith(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 16),
-          CampoValorWidget(controller: _valorCtrl, label: 'Valor Real Recebido', onChanged: (_) => _recalcular()),
+          CampoValorWidget(
+            controller: _valorCtrl,
+            label: 'Valor Real Recebido',
+            hint: '0,00',
+            helperText: 'Valor líquido efetivamente creditado na conta',
+            onChanged: (_) => _recalcular(),
+          ),
           const SizedBox(height: 12),
-          CampoValorWidget(controller: _glosaCtrl, label: 'Glosa / Desconto Retido', hint: '0,00', onChanged: (_) => _recalcular()),
+          CampoValorWidget(
+            controller: _glosaCtrl,
+            label: 'Glosa / Desconto Retido',
+            hint: '0,00',
+            helperText: 'Valor retido ou glosado pelo hospital/convênio (se houver)',
+            onChanged: (_) => _recalcular(),
+          ),
           const SizedBox(height: 12),
           NfTextField(controller: _nfCtrl),
           const SizedBox(height: 12),

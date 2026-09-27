@@ -16,7 +16,11 @@ class PlantaoDataPicker extends StatelessWidget {
     final dataFormatada = DateFormat('dd/MM/yyyy').format(dataSelecionada);
     return InkWell(onTap: onTap, borderRadius: BorderRadius.circular(12),
       child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(border: Border.all(color: AppColors.outlineVariant), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          borderRadius: BorderRadius.circular(12),
+        ),
         child: Row(children: [
           const Icon(Icons.calendar_today, color: AppColors.primary, size: 20), const SizedBox(width: 12),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -35,14 +39,16 @@ class PlantaoTipoDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<TipoPlantao>(initialValue: value,
-      decoration: InputDecoration(labelText: 'Tipo de Plantão',
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2))),
-      hint: const Text('Selecione'),
+    return DropdownButtonFormField<TipoPlantao>(
+      initialValue: value,
+      decoration: const InputDecoration(
+        labelText: 'Tipo de Plantão',
+        helperText: 'Turno ou regime de escala médica',
+      ),
+      hint: const Text('Selecione o turno'),
       items: TipoPlantao.values.map((t) => DropdownMenuItem(value: t, child: Text(t.label))).toList(),
-      onChanged: onChanged);
+      onChanged: onChanged,
+    );
   }
 }
 
@@ -78,19 +84,21 @@ class PlantaoTipoServicoDropdown extends StatelessWidget {
       return Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(border: Border.all(color: AppColors.outlineVariant), borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
-          SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
+          const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
           const SizedBox(width: 12),
           Text('Carregando hospitais...', style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant)),
         ]));
     }
-    return DropdownButtonFormField<TipoServico>(initialValue: value,
-      decoration: InputDecoration(labelText: 'Hospital / Local de trabalho',
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2))),
-      hint: const Text('Selecione'),
+    return DropdownButtonFormField<TipoServico>(
+      initialValue: value,
+      decoration: const InputDecoration(
+        labelText: 'Hospital / Local de trabalho',
+        helperText: 'Vínculo ou unidade de atendimento',
+      ),
+      hint: const Text('Selecione a unidade hospitalar'),
       items: tiposDisponiveis.map((t) => DropdownMenuItem(value: t,
           child: Text('${t.nome}${t.local != null ? ' - ${t.local}' : ''}'))).toList(),
-      onChanged: onChanged);
+      onChanged: onChanged,
+    );
   }
 }

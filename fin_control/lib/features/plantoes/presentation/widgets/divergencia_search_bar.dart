@@ -15,17 +15,21 @@ class DivergenciaSearchBar extends StatelessWidget {
         controller: controller,
         decoration: InputDecoration(
           filled: true,
-          fillColor: AppColors.surfaceContainerHigh,
+          fillColor: Colors.white,
           hintText: 'Buscar por hospital, data...',
-          hintStyle: AppTypography.body.copyWith(color: AppColors.outline),
+          hintStyle: AppTypography.body.copyWith(color: AppColors.placeholder),
           prefixIcon: const Icon(Icons.search, color: AppColors.outline),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
+            borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
           ),
-          focusedBorder: OutlineInputBorder(
+          enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2),
+            borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          ),
+          focusedBorder: const OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+            borderSide: BorderSide(color: AppColors.primary, width: 2),
           ),
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
         ),

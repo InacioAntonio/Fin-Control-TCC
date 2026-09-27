@@ -45,40 +45,55 @@ class _TiposServicoPageState extends State<TiposServicoPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(backgroundColor: AppColors.surface,
-      appBar: AppBar(title: Text('Lista de Serviços', style: AppTypography.headline.copyWith(fontSize: 20, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent, elevation: 0, iconTheme: const IconThemeData(color: AppColors.onSurface)),
-      body: Column(children: [
-        _buildFilterChips(),
-        Expanded(child: _isLoading ? const Center(child: CircularProgressIndicator())
-            : _tipos.isEmpty
-                ? Center(child: Text('Nenhum serviço encontrado.', style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant)))
-                : ListView.builder(padding: const EdgeInsets.all(24), itemCount: _tipos.length,
-                    itemBuilder: (_, i) => ServiceCard(tipoServico: _tipos[i],
-                      onEdit: () => _showFormModal(_tipos[i]), onDelete: () => _delete(_tipos[i].id),
-                      onRegistrarReceita: () => _showRegistrarReceitaModal(_tipos[i]),
-                      onVerPendentes: () => Navigator.pushNamed(context, AppRoutes.plantoesPendentes, arguments: _tipos[i]).then((_) => _loadTipos())))),
-      ]),
-      floatingActionButton: FloatingActionButton(onPressed: () => _showFormModal(null),
-          backgroundColor: AppColors.primary, child: const Icon(Icons.add, color: AppColors.onPrimary)),
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        centerTitle: false,
+        title: Text(
+          'Serviços e Vínculos',
+          style: AppTypography.headline.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: AppColors.onSurface),
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _tipos.isEmpty
+              ? Center(
+                  child: Text(
+                    'Nenhum serviço cadastrado.',
+                    style: AppTypography.body.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(24),
+                  itemCount: _tipos.length,
+                  itemBuilder: (_, i) => ServiceCard(
+                    tipoServico: _tipos[i],
+                    onEdit: () => _showFormModal(_tipos[i]),
+                    onDelete: () => _delete(_tipos[i].id),
+                    onRegistrarReceita: () => _showRegistrarReceitaModal(_tipos[i]),
+                    onVerPendentes: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.plantoesPendentes,
+                      arguments: _tipos[i],
+                    ).then((_) => _loadTipos()),
+                  ),
+                ),
+      floatingActionButton: FloatingActionButton.small(
+        onPressed: () => _showFormModal(null),
+        backgroundColor: AppColors.primary,
+        child: const Icon(Icons.add, color: AppColors.onPrimary),
+      ),
       bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 2),
     );
-  }
-
-  Widget _buildFilterChips() {
-    const filters = ['Todos', 'Frequentes', 'Contratos', 'Projetos Fechados', 'Por Hora'];
-    return SingleChildScrollView(scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-        child: Row(children: filters.map((f) {
-          final sel = f == 'Todos';
-          return Padding(padding: const EdgeInsets.only(right: 8), child: FilterChip(
-            label: Text(f, style: AppTypography.label.copyWith(fontSize: 13, fontWeight: FontWeight.w600,
-                color: sel ? AppColors.onPrimary : AppColors.onSurface)),
-            selected: sel, onSelected: (_) {}, backgroundColor: AppColors.surfaceContainerLowest,
-            selectedColor: AppColors.primary, showCheckmark: false,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24),
-                side: BorderSide(color: sel ? Colors.transparent : AppColors.outlineVariant.withValues(alpha: 0.3))),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8))); }).toList()));
   }
 
   void _showRegistrarReceitaModal(TipoServico tipo) {

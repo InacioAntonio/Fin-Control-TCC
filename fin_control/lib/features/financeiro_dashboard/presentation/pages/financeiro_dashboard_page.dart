@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/controllers/financeiro_dashboard_controller.dart';
@@ -45,8 +46,22 @@ class _FinanceiroDashboardPageState extends State<FinanceiroDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(backgroundColor: AppColors.surface,
-      appBar: AppBar(automaticallyImplyLeading: false, backgroundColor: Colors.transparent, elevation: 0, title: const Text('Financeiro')),
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+        title: Text(
+          'Financeiro',
+          style: AppTypography.headline.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        iconTheme: const IconThemeData(color: AppColors.onSurface),
+      ),
       body: switch (_controller.state) {
         FinanceiroDashboardLoading() => const FinanceiroLoadingView(),
         FinanceiroDashboardEmpty(:final mes, :final ano) => FinanceiroEmptyView(mes: mes, ano: ano),

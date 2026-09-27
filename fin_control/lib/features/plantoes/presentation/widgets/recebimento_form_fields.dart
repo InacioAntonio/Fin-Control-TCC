@@ -8,22 +8,36 @@ class CampoValorWidget extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final String? hint;
+  final String? helperText;
   final ValueChanged<String>? onChanged;
 
-  const CampoValorWidget({super.key, required this.controller, required this.label, this.hint, this.onChanged});
+  const CampoValorWidget({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.hint,
+    this.helperText,
+    this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return TextField(controller: controller, onChanged: onChanged,
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
       style: AppTypography.headlineSm,
       decoration: InputDecoration(
-        labelText: label, hintText: hint, prefixText: 'R\$ ',
-        prefixStyle: AppTypography.headlineSm.copyWith(color: AppColors.onSurfaceVariant),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2))));
+        labelText: label,
+        hintText: hint,
+        helperText: helperText,
+        prefixText: 'R\$ ',
+        prefixStyle: AppTypography.headlineSm.copyWith(
+          color: AppColors.onSurfaceVariant,
+        ),
+      ),
+    );
   }
 }
 
@@ -33,28 +47,38 @@ class NfTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(controller: controller, style: AppTypography.title,
-      decoration: InputDecoration(
-        labelText: 'Nº NF / RPA (opcional)', hintText: 'Ex: 12345',
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2))));
+    return TextField(
+      controller: controller,
+      style: AppTypography.title,
+      decoration: const InputDecoration(
+        labelText: 'Nº NF / RPA (opcional)',
+        hintText: 'Ex: 12345',
+        helperText: 'Número da Nota Fiscal ou RPA gerado para este plantão',
+      ),
+    );
   }
 }
 
 class ObsTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
-  const ObsTextField({super.key, required this.controller, this.label = 'Observações (opcional)'});
+  const ObsTextField({
+    super.key,
+    required this.controller,
+    this.label = 'Observações do Recebimento (opcional)',
+  });
 
   @override
   Widget build(BuildContext context) {
-    return TextField(controller: controller, maxLines: 2,
+    return TextField(
+      controller: controller,
+      maxLines: 2,
       decoration: InputDecoration(
         labelText: label,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2))));
+        hintText: 'Ex: Depósito parcial, retenção de ISS, acerto no próximo mês...',
+        helperText: 'Justificativas de glosa ou anotações para conferência',
+      ),
+    );
   }
 }
 
@@ -75,7 +99,11 @@ class MesCompetenciaPicker extends StatelessWidget {
       if (picked != null) onSelected(DateTime(picked.year, picked.month, 1));
     }, borderRadius: BorderRadius.circular(12),
       child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(border: Border.all(color: AppColors.outlineVariant), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          borderRadius: BorderRadius.circular(12),
+        ),
         child: Row(children: [
           const Icon(Icons.date_range, color: AppColors.primary, size: 20), const SizedBox(width: 12),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

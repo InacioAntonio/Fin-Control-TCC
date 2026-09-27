@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
@@ -44,8 +45,21 @@ class _RelatoriosPageState extends State<RelatoriosPage> with AutomaticKeepAlive
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return Scaffold(backgroundColor: AppColors.surface,
-      appBar: AppBar(title: const Text('Relatórios'), backgroundColor: AppColors.surface, elevation: 0),
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        title: Text(
+          'Relatórios',
+          style: AppTypography.headline.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+        iconTheme: const IconThemeData(color: AppColors.onSurface),
+      ),
       body: switch (_controller.state) {
         RelatoriosStateLoading() => const LoadingView(),
         RelatoriosStateFailure(:final message) => ErrorView(message: message, onRetry: _verificarECarregarDados),

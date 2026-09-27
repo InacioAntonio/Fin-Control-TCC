@@ -16,12 +16,17 @@ class ServicosPage extends StatelessWidget {
         backgroundColor: AppColors.surface,
         appBar: AppBar(
           automaticallyImplyLeading: false,
+          centerTitle: false,
           title: Text(
             'Cadastros',
-            style: AppTypography.headline.copyWith(fontSize: 20),
+            style: AppTypography.headline.copyWith(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           backgroundColor: Colors.transparent,
           elevation: 0,
+          iconTheme: const IconThemeData(color: AppColors.onSurface),
           bottom: const TabBar(
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.onSurfaceVariant,

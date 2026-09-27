@@ -30,20 +30,32 @@ class _CategoriasPageState extends State<CategoriasPage> {
   String? _erro;
 
   @override
-  void initState() { super.initState(); _loadCategorias(); }
+  void initState() {
+    super.initState();
+    _loadCategorias();
+  }
 
   Future<void> _loadCategorias() async {
-    setState(() { _isLoading = true; _erro = null; });
+    setState(() {
+      _isLoading = true;
+      _erro = null;
+    });
     try {
       final data = await _getCategorias(_userId);
       if (mounted) setState(() => _categorias = data);
     } catch (e) {
       if (mounted) setState(() => _erro = e.toString());
-    } finally { if (mounted) setState(() => _isLoading = false); }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   void _showAddModal() {
-    context.showAppBottomSheet(title: 'Nova Categoria', child: const AddCategoriaForm())
+    context
+        .showAppBottomSheet(
+          title: 'Nova Categoria',
+          child: const AddCategoriaForm(),
+        )
         .then((_) => _loadCategorias());
   }
 
@@ -53,18 +65,16 @@ class _CategoriasPageState extends State<CategoriasPage> {
     appBar: AppBar(
       title: Text(
         'Categorias',
-        style: AppTypography.headline.copyWith(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-        ),
+        style: AppTypography.headline.copyWith(fontSize: 20),
       ),
       backgroundColor: Colors.transparent,
       elevation: 0,
-      centerTitle: false,
       iconTheme: const IconThemeData(color: AppColors.onSurface),
     ),
-    body: _isLoading ? const Center(child: CircularProgressIndicator()) : _buildList(),
-    floatingActionButton: FloatingActionButton.small(
+    body: _isLoading
+        ? const Center(child: CircularProgressIndicator())
+        : _buildList(),
+    floatingActionButton: FloatingActionButton(
       onPressed: _showAddModal,
       backgroundColor: AppColors.primary,
       child: const Icon(Icons.add, color: AppColors.onPrimary),
@@ -77,16 +87,26 @@ class _CategoriasPageState extends State<CategoriasPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Erro ao carregar categorias', style: AppTypography.body.copyWith(color: AppColors.error)),
+            Text(
+              'Erro ao carregar categorias',
+              style: AppTypography.body.copyWith(color: AppColors.error),
+            ),
             const SizedBox(height: 12),
-            ElevatedButton.icon(onPressed: _loadCategorias, icon: const Icon(Icons.refresh), label: const Text('Tentar novamente')),
+            ElevatedButton.icon(
+              onPressed: _loadCategorias,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Tentar novamente'),
+            ),
           ],
         ),
       );
     }
     if (_categorias.isEmpty) {
       return Center(
-        child: Text('Nenhuma categoria encontrada.', style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant)),
+        child: Text(
+          'Nenhuma categoria encontrada.',
+          style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
+        ),
       );
     }
     return ListView.builder(
@@ -95,17 +115,40 @@ class _CategoriasPageState extends State<CategoriasPage> {
       itemBuilder: (_, i) => Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: AppColors.surfaceContainerLow, borderRadius: BorderRadius.circular(12)),
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(_categorias[i].nome, style: AppTypography.label.copyWith(color: AppColors.onSurface, fontSize: 16)),
-          IconButton(icon: const Icon(Icons.delete_outline, color: AppColors.error), onPressed: () => _delete(_categorias[i].id)),
-        ]),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              _categorias[i].nome,
+              style: AppTypography.label.copyWith(
+                color: AppColors.onSurface,
+                fontSize: 16,
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: AppColors.error),
+              onPressed: () => _delete(_categorias[i].id),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Future<void> _delete(String id) async {
-    try { await _deleteCategoria(id); _loadCategorias(); }
-    catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao deletar: $e'))); }
+    try {
+      await _deleteCategoria(id);
+      _loadCategorias();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Erro ao deletar: $e')));
+      }
+    }
   }
 }

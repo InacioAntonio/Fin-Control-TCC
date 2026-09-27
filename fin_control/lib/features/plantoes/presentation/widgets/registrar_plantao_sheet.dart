@@ -45,60 +45,170 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
 
   Future<void> _carregarTiposServico() async {
     setState(() => _isLoadingTipos = true);
+    final messenger = ScaffoldMessenger.of(context);
     try {
       final usuario = await _getUsuarioAtual();
-      if (usuario == null) { if (mounted) setState(() => _isLoadingTipos = false); return; }
+      if (usuario == null) {
+        if (mounted) setState(() => _isLoadingTipos = false);
+        return;
+      }
       final tipos = await _getTiposServico(usuario.id);
-      if (mounted) setState(() { _tiposDisponiveis = tipos; _isLoadingTipos = false; });
-    } catch (e) { if (mounted) { setState(() => _isLoadingTipos = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro: $e'))); } }
+      if (mounted) {
+        setState(() {
+          _tiposDisponiveis = tipos;
+          _isLoadingTipos = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isLoadingTipos = false);
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Não foi possível carregar os serviços.')),
+        );
+      }
+    }
   }
 
   @override
-  void dispose() { _valorHoraCtrl.dispose(); _quantidadeCtrl.dispose(); _obsCtrl.dispose(); super.dispose(); }
+  void dispose() {
+    _valorHoraCtrl.dispose();
+    _quantidadeCtrl.dispose();
+    _obsCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _selecionarData() async {
-    final picked = await showDatePicker(context: context, initialDate: _dataSelecionada,
-        firstDate: DateTime(2020), lastDate: DateTime.now().add(const Duration(days: 365)), locale: const Locale('pt', 'BR'));
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dataSelecionada,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      locale: const Locale('pt', 'BR'),
+    );
     if (picked != null) setState(() => _dataSelecionada = picked);
   }
 
   Future<void> _salvar() async {
     final tipoServico = widget.tipoServico ?? _tipoSelecionado;
-    if (tipoServico == null) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Selecione um hospital/local de trabalho'))); return; }
+    if (tipoServico == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Selecione um hospital/local de trabalho')),
+      );
+      return;
+    }
     final valorHora = parseMoeda(_valorHoraCtrl.text);
     final quantidade = parseMoeda(_quantidadeCtrl.text);
-    if (valorHora <= 0 || quantidade <= 0) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Preencha valor/hora e quantidade válidos'))); return; }
+    if (valorHora <= 0 || quantidade <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Preencha valor/hora e quantidade válidos')),
+      );
+      return;
+    }
     setState(() => _isSaving = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     try {
-      await _registrarPlantao(tipoServico: tipoServico, data: _dataSelecionada, quantidade: quantidade,
-        valorHora: valorHora, tipoPlantao: _tipoPlantao, percentualDesconto: tipoServico.valorDesconto.round(),
-        observacoes: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim());
-      if (!mounted) return;
-      Navigator.pop(context);
+      await _registrarPlantao(
+        tipoServico: tipoServico,
+        data: _dataSelecionada,
+        quantidade: quantidade,
+        valorHora: valorHora,
+        tipoPlantao: _tipoPlantao,
+        percentualDesconto: tipoServico.valorDesconto.round(),
+        observacoes: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
+      );
       widget.onSalvo?.call();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Plantão registrado com sucesso!'), backgroundColor: AppColors.secondary));
-    } catch (e) { if (mounted) { setState(() => _isSaving = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao registrar: $e'))); } }
+      if (mounted) {
+        navigator.pop();
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Plantão registrado com sucesso!'),
+            backgroundColor: AppColors.secondary,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isSaving = false);
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Não foi possível registrar o plantão. Tente novamente.'),
+          ),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (widget.tipoServico == null) ...[
-        PlantaoTipoServicoDropdown(value: _tipoSelecionado, tiposDisponiveis: _tiposDisponiveis, isLoading: _isLoadingTipos,
-            onChanged: (v) { setState(() { _tipoSelecionado = v; if (v != null) _valorHoraCtrl.text = v.valorServico.toStringAsFixed(2); }); }),
-        const SizedBox(height: 16)],
-      PlantaoDataPicker(dataSelecionada: _dataSelecionada, onTap: _selecionarData), const SizedBox(height: 16),
-      PlantaoTipoDropdown(value: _tipoPlantao, onChanged: (v) => setState(() => _tipoPlantao = v)), const SizedBox(height: 16),
-      ClinicalTextField(controller: _quantidadeCtrl, hintText: 'Quantidade de horas (ex: 12)', icon: Icons.access_time,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))]), const SizedBox(height: 16),
-      ClinicalTextField(controller: _valorHoraCtrl, hintText: 'Valor por hora (R\$)', icon: Icons.attach_money,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))]), const SizedBox(height: 16),
-      TextField(controller: _obsCtrl, maxLines: 2,
-          decoration: InputDecoration(labelText: 'Observações (opcional)',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary, width: 2)))),
-      const SizedBox(height: 24),
-      PlantaoSalvarButton(isSaving: _isSaving, onPressed: _salvar), const SizedBox(height: 16),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.tipoServico == null) ...[
+          PlantaoTipoServicoDropdown(
+            value: _tipoSelecionado,
+            tiposDisponiveis: _tiposDisponiveis,
+            isLoading: _isLoadingTipos,
+            onChanged: (v) {
+              setState(() {
+                _tipoSelecionado = v;
+                if (v != null) {
+                  _valorHoraCtrl.text = v.valorServico.toStringAsFixed(2);
+                }
+              });
+            },
+          ),
+          const SizedBox(height: 16),
+        ],
+        PlantaoDataPicker(
+          dataSelecionada: _dataSelecionada,
+          onTap: _selecionarData,
+        ),
+        const SizedBox(height: 16),
+        PlantaoTipoDropdown(
+          value: _tipoPlantao,
+          onChanged: (v) => setState(() => _tipoPlantao = v),
+        ),
+        const SizedBox(height: 16),
+        ClinicalTextField(
+          controller: _quantidadeCtrl,
+          labelText: 'Duração do Plantão',
+          hintText: 'Ex: 12',
+          helperText: 'Carga horária total cumprida no turno',
+          suffixText: 'horas',
+          icon: Icons.access_time,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+          ],
+        ),
+        const SizedBox(height: 16),
+        ClinicalTextField(
+          controller: _valorHoraCtrl,
+          labelText: 'Valor por Hora',
+          hintText: 'Ex: 120.00',
+          helperText: 'Valor acordado por hora para este plantão (R\$)',
+          icon: Icons.attach_money,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+          ],
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _obsCtrl,
+          maxLines: 2,
+          decoration: const InputDecoration(
+            labelText: 'Observações Clínicas / Escala (opcional)',
+            hintText: 'Ex: Cobertura de plantão, troca de escala, setor...',
+            helperText: 'Anotações sobre o plantão ou intercorrências',
+          ),
+        ),
+        const SizedBox(height: 24),
+        PlantaoSalvarButton(isSaving: _isSaving, onPressed: _salvar),
+        const SizedBox(height: 16),
+      ],
+    );
   }
 }
