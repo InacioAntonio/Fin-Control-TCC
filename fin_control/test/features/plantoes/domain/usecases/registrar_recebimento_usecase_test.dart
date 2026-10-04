@@ -9,7 +9,7 @@ void main() {
   late CalcularStatusRecebimentoUseCase calcularStatusRecebimentoUseCase;
 
   setUp(() {
-    calcularStatusRecebimentoUseCase = CalcularStatusRecebimentoUseCase();
+    calcularStatusRecebimentoUseCase = const CalcularStatusRecebimentoUseCase();
     useCase = RegistrarRecebimentoUseCase(calcularStatusRecebimentoUseCase);
   });
 

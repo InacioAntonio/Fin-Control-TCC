@@ -6,14 +6,14 @@ class FinanceiroLoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+    return const SingleChildScrollView(
+      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Column(
         children: [
           _SkeletonBlock(height: 140, borderRadius: 16),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           _SkeletonBlock(height: 220, borderRadius: 12),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           _SkeletonBlock(height: 100, borderRadius: 12),
         ],
       ),

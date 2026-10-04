@@ -37,11 +37,11 @@ class GraficosSection extends StatelessWidget {
             onProximoMes: onProximoMes,
           ),
           const SizedBox(height: 12),
-          TabBar(
+          const TabBar(
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.onSurfaceVariant,
             indicatorColor: AppColors.primary,
-            tabs: const [
+            tabs: [
               Tab(text: 'Despesas'),
               Tab(text: 'Receitas'),
             ],
@@ -50,8 +50,14 @@ class GraficosSection extends StatelessWidget {
             height: 330,
             child: TabBarView(
               children: [
-                _PieView(itens: despesasPorCategoria, emptyMessage: 'Nenhuma despesa registrada no período'),
-                _PieView(itens: receitasPorHospital, emptyMessage: 'Nenhuma receita registrada no período'),
+                _PieView(
+                  itens: despesasPorCategoria,
+                  emptyMessage: 'Nenhuma despesa registrada no período',
+                ),
+                _PieView(
+                  itens: receitasPorHospital,
+                  emptyMessage: 'Nenhuma receita registrada no período',
+                ),
               ],
             ),
           ),
@@ -98,7 +104,9 @@ class _PeriodSelector extends StatelessWidget {
           icon: const Icon(Icons.chevron_right),
           onPressed: onProximoMes,
           visualDensity: VisualDensity.compact,
-          color: onProximoMes != null ? AppColors.primary : AppColors.onSurfaceVariant.withValues(alpha: 0.3),
+          color: onProximoMes != null
+              ? AppColors.primary
+              : AppColors.onSurfaceVariant.withValues(alpha: 0.3),
         ),
       ],
     );
@@ -121,7 +129,9 @@ class _PieView extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           child: Text(
             emptyMessage,
-            style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
+            style: AppTypography.body.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
             textAlign: TextAlign.center,
           ),
         ),

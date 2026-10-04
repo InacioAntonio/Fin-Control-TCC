@@ -56,7 +56,7 @@ void main() {
     );
 
     test('deve calcular total pendente corretamente', () async {
-      final categoria = CategoriaDespesa(
+      const categoria = CategoriaDespesa(
         id: 'cat-1',
         usuarioId: usuarioId,
         nome: 'Alimentação',
@@ -73,7 +73,7 @@ void main() {
         ),
       ];
 
-      final tipoServico = TipoServico(
+      const tipoServico = TipoServico(
         id: 'tipo-1',
         usuarioId: usuarioId,
         nome: 'Plantão Normal',
@@ -111,12 +111,12 @@ void main() {
     });
 
     test('deve identificar categoria com maior despesa', () async {
-      final categoriaAlimentacao = CategoriaDespesa(
+      const categoriaAlimentacao = CategoriaDespesa(
         id: 'cat-1',
         usuarioId: usuarioId,
         nome: 'Alimentação',
       );
-      final categoriaTransporte = CategoriaDespesa(
+      const categoriaTransporte = CategoriaDespesa(
         id: 'cat-2',
         usuarioId: usuarioId,
         nome: 'Transporte',

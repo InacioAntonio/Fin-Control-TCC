@@ -1,5 +1,7 @@
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
+import 'package:fin_control/features/financeiro_dashboard/presentation/controllers/financeiro_dashboard_controller.dart';
+import 'package:fin_control/features/plantoes/presentation/controllers/plantoes_historico_controller.dart';
 import 'package:fin_control/features/relatorios/presentation/controllers/relatorios_controller.dart';
 
 /// Gerencia o ciclo de vida da sessão do usuário.
@@ -13,6 +15,16 @@ class SessionManager {
     // Reset Dashboard
     if (getIt.isRegistered<DashboardController>()) {
       getIt<DashboardController>().reset();
+    }
+
+    // Reset Financeiro Dashboard
+    if (getIt.isRegistered<FinanceiroDashboardController>()) {
+      getIt<FinanceiroDashboardController>().reset();
+    }
+
+    // Reset Histórico de Plantões
+    if (getIt.isRegistered<PlantoesHistoricoController>()) {
+      getIt<PlantoesHistoricoController>().reset();
     }
 
     // Reset Relatórios

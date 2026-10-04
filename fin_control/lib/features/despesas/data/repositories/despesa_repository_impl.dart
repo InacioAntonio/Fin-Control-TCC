@@ -50,7 +50,9 @@ class DespesaRepositoryImpl implements IDespesaRepository {
   }
 
   List<Despesa> _converter(List<dynamic> data) {
-    final list = data.map((json) => DespesaModel.fromJson(json)).toList();
+    final list = data
+        .map((json) => DespesaModel.fromJson(json as Map<String, dynamic>))
+        .toList();
     list.sort((a, b) => b.data.compareTo(a.data));
     return list;
   }

@@ -20,7 +20,7 @@ class RegistrarRecebimentoPage extends StatefulWidget {
 
 class _RegistrarRecebimentoPageState extends State<RegistrarRecebimentoPage> {
   final _confirmar = getIt<ConfirmarRecebimentoUseCase>();
-  final _calcular = CalcularStatusRecebimentoUseCase();
+  final _calcular = getIt<CalcularStatusRecebimentoUseCase>();
   final _valorCtrl = TextEditingController();
   final _glosaCtrl = TextEditingController();
   final _obsCtrl = TextEditingController();

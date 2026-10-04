@@ -9,8 +9,8 @@ void main() {
   late TipoServico tipoPlantao;
 
   setUp(() {
-    usecase = RegistrarRecebimentoUseCase(
-      const CalcularStatusRecebimentoUseCase(),
+    usecase = const RegistrarRecebimentoUseCase(
+      CalcularStatusRecebimentoUseCase(),
     );
     tipoPlantao = const TipoServico(
       id: '1',

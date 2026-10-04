@@ -5,6 +5,8 @@ import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
 import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
+import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
+import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
 import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
 import 'package:fin_control/features/despesas/domain/usecases/listar_despesas_usecase.dart';
@@ -16,7 +18,6 @@ import 'package:fin_control/features/despesas/presentation/widgets/despesa_form_
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_sections.dart';
 import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/controllers/financeiro_dashboard_controller.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DespesasPage extends StatefulWidget {
   const DespesasPage({super.key});
@@ -26,7 +27,7 @@ class DespesasPage extends StatefulWidget {
 }
 
 class _DespesasPageState extends State<DespesasPage>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, AuthenticatedUserMixin {
   final _listarDespesas = getIt<ListarDespesasUseCase>();
   final _deletarDespesa = getIt<DeletarDespesaUseCase>();
   final _getCategorias = getIt<GetCategoriasUseCase>();
@@ -38,9 +39,6 @@ class _DespesasPageState extends State<DespesasPage>
   String? _categoriaMaiorGasto;
   double? _valorMaiorGasto;
 
-  String get _userId =>
-      Supabase.instance.client.auth.currentUser?.id ??
-      (throw StateError('Não autenticado'));
   @override
   bool get wantKeepAlive => true;
 
@@ -53,7 +51,8 @@ class _DespesasPageState extends State<DespesasPage>
   Future<void> _inicializarDados() async {
     setState(() => _isLoading = true);
     try {
-      _categorias = await _getCategorias(_userId);
+      final userId = await getUserId();
+      _categorias = await _getCategorias(userId);
       await _loadDespesas();
     } catch (e) {
       if (mounted) {
@@ -77,7 +76,8 @@ class _DespesasPageState extends State<DespesasPage>
     setState(() => _isLoading = true);
     _invalidarDashboardCache();
     try {
-      final data = await _listarDespesas(_userId);
+      final userId = await getUserId();
+      final data = await _listarDespesas(userId);
       if (!mounted) return;
       setState(() {
         _despesas = data;
@@ -115,7 +115,7 @@ class _DespesasPageState extends State<DespesasPage>
   Future<void> _deletar(String id) async {
     try {
       await _deletarDespesa(id);
-      _loadDespesas();
+      await _loadDespesas();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -129,11 +129,13 @@ class _DespesasPageState extends State<DespesasPage>
     final confirmed = await context.showDeleteConfirmationBottomSheet(
       itemName: 'despesa',
     );
-    if (confirmed) _deletar(id);
+    if (confirmed) {
+      await _deletar(id);
+    }
   }
 
   void _showFormModal({Despesa? despesa}) {
-    context.showAppBottomSheet(
+    context.showAppBottomSheet<void>(
       title: despesa != null ? 'Editar Despesa' : 'Nova Despesa',
       child: DespesaFormWidget(
         despesa: despesa,
@@ -159,7 +161,14 @@ class _DespesasPageState extends State<DespesasPage>
           style: AppTypography.headlineSm.copyWith(fontWeight: FontWeight.bold),
         ),
         actions: [
-          IconButton(icon: const Icon(Icons.more_vert), onPressed: () {}),
+          IconButton(
+            icon: const Icon(Icons.category_outlined, color: AppColors.onSurface),
+            tooltip: 'Categorias',
+            onPressed: () => Navigator.pushNamed(
+              context,
+              AppRoutes.despesasCategorias,
+            ).then((_) => _inicializarDados()),
+          ),
         ],
       ),
       body: _isLoading

@@ -67,3 +67,5 @@ logs/
 .system_generated/
 
 .agents/
+# Widget Preview related
+.widget_preview/

@@ -69,7 +69,7 @@ class LoginPage extends StatelessWidget {
 
   void _navigateToRegister(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RegisterPage()),
+      MaterialPageRoute<void>(builder: (_) => const RegisterPage()),
     );
   }
 }

@@ -23,7 +23,7 @@ void main() {
   });
 
   test('deve criar despesa no repositório', () async {
-    final categoria = CategoriaDespesa(
+    const categoria = CategoriaDespesa(
       id: 'cat-1',
       usuarioId: 'user-1',
       nome: 'Alimentação',

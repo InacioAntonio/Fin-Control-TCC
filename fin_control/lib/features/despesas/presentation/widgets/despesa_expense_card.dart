@@ -28,7 +28,7 @@ class DespesaExpenseCard extends StatelessWidget {
     }
   }
 
-@override
+  @override
   Widget build(BuildContext context) {
     final nome = despesa.categoria.nome;
 
@@ -108,11 +108,11 @@ class DespesaExpenseCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Text(
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: const Text(
                   '•',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.outlineVariant,
                   ),
@@ -133,7 +133,9 @@ class DespesaExpenseCard extends StatelessWidget {
   }
 
   Widget _buildValor() {
-    final valorFormatado = despesa.valor.toStringAsFixed(2).replaceAll('.', ',');
+    final valorFormatado = despesa.valor
+        .toStringAsFixed(2)
+        .replaceAll('.', ',');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [

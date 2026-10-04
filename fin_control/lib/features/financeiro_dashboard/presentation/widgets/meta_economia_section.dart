@@ -106,7 +106,7 @@ class MetaEconomiaSection extends StatelessWidget {
         ),
         if (status == MetaStatus.atingida) ...[
           const SizedBox(height: 8),
-          _AlertaRow(icon: '🎯', texto: 'Meta atingida! Parabéns!', color: AppColors.secondary),
+          const _AlertaRow(icon: '🎯', texto: 'Meta atingida! Parabéns!', color: AppColors.secondary),
         ] else if (status == MetaStatus.alerta) ...[
           const SizedBox(height: 8),
           _AlertaRow(
@@ -126,7 +126,7 @@ class MetaEconomiaSection extends StatelessWidget {
   };
 
   void _abrirSheet(BuildContext context) {
-    context.showAppBottomSheet(
+    context.showAppBottomSheet<void>(
       title: meta != null ? 'Editar Meta' : 'Definir Meta',
       child: DefinirMetaSheet(
         valorMetaAtual: meta?.valorMeta,

@@ -52,7 +52,7 @@ class ServiceHeader extends StatelessWidget {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.person_outline,
                     size: 14,
                     color: AppColors.outline,

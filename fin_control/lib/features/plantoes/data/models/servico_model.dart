@@ -24,7 +24,9 @@ class ServicoModel extends Servico {
     return ServicoModel(
       id: json['id'] as String,
       usuarioId: json['usuario_id'] as String,
-      tipo: TipoServicoModel.fromJson(json['tipo']).toEntity(),
+      tipo: TipoServicoModel.fromJson(
+        json['tipo'] as Map<String, dynamic>,
+      ).toEntity(),
       data: DateTime.parse(json['data'] as String),
       valorHora: (json['valor_hora'] as num).toDouble(),
       quantidade: (json['quantidade'] as num).toDouble(),

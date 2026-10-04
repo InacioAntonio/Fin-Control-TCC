@@ -52,7 +52,7 @@ class _CategoriasTabState extends State<CategoriasTab>
   }
 
   void _showAddModal() {
-    context.showAppBottomSheet(
+    context.showAppBottomSheet<bool>(
       title: 'Nova Categoria',
       child: const AddCategoriaForm(),
     ).then((salvou) {

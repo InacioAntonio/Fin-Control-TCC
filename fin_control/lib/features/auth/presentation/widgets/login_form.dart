@@ -50,7 +50,7 @@ class _LoginFormState extends State<LoginForm> {
     setState(() => _isLoading = true);
     try {
       await getIt<SignInUseCase>()(email: _emailCtrl.text, senha: _senhaCtrl.text);
-      if (mounted) Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const DashboardPage()));
+      if (mounted) Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const DashboardPage()));
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Falha no login: credenciais inválidas')));
     } finally {

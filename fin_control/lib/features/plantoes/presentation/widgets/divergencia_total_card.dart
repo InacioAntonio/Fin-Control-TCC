@@ -31,9 +31,9 @@ class DivergenciaTotalCard extends StatelessWidget {
           Container(
             width: 4,
             height: 80,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppColors.divergenteText,
-              borderRadius: const BorderRadius.only(
+              borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(16),
                 bottomLeft: Radius.circular(16),
               ),
@@ -70,7 +70,7 @@ class DivergenciaTotalCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.warning_amber_rounded,
+                        const Icon(Icons.warning_amber_rounded,
                             size: 14, color: AppColors.divergenteText),
                         const SizedBox(width: 4),
                         Text(

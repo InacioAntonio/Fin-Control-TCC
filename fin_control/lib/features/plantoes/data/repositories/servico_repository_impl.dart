@@ -114,7 +114,9 @@ class ServicoRepositoryImpl implements IServicoRepository {
   }
 
   List<Servico> _converter(List<dynamic> data) {
-    return data.map((json) => ServicoModel.fromJson(json)).toList();
+    return data
+        .map((json) => ServicoModel.fromJson(json as Map<String, dynamic>))
+        .toList();
   }
 
   ServicoModel _criarModelo(Servico servico) {

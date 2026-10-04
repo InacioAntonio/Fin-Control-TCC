@@ -163,7 +163,7 @@ void setupDependencies() {
   getIt.registerLazySingleton(
     () => BuscarPendentesPorTipoUseCase(getIt<IServicoRepository>()),
   );
-  getIt.registerLazySingleton(() => CalcularStatusRecebimentoUseCase());
+  getIt.registerLazySingleton(() => const CalcularStatusRecebimentoUseCase());
   getIt.registerLazySingleton(
     () =>
         RegistrarRecebimentoUseCase(getIt<CalcularStatusRecebimentoUseCase>()),

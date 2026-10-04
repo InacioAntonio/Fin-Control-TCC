@@ -15,7 +15,9 @@ class DespesaModel extends Despesa {
     return DespesaModel(
       id: json['id'] as String,
       usuarioId: json['usuario_id'] as String,
-      categoria: CategoriaDespesaModel.fromJson(json['categoria']),
+      categoria: CategoriaDespesaModel.fromJson(
+        json['categoria'] as Map<String, dynamic>,
+      ),
       descricao: json['descricao'] as String,
       valor: (json['valor'] as num).toDouble(),
       data: DateTime.parse(json['data'] as String),

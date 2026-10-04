@@ -53,7 +53,7 @@ class _DashboardPageState extends State<DashboardPage>
     super.dispose();
   }
   void _onStateChanged() { if (mounted) setState(() {}); }
-  void _abrirRegistrarPlantao() => context.showAppBottomSheet(
+  void _abrirRegistrarPlantao() => context.showAppBottomSheet<void>(
     title: 'Registrar Plantão',
     child: RegistrarPlantaoSheet(
       onSalvo: () { _verificarECarregarDados(); _refreshNotifier.value++; },

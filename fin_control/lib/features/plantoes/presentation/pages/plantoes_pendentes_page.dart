@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/core/theme/colors.dart';
@@ -14,6 +13,7 @@ import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_mes
 import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_error_section.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_empty_section.dart';
 import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
+import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
 import 'package:intl/intl.dart';
 
 class PlantoesPendentesPage extends StatefulWidget {
@@ -23,19 +23,30 @@ class PlantoesPendentesPage extends StatefulWidget {
   State<PlantoesPendentesPage> createState() => _PlantoesPendentesPageState();
 }
 
-class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
+class _PlantoesPendentesPageState extends State<PlantoesPendentesPage>
+    with AuthenticatedUserMixin {
   final _controller = getIt<PlantoesHistoricoController>();
   final _searchCtrl = TextEditingController();
   final _currencyFmt = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
-
-  String get _userId => Supabase.instance.client.auth.currentUser?.id ?? (throw StateError('Não autenticado'));
 
   @override
   void initState() {
     super.initState();
     _searchCtrl.addListener(() => _controller.setBusca(_searchCtrl.text));
     _controller.addListener(_onStateChanged);
-    _controller.carregarServicos(_userId, tipoServicoId: widget.tipoServico?.id);
+    _carregar();
+  }
+
+  Future<void> _carregar() async {
+    try {
+      final userId = await getUserId();
+      await _controller.carregarServicos(
+        userId,
+        tipoServicoId: widget.tipoServico?.id,
+      );
+    } catch (_) {
+      if (mounted) Navigator.pushReplacementNamed(context, AppRoutes.login);
+    }
   }
 
   @override
@@ -50,19 +61,35 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
   }
 
   Future<void> _recarregar() async {
-    await _controller.carregarServicos(_userId, tipoServicoId: widget.tipoServico?.id);
+    try {
+      final userId = await getUserId();
+      await _controller.carregarServicos(
+        userId,
+        tipoServicoId: widget.tipoServico?.id,
+      );
+    } catch (_) {
+      if (mounted) Navigator.pushReplacementNamed(context, AppRoutes.login);
+    }
   }
 
   void _abrirRecebimento(Servico servico) {
-    Navigator.pushNamed(context, AppRoutes.registrarRecebimento, arguments: servico)
-        .then((_) => _recarregar());
+    Navigator.pushNamed(
+      context,
+      AppRoutes.registrarRecebimento,
+      arguments: servico,
+    ).then((_) => _recarregar());
   }
 
   Map<String, List<Servico>> _agruparPorMes(List<Servico> lista) {
     final sorted = [...lista]..sort((a, b) => b.data.compareTo(a.data));
     final map = <String, List<Servico>>{};
     for (final s in sorted) {
-      map.putIfAbsent(DateFormat('MMMM yyyy', 'pt_BR').format(s.data), () => []).add(s);
+      map
+          .putIfAbsent(
+            DateFormat('MMMM yyyy', 'pt_BR').format(s.data),
+            () => [],
+          )
+          .add(s);
     }
     return map;
   }
@@ -80,7 +107,9 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
         centerTitle: false,
         iconTheme: const IconThemeData(color: AppColors.onSurface),
         title: Text(
-          widget.tipoServico != null ? 'Plantões — ${widget.tipoServico!.nome}' : 'Histórico de Plantões',
+          widget.tipoServico != null
+              ? 'Plantões — ${widget.tipoServico!.nome}'
+              : 'Histórico de Plantões',
           style: AppTypography.headline.copyWith(
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -88,13 +117,18 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
         ),
       ),
       body: switch (state) {
-        PlantoesHistoricoLoading() => const Center(child: CircularProgressIndicator()),
+        PlantoesHistoricoLoading() => const Center(
+          child: CircularProgressIndicator(),
+        ),
         PlantoesHistoricoFailure(:final message) => PendentesErrorSection(
-            erro: message,
-            onRetry: _recarregar,
-          ),
+          erro: message,
+          onRetry: _recarregar,
+        ),
         PlantoesHistoricoEmpty() => const PendentesEmptySection(),
-        PlantoesHistoricoSuccess(:final filtrados, :final todos) => _buildBody(filtrados, todos),
+        PlantoesHistoricoSuccess(:final filtrados, :final todos) => _buildBody(
+          filtrados,
+          todos,
+        ),
       },
       bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 2),
     );
@@ -119,7 +153,9 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
           child: Center(
             child: Text(
               'Nenhum plantão com os filtros atuais.',
-              style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
+              style: AppTypography.body.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
             ),
           ),
         ),
@@ -128,11 +164,13 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
       for (final e in grupos.entries) {
         items.add(PendentesMesHeader(mes: e.key));
         for (final s in e.value) {
-          items.add(PlantaoListItem(
-            servico: s,
-            currencyFmt: _currencyFmt,
-            onTap: () => _abrirRecebimento(s),
-          ));
+          items.add(
+            PlantaoListItem(
+              servico: s,
+              currencyFmt: _currencyFmt,
+              onTap: () => _abrirRecebimento(s),
+            ),
+          );
         }
       }
     }
@@ -181,7 +219,7 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
   }
 
   Widget _buildStatusChips() {
-    final allStatuses = StatusServico.values;
+    const allStatuses = StatusServico.values;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -189,8 +227,10 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
         children: [
           _buildChip(
             label: 'Todos',
-            selected: _controller.state is PlantoesHistoricoSuccess &&
-                (_controller.state as PlantoesHistoricoSuccess).filtroStatus == null,
+            selected:
+                _controller.state is PlantoesHistoricoSuccess &&
+                (_controller.state as PlantoesHistoricoSuccess).filtroStatus ==
+                    null,
             onTap: () => _controller.setFiltroStatus(null),
           ),
           for (final status in allStatuses)
@@ -198,8 +238,11 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
               label: status.label,
               backgroundColor: status.bgColor,
               selectedColor: status.textColor,
-              selected: _controller.state is PlantoesHistoricoSuccess &&
-                  (_controller.state as PlantoesHistoricoSuccess).filtroStatus == status,
+              selected:
+                  _controller.state is PlantoesHistoricoSuccess &&
+                  (_controller.state as PlantoesHistoricoSuccess)
+                          .filtroStatus ==
+                      status,
               onTap: () => _controller.setFiltroStatus(status),
             ),
         ],
@@ -232,9 +275,7 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage> {
         selectedColor: backgroundColor ?? AppColors.primary,
         backgroundColor: AppColors.surfaceContainerHigh,
         side: BorderSide.none,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
         visualDensity: VisualDensity.compact,
       ),

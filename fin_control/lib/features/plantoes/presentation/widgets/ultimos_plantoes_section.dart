@@ -135,7 +135,7 @@ class _UltimosPlantoesSectionState extends State<UltimosPlantoesSection> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.error_outline, color: AppColors.error, size: 32),
+          const Icon(Icons.error_outline, color: AppColors.error, size: 32),
           const SizedBox(height: 8),
           Text(
             'Erro ao carregar plantões',

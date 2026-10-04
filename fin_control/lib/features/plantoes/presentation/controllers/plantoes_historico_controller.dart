@@ -50,6 +50,15 @@ class PlantoesHistoricoController extends ChangeNotifier {
     this._buscarPendentesPorTipo,
   );
 
+  /// Reseta o estado do controller (deve ser chamado no logout)
+  void reset() {
+    _state = const PlantoesHistoricoLoading();
+    _todos = [];
+    _filtroStatus = null;
+    _busca = '';
+    notifyListeners();
+  }
+
   Future<void> carregarServicos(
     String usuarioId, {
     String? tipoServicoId,

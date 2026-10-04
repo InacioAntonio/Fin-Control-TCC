@@ -72,6 +72,16 @@ class FinanceiroDashboardController extends ChangeNotifier {
 
   bool get hasUser => _usuarioId != null;
 
+  /// Reseta o estado do controller (deve ser chamado no logout)
+  void reset() {
+    _state = const FinanceiroDashboardLoading();
+    _usuarioId = null;
+    _isLoading = false;
+    _mesAtual = DateTime(DateTime.now().year, DateTime.now().month, 1);
+    _resetNotificationFlags();
+    notifyListeners();
+  }
+
   void resetParaMesAtual() {
     _mesAtual = DateTime(DateTime.now().year, DateTime.now().month, 1);
   }

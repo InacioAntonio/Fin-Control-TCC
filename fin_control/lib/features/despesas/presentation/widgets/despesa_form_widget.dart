@@ -13,7 +13,7 @@ import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
 
 class DespesaFormWidget extends StatefulWidget {
   final Despesa? despesa;
@@ -34,14 +34,11 @@ class DespesaFormWidget extends StatefulWidget {
 }
 
 class _DespesaFormWidgetState extends State<DespesaFormWidget>
-    with CategoriaResolverMixin {
+    with CategoriaResolverMixin, AuthenticatedUserMixin {
   late final TextEditingController _descricaoCtrl, _valorCtrl;
   final _getCategorias = getIt<GetCategoriasUseCase>();
   final _criarDespesa = getIt<CriarDespesaUseCase>();
   final _atualizarDespesa = getIt<AtualizarDespesaUseCase>();
-  String get _userId =>
-      Supabase.instance.client.auth.currentUser?.id ??
-      (throw StateError('Não autenticado'));
   List<CategoriaDespesa> _categorias = [];
   String? _categoriaIdSelecionada;
   bool _isLoading = true, _isSaving = false;
@@ -98,7 +95,8 @@ class _DespesaFormWidgetState extends State<DespesaFormWidget>
 
   Future<void> _loadCategorias() async {
     try {
-      final cats = await _getCategorias(_userId);
+      final userId = await getUserId();
+      final cats = await _getCategorias(userId);
       if (!mounted) return;
       setState(() {
         _categorias = cats;
@@ -132,9 +130,10 @@ class _DespesaFormWidgetState extends State<DespesaFormWidget>
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
+      final userId = await getUserId();
       final d = Despesa(
         id: widget.despesa?.id ?? '',
-        usuarioId: _userId,
+        usuarioId: userId,
         categoria: _categorias[idx],
         descricao: descricao,
         valor: valor,

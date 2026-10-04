@@ -21,31 +21,42 @@ void main() {
     deleteUseCase = DeleteTipoServicoUseCase(mockRepository);
   });
 
-  final tServico = TipoServico(id: '1', usuarioId: 'u1', nome: 'Plantão', valorServico: 100.0);
+  const tServico = TipoServico(
+    id: '1',
+    usuarioId: 'u1',
+    nome: 'Plantão',
+    valorServico: 100.0,
+  );
 
   group('Tipos Servico UseCases', () {
     test('GetTiposServicoUseCase deve chamar repository', () async {
-      when(() => mockRepository.getTiposServico('u1')).thenAnswer((_) async => [tServico]);
-      
+      when(
+        () => mockRepository.getTiposServico('u1'),
+      ).thenAnswer((_) async => [tServico]);
+
       final result = await getUseCase('u1');
-      
+
       expect(result, [tServico]);
       verify(() => mockRepository.getTiposServico('u1')).called(1);
     });
 
     test('CreateTipoServicoUseCase deve chamar repository', () async {
-      when(() => mockRepository.createTipoServico(tServico)).thenAnswer((_) async => tServico);
-      
+      when(
+        () => mockRepository.createTipoServico(tServico),
+      ).thenAnswer((_) async => tServico);
+
       await createUseCase(tServico);
-      
+
       verify(() => mockRepository.createTipoServico(tServico)).called(1);
     });
 
     test('DeleteTipoServicoUseCase deve chamar repository', () async {
-      when(() => mockRepository.deleteTipoServico('1')).thenAnswer((_) async {});
-      
+      when(
+        () => mockRepository.deleteTipoServico('1'),
+      ).thenAnswer((_) async {});
+
       await deleteUseCase('1');
-      
+
       verify(() => mockRepository.deleteTipoServico('1')).called(1);
     });
   });

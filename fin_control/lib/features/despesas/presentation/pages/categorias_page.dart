@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
+import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
 import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
 import 'package:fin_control/features/despesas/domain/usecases/get_categorias_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/delete_categoria_usecase.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/add_categoria_form.dart';
 
 class CategoriasPage extends StatefulWidget {
@@ -15,15 +15,10 @@ class CategoriasPage extends StatefulWidget {
   State<CategoriasPage> createState() => _CategoriasPageState();
 }
 
-class _CategoriasPageState extends State<CategoriasPage> {
+class _CategoriasPageState extends State<CategoriasPage>
+    with AuthenticatedUserMixin {
   final _getCategorias = getIt<GetCategoriasUseCase>();
   final _deleteCategoria = getIt<DeleteCategoriaUseCase>();
-
-  String get _userId {
-    final user = Supabase.instance.client.auth.currentUser;
-    if (user == null) throw StateError('Usuário não autenticado');
-    return user.id;
-  }
 
   List<CategoriaDespesa> _categorias = [];
   bool _isLoading = true;
@@ -41,7 +36,8 @@ class _CategoriasPageState extends State<CategoriasPage> {
       _erro = null;
     });
     try {
-      final data = await _getCategorias(_userId);
+      final userId = await getUserId();
+      final data = await _getCategorias(userId);
       if (mounted) setState(() => _categorias = data);
     } catch (e) {
       if (mounted) setState(() => _erro = e.toString());
@@ -52,7 +48,7 @@ class _CategoriasPageState extends State<CategoriasPage> {
 
   void _showAddModal() {
     context
-        .showAppBottomSheet(
+        .showAppBottomSheet<void>(
           title: 'Nova Categoria',
           child: const AddCategoriaForm(),
         )
@@ -142,7 +138,7 @@ class _CategoriasPageState extends State<CategoriasPage> {
   Future<void> _delete(String id) async {
     try {
       await _deleteCategoria(id);
-      _loadCategorias();
+      await _loadCategorias();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(

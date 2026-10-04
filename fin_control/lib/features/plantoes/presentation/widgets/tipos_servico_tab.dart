@@ -50,14 +50,14 @@ class _TiposServicoTabState extends State<TiposServicoTab>
   }
 
   void _showFormModal(TipoServico? tipo) {
-    context.showAppBottomSheet(
+    context.showAppBottomSheet<void>(
       title: tipo != null ? 'Editar Serviço' : 'Novo Serviço',
       child: TipoServicoForm(tipoServico: tipo, onSave: _loadTipos),
     );
   }
 
   void _showRegistrarReceitaModal(TipoServico tipo) {
-    context.showAppBottomSheet(
+    context.showAppBottomSheet<void>(
       title: 'Registrar Plantão',
       subtitle: tipo.nome,
       child: RegistrarPlantaoSheet(

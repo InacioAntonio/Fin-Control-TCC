@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
@@ -11,6 +10,7 @@ import 'package:fin_control/features/plantoes/presentation/widgets/divergencia_t
 import 'package:fin_control/features/plantoes/presentation/widgets/divergencia_item_card.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/contestar_divergencia_sheet.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/divergencia_error_view.dart';
+import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
 import 'package:intl/intl.dart';
 
 class DivergenciasTab extends StatefulWidget {
@@ -20,7 +20,8 @@ class DivergenciasTab extends StatefulWidget {
   State<DivergenciasTab> createState() => _DivergenciasTabState();
 }
 
-class _DivergenciasTabState extends State<DivergenciasTab> {
+class _DivergenciasTabState extends State<DivergenciasTab>
+    with AuthenticatedUserMixin {
   final _buscarDivergencias = getIt<BuscarDivergenciasUseCase>();
   final _searchCtrl = TextEditingController();
   final _currencyFmt = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
@@ -30,21 +31,37 @@ class _DivergenciasTabState extends State<DivergenciasTab> {
   bool _isLoading = true;
   String? _erro;
 
-  String get _userId => Supabase.instance.client.auth.currentUser?.id ?? (throw StateError('Não autenticado'));
+  @override
+  void initState() {
+    super.initState();
+    _carregar();
+    _searchCtrl.addListener(_filtrar);
+  }
 
   @override
-  void initState() { super.initState(); _carregar(); _searchCtrl.addListener(_filtrar); }
-
-  @override
-  void dispose() { _searchCtrl.dispose(); super.dispose(); }
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _carregar() async {
-    setState(() { _isLoading = true; _erro = null; });
+    setState(() {
+      _isLoading = true;
+      _erro = null;
+    });
     try {
-      final dados = await _buscarDivergencias(_userId);
+      final userId = await getUserId();
+      final dados = await _buscarDivergencias(userId);
       if (mounted) setState(() => _divergencias = dados);
       _filtrar();
-    } catch (e) { if (mounted) setState(() { _erro = e.toString(); _isLoading = false; }); }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _erro = e.toString();
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   void _filtrar() {
@@ -90,7 +107,7 @@ class _DivergenciasTabState extends State<DivergenciasTab> {
   }
 
   void _contestar(Servico servico) {
-    showModalBottomSheet(context: context, isScrollControlled: true,
+    showModalBottomSheet<void>(context: context, isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (_) => ContestarDivergenciaSheet(servico: servico));
   }

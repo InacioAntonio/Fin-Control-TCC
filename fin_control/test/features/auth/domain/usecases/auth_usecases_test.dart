@@ -18,7 +18,7 @@ void main() {
     signUpUseCase = SignUpUseCase(mockRepository);
   });
 
-  final tUser = const Usuario(id: '1', email: 'test@test.com', nome: 'John');
+  const tUser = Usuario(id: '1', email: 'test@test.com', nome: 'John');
 
   group('Auth UseCases', () {
     test('SignInUseCase deve chamar o repositório corretamente', () async {

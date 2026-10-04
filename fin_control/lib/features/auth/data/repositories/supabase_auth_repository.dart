@@ -50,7 +50,7 @@ class SupabaseAuthRepository implements AuthRepository {
     } catch (e) {
       return UsuarioModel(
         id: response.user!.id,
-        nome: response.user!.userMetadata?['nome'] ?? 'Sem Nome',
+        nome: (response.user!.userMetadata?['nome'] as String?) ?? 'Sem Nome',
         email: response.user!.email ?? '',
       );
     }
@@ -118,7 +118,7 @@ class SupabaseAuthRepository implements AuthRepository {
     } catch (e) {
       return UsuarioModel(
         id: session.user.id,
-        nome: session.user.userMetadata?['nome'] ?? 'Sem Nome',
+        nome: (session.user.userMetadata?['nome'] as String?) ?? 'Sem Nome',
         email: session.user.email ?? '',
         avatarUrl: session.user.userMetadata?['avatar_url'] as String?,
       );

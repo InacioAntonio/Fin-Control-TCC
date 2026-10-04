@@ -26,7 +26,7 @@ class _RegistrarRecebimentoSheetState extends State<RegistrarRecebimentoSheet> {
   final _obsCtrl = TextEditingController();
   final _nfCtrl = TextEditingController();
   final _confirmarRecebimento = getIt<ConfirmarRecebimentoUseCase>();
-  final _calcularStatus = CalcularStatusRecebimentoUseCase();
+  final _calcularStatus = getIt<CalcularStatusRecebimentoUseCase>();
   bool _isSaving = false;
   ResultadoCalculoStatus? _previewStatus;
   DateTime? _mesCompetencia;

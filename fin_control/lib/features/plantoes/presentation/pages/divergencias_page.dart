@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_divergencias_usecase.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/divergencia_body.dart';
@@ -18,7 +18,8 @@ class DivergenciasPage extends StatefulWidget {
   State<DivergenciasPage> createState() => _DivergenciasPageState();
 }
 
-class _DivergenciasPageState extends State<DivergenciasPage> {
+class _DivergenciasPageState extends State<DivergenciasPage>
+    with AuthenticatedUserMixin {
   final _buscarDivergencias = getIt<BuscarDivergenciasUseCase>();
   final _searchCtrl = TextEditingController();
   final _currencyFmt = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
@@ -28,10 +29,6 @@ class _DivergenciasPageState extends State<DivergenciasPage> {
   bool _isLoading = true;
   String? _erro;
   var _segmento = DivergenciaSegmento.pendentes;
-
-  String get _userId =>
-      Supabase.instance.client.auth.currentUser?.id ??
-      (throw StateError('Não autenticado'));
 
   @override
   void initState() {
@@ -52,7 +49,8 @@ class _DivergenciasPageState extends State<DivergenciasPage> {
       _erro = null;
     });
     try {
-      final dados = await _buscarDivergencias(_userId);
+      final userId = await getUserId();
+      final dados = await _buscarDivergencias(userId);
       if (mounted) setState(() => _divergencias = dados);
       _filtrar();
     } catch (_) {
@@ -132,7 +130,7 @@ class _DivergenciasPageState extends State<DivergenciasPage> {
   }
 
   void _contestar(Servico servico) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
