@@ -1,4 +1,5 @@
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
+import 'package:fin_control/features/plantoes/domain/entities/tabela_valor.dart';
 
 enum StatusServico {
   pendente,
@@ -56,6 +57,23 @@ class Servico {
   final DateTime? mesCompetencia;
   final StatusRelatorio? statusRelatorio;
 
+  // Novos campos avançados (retrocompatíveis)
+  final String? hospitalId;
+  final String? vinculoId;
+  final DateTime? horaEntrada;
+  final DateTime? horaSaida;
+  final DiaTipo? diaTipo;
+  final ModalidadePlantao? modalidade;
+  final DateTime? dataEmissaoNf;
+  final DateTime? prazoPagamento;
+  final DateTime? dataPagamento;
+  final double retencaoIss;
+  final double retencaoIr;
+  final double retencaoInss;
+  final double retencaoOutras;
+  final double retencaoTotal;
+  final bool confirmado;
+
   const Servico({
     required this.id,
     required this.usuarioId,
@@ -72,16 +90,101 @@ class Servico {
     this.notaFiscal,
     this.mesCompetencia,
     this.statusRelatorio,
+    this.hospitalId,
+    this.vinculoId,
+    this.horaEntrada,
+    this.horaSaida,
+    this.diaTipo,
+    this.modalidade,
+    this.dataEmissaoNf,
+    this.prazoPagamento,
+    this.dataPagamento,
+    this.retencaoIss = 0.0,
+    this.retencaoIr = 0.0,
+    this.retencaoInss = 0.0,
+    this.retencaoOutras = 0.0,
+    this.retencaoTotal = 0.0,
+    this.confirmado = true,
   });
 
   double get valorBrutoPrevisto => valorHora * quantidade;
 
-  double get valorEsperado =>
-      valorBrutoPrevisto * (1 - percentualDesconto / 100);
+  double get valorEsperado {
+    if (retencaoTotal > 0) {
+      return valorBrutoPrevisto - retencaoTotal;
+    }
+    return valorBrutoPrevisto * (1 - percentualDesconto / 100);
+  }
 
   double get valorLiquidoPrevisto => valorEsperado;
 
   double get diferenca => valorLiquidoPrevisto - glosa - valorRecebidoReal;
 
   bool get possuiDivergencia => diferenca.abs() > 0.01;
+
+  Servico copyWith({
+    String? id,
+    String? usuarioId,
+    TipoServico? tipo,
+    DateTime? data,
+    double? valorHora,
+    double? quantidade,
+    int? percentualDesconto,
+    double? valorRecebidoReal,
+    double? glosa,
+    StatusServico? status,
+    TipoPlantao? tipoPlantao,
+    String? observacoes,
+    String? notaFiscal,
+    DateTime? mesCompetencia,
+    StatusRelatorio? statusRelatorio,
+    String? hospitalId,
+    String? vinculoId,
+    DateTime? horaEntrada,
+    DateTime? horaSaida,
+    DiaTipo? diaTipo,
+    ModalidadePlantao? modalidade,
+    DateTime? dataEmissaoNf,
+    DateTime? prazoPagamento,
+    DateTime? dataPagamento,
+    double? retencaoIss,
+    double? retencaoIr,
+    double? retencaoInss,
+    double? retencaoOutras,
+    double? retencaoTotal,
+    bool? confirmado,
+  }) {
+    return Servico(
+      id: id ?? this.id,
+      usuarioId: usuarioId ?? this.usuarioId,
+      tipo: tipo ?? this.tipo,
+      data: data ?? this.data,
+      valorHora: valorHora ?? this.valorHora,
+      quantidade: quantidade ?? this.quantidade,
+      percentualDesconto: percentualDesconto ?? this.percentualDesconto,
+      valorRecebidoReal: valorRecebidoReal ?? this.valorRecebidoReal,
+      glosa: glosa ?? this.glosa,
+      status: status ?? this.status,
+      tipoPlantao: tipoPlantao ?? this.tipoPlantao,
+      observacoes: observacoes ?? this.observacoes,
+      notaFiscal: notaFiscal ?? this.notaFiscal,
+      mesCompetencia: mesCompetencia ?? this.mesCompetencia,
+      statusRelatorio: statusRelatorio ?? this.statusRelatorio,
+      hospitalId: hospitalId ?? this.hospitalId,
+      vinculoId: vinculoId ?? this.vinculoId,
+      horaEntrada: horaEntrada ?? this.horaEntrada,
+      horaSaida: horaSaida ?? this.horaSaida,
+      diaTipo: diaTipo ?? this.diaTipo,
+      modalidade: modalidade ?? this.modalidade,
+      dataEmissaoNf: dataEmissaoNf ?? this.dataEmissaoNf,
+      prazoPagamento: prazoPagamento ?? this.prazoPagamento,
+      dataPagamento: dataPagamento ?? this.dataPagamento,
+      retencaoIss: retencaoIss ?? this.retencaoIss,
+      retencaoIr: retencaoIr ?? this.retencaoIr,
+      retencaoInss: retencaoInss ?? this.retencaoInss,
+      retencaoOutras: retencaoOutras ?? this.retencaoOutras,
+      retencaoTotal: retencaoTotal ?? this.retencaoTotal,
+      confirmado: confirmado ?? this.confirmado,
+    );
+  }
 }
