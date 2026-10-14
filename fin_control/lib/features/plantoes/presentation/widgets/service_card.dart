@@ -9,6 +9,7 @@ class ServiceCard extends StatelessWidget {
   final TipoServico tipoServico;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback? onRegistrarPlantao;
   final VoidCallback? onRegistrarReceita;
   final VoidCallback? onVerPendentes;
 
@@ -17,6 +18,7 @@ class ServiceCard extends StatelessWidget {
     required this.tipoServico,
     required this.onEdit,
     required this.onDelete,
+    this.onRegistrarPlantao,
     this.onRegistrarReceita,
     this.onVerPendentes,
   });
@@ -88,7 +90,7 @@ class ServiceCard extends StatelessWidget {
                 // Footer com valor e botões
                 ServiceFooter(
                   valorBase: tipoServico.valorServico,
-                  onRegistrarReceita: onRegistrarReceita,
+                  onRegistrarPlantao: onRegistrarPlantao ?? onRegistrarReceita,
                   onVerPendentes: onVerPendentes,
                 ),
               ],

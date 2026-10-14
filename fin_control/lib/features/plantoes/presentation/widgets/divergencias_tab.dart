@@ -137,7 +137,7 @@ class _DivergenciasTabState extends State<DivergenciasTab>
   }
 
   void _contestar(Servico servico) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

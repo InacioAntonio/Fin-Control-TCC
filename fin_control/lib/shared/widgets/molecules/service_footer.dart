@@ -4,12 +4,14 @@ import 'package:fin_control/core/theme/typography.dart';
 
 class ServiceFooter extends StatelessWidget {
   final double valorBase;
+  final VoidCallback? onRegistrarPlantao;
   final VoidCallback? onRegistrarReceita;
   final VoidCallback? onVerPendentes;
 
   const ServiceFooter({
     super.key,
     required this.valorBase,
+    this.onRegistrarPlantao,
     this.onRegistrarReceita,
     this.onVerPendentes,
   });
@@ -59,7 +61,7 @@ class ServiceFooter extends StatelessWidget {
                 _buildVerPendentesButton(),
                 const SizedBox(width: 8),
               ],
-              _buildRegistrarReceitaButton(),
+              _buildRegistrarPlantaoButton(),
             ],
           ),
         ],
@@ -103,7 +105,8 @@ class ServiceFooter extends StatelessWidget {
     );
   }
 
-  Widget _buildRegistrarReceitaButton() {
+  Widget _buildRegistrarPlantaoButton() {
+    final callback = onRegistrarPlantao ?? onRegistrarReceita;
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -116,7 +119,7 @@ class ServiceFooter extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onRegistrarReceita,
+          onTap: callback,
           borderRadius: BorderRadius.circular(8),
           child: const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -129,7 +132,7 @@ class ServiceFooter extends StatelessWidget {
                 ),
                 SizedBox(width: 8),
                 Text(
-                  'Receita',
+                  'Plantão',
                   style: TextStyle(
                     color: AppColors.onPrimary,
                     fontWeight: FontWeight.w600,

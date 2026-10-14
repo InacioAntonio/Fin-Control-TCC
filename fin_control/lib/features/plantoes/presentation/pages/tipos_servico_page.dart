@@ -88,7 +88,7 @@ class _TiposServicoPageState extends State<TiposServicoPage>
                     tipoServico: _tipos[i],
                     onEdit: () => _showFormModal(_tipos[i]),
                     onDelete: () => _delete(_tipos[i].id),
-                    onRegistrarReceita: () => _showRegistrarReceitaModal(_tipos[i]),
+                    onRegistrarPlantao: () => _showRegistrarPlantaoModal(_tipos[i]),
                     onVerPendentes: () => Navigator.pushNamed(
                       context,
                       AppRoutes.plantoesPendentes,
@@ -105,7 +105,7 @@ class _TiposServicoPageState extends State<TiposServicoPage>
     );
   }
 
-  void _showRegistrarReceitaModal(TipoServico tipo) {
+  void _showRegistrarPlantaoModal(TipoServico tipo) {
     context.showAppBottomSheet<void>(title: 'Registrar Plantão', subtitle: tipo.nome,
       child: RegistrarPlantaoSheet(tipoServico: tipo, onSalvo: () {
         _loadTipos(); if (getIt.isRegistered<DashboardController>()) getIt<DashboardController>().reset(); }));

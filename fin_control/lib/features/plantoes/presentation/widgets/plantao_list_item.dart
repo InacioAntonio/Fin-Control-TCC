@@ -64,6 +64,9 @@ class PlantaoListItem extends StatelessWidget {
   }
 
   Widget _buildInfo(String dataFmt) {
+    final hospital = servico.tipo.local?.trim();
+    final temHospital = hospital != null && hospital.isNotEmpty;
+
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,13 +79,15 @@ class PlantaoListItem extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            '$dataFmt • ${servico.quantidade.toStringAsFixed(0)}h'
+            '${temHospital ? '$hospital • ' : ''}$dataFmt • ${servico.quantidade.toStringAsFixed(0)}h'
             '${servico.tipoPlantao != null ? ' • ${servico.tipoPlantao!.label}' : ''}'
             '${servico.origemPlantao != null ? ' • ${servico.origemPlantao!.label}' : ''}',
             style: AppTypography.body.copyWith(
               color: AppColors.onSurfaceVariant,
               fontSize: 12,
             ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

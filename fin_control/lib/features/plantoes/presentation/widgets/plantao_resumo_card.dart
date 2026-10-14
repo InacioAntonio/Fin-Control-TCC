@@ -14,6 +14,8 @@ class PlantaoResumoCard extends StatelessWidget {
     final fmt = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
     final statusColor = _getStatusColor(servico.status);
     final statusLabel = _getStatusLabel(servico.status);
+    final hospital = servico.tipo.local?.trim();
+    final temHospital = hospital != null && hospital.isNotEmpty;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -51,7 +53,7 @@ class PlantaoResumoCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_formatDate(servico.data)} • ${_getTurnoLabel()}${servico.origemPlantao != null ? ' • ${servico.origemPlantao!.label}' : ''}',
+                  '${temHospital ? '$hospital • ' : ''}${_formatDate(servico.data)} • ${_getTurnoLabel()}${servico.origemPlantao != null ? ' • ${servico.origemPlantao!.label}' : ''}',
                   style: AppTypography.body.copyWith(
                     color: AppColors.onSurfaceVariant,
                     fontSize: 12,

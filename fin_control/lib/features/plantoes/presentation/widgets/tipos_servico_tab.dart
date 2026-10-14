@@ -56,7 +56,7 @@ class _TiposServicoTabState extends State<TiposServicoTab>
     );
   }
 
-  void _showRegistrarReceitaModal(TipoServico tipo) {
+  void _showRegistrarPlantaoModal(TipoServico tipo) {
     context.showAppBottomSheet<void>(
       title: 'Registrar Plantão',
       subtitle: tipo.nome,
@@ -129,7 +129,7 @@ class _TiposServicoTabState extends State<TiposServicoTab>
               tipoServico: _tipos[i],
               onEdit: () => _showFormModal(_tipos[i]),
               onDelete: () => _delete(_tipos[i].id),
-              onRegistrarReceita: () => _showRegistrarReceitaModal(_tipos[i]),
+              onRegistrarPlantao: () => _showRegistrarPlantaoModal(_tipos[i]),
             ),
           ),
         Positioned(

@@ -19,6 +19,16 @@ class ServiceHeader extends StatelessWidget {
 
   IconData _getIconForServiceName(String name) {
     final n = name.toLowerCase();
+    if (n.contains('plant') ||
+        n.contains('uti') ||
+        n.contains('urg') ||
+        n.contains('emerg') ||
+        n.contains('hosp') ||
+        n.contains('médic') ||
+        n.contains('saúde') ||
+        n.contains('clínic')) {
+      return Icons.local_hospital_outlined;
+    }
     if (n.contains('software') || n.contains('dev') || n.contains('código')) {
       return Icons.laptop_mac;
     }
@@ -28,7 +38,7 @@ class ServiceHeader extends StatelessWidget {
     if (n.contains('mentoria') || n.contains('aula') || n.contains('curso')) {
       return Icons.school;
     }
-    return Icons.work_outline;
+    return Icons.medical_services_outlined;
   }
 
   @override
@@ -53,15 +63,15 @@ class ServiceHeader extends StatelessWidget {
               Row(
                 children: [
                   const Icon(
-                    Icons.person_outline,
+                    Icons.location_on_outlined,
                     size: 14,
                     color: AppColors.outline,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     local != null && local!.isNotEmpty
-                        ? 'Cliente: $local'
-                        : 'Remoto',
+                        ? 'Local: $local'
+                        : 'Local não informado',
                     style: AppTypography.body.copyWith(
                       color: AppColors.onSurfaceVariant,
                       fontSize: 12,
