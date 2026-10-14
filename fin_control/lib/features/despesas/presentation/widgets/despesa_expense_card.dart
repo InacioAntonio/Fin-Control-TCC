@@ -110,9 +110,9 @@ class DespesaExpenseCard extends StatelessWidget {
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 6),
-                child: const Text(
+                child: Text(
                   '•',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     color: AppColors.outlineVariant,
                   ),

@@ -6,7 +6,6 @@ import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dar
 import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
 import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
-import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
 import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
 import 'package:fin_control/features/despesas/domain/usecases/listar_despesas_usecase.dart';
@@ -160,16 +159,6 @@ class _DespesasPageState extends State<DespesasPage>
           'Gestão de Despesas',
           style: AppTypography.headlineSm.copyWith(fontWeight: FontWeight.bold),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.category_outlined, color: AppColors.onSurface),
-            tooltip: 'Categorias',
-            onPressed: () => Navigator.pushNamed(
-              context,
-              AppRoutes.despesasCategorias,
-            ).then((_) => _inicializarDados()),
-          ),
-        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
