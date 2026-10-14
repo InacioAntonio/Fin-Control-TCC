@@ -52,20 +52,26 @@ void main() {
       expect(resultado.status, StatusServico.pago);
     });
 
-    test('deve retornar status PAGO_PARCIAL quando valor menor que esperado', () {
-      final servico = criarServicoPendente();
-      final resultado = useCase(servico, 1000.0);
+    test(
+      'deve retornar status PAGO_PARCIAL quando valor menor que esperado',
+      () {
+        final servico = criarServicoPendente();
+        final resultado = useCase(servico, 1000.0);
 
-      expect(resultado.status, StatusServico.pagoParcial);
-      expect(resultado.valorRecebidoReal, 1000.0);
-    });
+        expect(resultado.status, StatusServico.pagoParcial);
+        expect(resultado.valorRecebidoReal, 1000.0);
+      },
+    );
 
-    test('deve retornar status PAGO quando valor maior que esperado (overpayment)', () {
-      final servico = criarServicoPendente();
-      final resultado = useCase(servico, 1500.0);
+    test(
+      'deve retornar status PAGO quando valor maior que esperado (overpayment)',
+      () {
+        final servico = criarServicoPendente();
+        final resultado = useCase(servico, 1500.0);
 
-      expect(resultado.status, StatusServico.pago);
-    });
+        expect(resultado.status, StatusServico.pago);
+      },
+    );
 
     test('deve considerar percentualDesconto no cálculo', () {
       final servico = criarServicoPendente(percentualDesconto: 10);

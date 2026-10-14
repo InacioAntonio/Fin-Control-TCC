@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_usecase.dart';
+import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/registrar_plantao_sheet.dart';
+import 'package:fin_control/features/auth/domain/entities/usuario.dart';
+
+class MockRegistrarPlantaoUseCase extends Mock implements RegistrarPlantaoUseCase {}
+class MockGetTiposServicoUseCase extends Mock implements GetTiposServicoUseCase {}
+class MockGetUsuarioAtualUseCase extends Mock implements GetUsuarioAtualUseCase {}
+
+void main() {
+  late MockRegistrarPlantaoUseCase mockRegistrarPlantao;
+  late MockGetTiposServicoUseCase mockGetTiposServico;
+  late MockGetUsuarioAtualUseCase mockGetUsuarioAtual;
+
+  const tipoServico = TipoServico(
+    id: 'tipo-1',
+    usuarioId: 'u1',
+    nome: 'Hospital Regional',
+    valorServico: 100.0,
+    valorDesconto: 0.0,
+  );
+
+  setUp(() {
+    mockRegistrarPlantao = MockRegistrarPlantaoUseCase();
+    mockGetTiposServico = MockGetTiposServicoUseCase();
+    mockGetUsuarioAtual = MockGetUsuarioAtualUseCase();
+
+    if (getIt.isRegistered<RegistrarPlantaoUseCase>()) {
+      getIt.unregister<RegistrarPlantaoUseCase>();
+    }
+    if (getIt.isRegistered<GetTiposServicoUseCase>()) {
+      getIt.unregister<GetTiposServicoUseCase>();
+    }
+    if (getIt.isRegistered<GetUsuarioAtualUseCase>()) {
+      getIt.unregister<GetUsuarioAtualUseCase>();
+    }
+
+    getIt.registerSingleton<RegistrarPlantaoUseCase>(mockRegistrarPlantao);
+    getIt.registerSingleton<GetTiposServicoUseCase>(mockGetTiposServico);
+    getIt.registerSingleton<GetUsuarioAtualUseCase>(mockGetUsuarioAtual);
+
+    when(() => mockGetUsuarioAtual()).thenAnswer(
+      (_) async => const Usuario(id: 'u1', email: 'test@med.com', nome: 'Dr. Teste'),
+    );
+    when(() => mockGetTiposServico(any())).thenAnswer((_) async => [tipoServico]);
+  });
+
+  tearDown(() {
+    getIt.reset();
+  });
+
+  Widget buildTestWidget({TipoServico? servico}) {
+    return MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: RegistrarPlantaoSheet(tipoServico: servico),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('deve calcular valorHora automaticamente ao digitar Valor Total', (tester) async {
+    await tester.pumpWidget(buildTestWidget(servico: tipoServico));
+    await tester.pumpAndSettle();
+
+    // Duração inicial é 12
+    // Digita 1200 no Valor Total do Plantão
+    final totalField = find.widgetWithText(TextField, '1200.00');
+    expect(totalField, findsOneWidget);
+
+    // Altera o valor total para 2400
+    await tester.enterText(totalField, '2400');
+    await tester.pumpAndSettle();
+
+    // Valor/hora deve atualizar para 200.00 (2400 / 12)
+    final horaField = find.widgetWithText(TextField, '200.00');
+    expect(horaField, findsOneWidget);
+  });
+
+  testWidgets('deve calcular valorTotal automaticamente ao digitar Valor por Hora', (tester) async {
+    await tester.pumpWidget(buildTestWidget(servico: tipoServico));
+    await tester.pumpAndSettle();
+
+    final horaField = find.widgetWithText(TextField, '100.00');
+    expect(horaField, findsOneWidget);
+
+    // Altera valor/hora para 150
+    await tester.enterText(horaField, '150');
+    await tester.pumpAndSettle();
+
+    // Valor Total deve atualizar para 1800.00 (150 * 12)
+    final totalField = find.widgetWithText(TextField, '1800.00');
+    expect(totalField, findsOneWidget);
+  });
+
+  testWidgets('deve exibir campo de colega apenas quando selecionado Cobertura / Troca', (tester) async {
+    await tester.pumpWidget(buildTestWidget(servico: tipoServico));
+    await tester.pumpAndSettle();
+
+    // Inicialmente não tem o campo de colega
+    expect(find.text('Médico(a) Substituído(a) / Colega'), findsNothing);
+
+    // Clica no botão de "Cobertura / Troca"
+    await tester.tap(find.text('Cobertura / Troca'));
+    await tester.pumpAndSettle();
+
+    // Agora o campo de colega deve estar visível
+    expect(find.text('Médico(a) Substituído(a) / Colega'), findsOneWidget);
+
+    // Clica de volta em "Fixo"
+    await tester.tap(find.text('Fixo'));
+    await tester.pumpAndSettle();
+
+    // O campo de colega some novamente
+    expect(find.text('Médico(a) Substituído(a) / Colega'), findsNothing);
+  });
+}

@@ -18,12 +18,16 @@ class ErrorView extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Erro ao carregar relatórios',
-            style: AppTypography.headlineSm.copyWith(color: AppColors.onSurface),
+            style: AppTypography.headlineSm.copyWith(
+              color: AppColors.onSurface,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             message,
-            style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
+            style: AppTypography.body.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
             textAlign: TextAlign.center,
           ),
           if (onRetry != null) ...[

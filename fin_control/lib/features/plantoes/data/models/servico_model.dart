@@ -15,6 +15,7 @@ class ServicoModel extends Servico {
     super.glosa,
     required super.status,
     super.tipoPlantao,
+    super.origemPlantao,
     super.observacoes,
     super.notaFiscal,
     super.mesCompetencia,
@@ -52,6 +53,7 @@ class ServicoModel extends Servico {
       glosa: (json['glosa'] as num?)?.toDouble() ?? 0.0,
       status: _parseStatus(json['status'] as String?),
       tipoPlantao: TipoPlantaoLabel.fromDb(json['tipo_plantao'] as String?),
+      origemPlantao: OrigemPlantaoLabel.fromDb(json['origem_plantao'] as String?),
       observacoes: json['observacoes'] as String?,
       notaFiscal: json['nota_fiscal'] as String?,
       mesCompetencia: json['mes_competencia'] != null
@@ -119,6 +121,7 @@ class ServicoModel extends Servico {
       'glosa': glosa,
       'status': statusToDb(status),
       if (tipoPlantao != null) 'tipo_plantao': tipoPlantao!.dbValue,
+      if (origemPlantao != null) 'origem_plantao': origemPlantao!.dbValue,
       if (observacoes != null) 'observacoes': observacoes,
       if (notaFiscal != null) 'nota_fiscal': notaFiscal,
       if (mesCompetencia != null)

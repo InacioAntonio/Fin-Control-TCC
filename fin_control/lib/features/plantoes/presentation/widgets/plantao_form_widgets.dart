@@ -52,6 +52,111 @@ class PlantaoTipoDropdown extends StatelessWidget {
   }
 }
 
+class PlantaoOrigemSelector extends StatelessWidget {
+  final OrigemPlantao? value;
+  final ValueChanged<OrigemPlantao> onChanged;
+
+  const PlantaoOrigemSelector({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Origem do Plantão',
+          style: AppTypography.label.copyWith(
+            color: AppColors.onSurfaceVariant,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _buildItem(
+                origem: OrigemPlantao.fixo,
+                label: 'Fixo',
+                icon: Icons.push_pin_outlined,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _buildItem(
+                origem: OrigemPlantao.extra,
+                label: 'Extra / Coringa',
+                icon: Icons.bolt_outlined,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _buildItem(
+                origem: OrigemPlantao.troca,
+                label: 'Cobertura / Troca',
+                icon: Icons.swap_horiz_rounded,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildItem({
+    required OrigemPlantao origem,
+    required String label,
+    required IconData icon,
+  }) {
+    final isSelected = value == origem;
+    return InkWell(
+      onTap: () => onChanged(origem),
+      borderRadius: BorderRadius.circular(12),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.primaryContainer.withValues(alpha: 0.6)
+              : Colors.white,
+          border: Border.all(
+            color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0),
+            width: isSelected ? 1.5 : 1.0,
+          ),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: isSelected ? AppColors.primary : AppColors.onSurfaceVariant,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.label.copyWith(
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color:
+                    isSelected ? AppColors.primary : AppColors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class PlantaoSalvarButton extends StatelessWidget {
   final bool isSaving;
   final VoidCallback? onPressed;

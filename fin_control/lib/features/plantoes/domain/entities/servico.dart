@@ -12,7 +12,29 @@ enum StatusServico {
 
 enum TipoPlantao { diurno, noturno, feriado, sobreaviso, fimDeSemana }
 
+enum OrigemPlantao { fixo, extra, troca }
+
 enum StatusRelatorio { assinado, pendente }
+
+extension OrigemPlantaoLabel on OrigemPlantao {
+  String get label => const {
+    OrigemPlantao.fixo: 'Fixo',
+    OrigemPlantao.extra: 'Extra / Coringa',
+    OrigemPlantao.troca: 'Cobertura / Troca',
+  }[this]!;
+
+  String get dbValue => const {
+    OrigemPlantao.fixo: 'FIXO',
+    OrigemPlantao.extra: 'EXTRA',
+    OrigemPlantao.troca: 'TROCA',
+  }[this]!;
+
+  static OrigemPlantao? fromDb(String? value) => const {
+    'FIXO': OrigemPlantao.fixo,
+    'EXTRA': OrigemPlantao.extra,
+    'TROCA': OrigemPlantao.troca,
+  }[value];
+}
 
 extension TipoPlantaoLabel on TipoPlantao {
   String get label => const {
@@ -52,6 +74,7 @@ class Servico {
   final double glosa;
   final StatusServico status;
   final TipoPlantao? tipoPlantao;
+  final OrigemPlantao? origemPlantao;
   final String? observacoes;
   final String? notaFiscal;
   final DateTime? mesCompetencia;
@@ -86,6 +109,7 @@ class Servico {
     this.glosa = 0,
     required this.status,
     this.tipoPlantao,
+    this.origemPlantao,
     this.observacoes,
     this.notaFiscal,
     this.mesCompetencia,
@@ -134,6 +158,7 @@ class Servico {
     double? glosa,
     StatusServico? status,
     TipoPlantao? tipoPlantao,
+    OrigemPlantao? origemPlantao,
     String? observacoes,
     String? notaFiscal,
     DateTime? mesCompetencia,
@@ -166,6 +191,7 @@ class Servico {
       glosa: glosa ?? this.glosa,
       status: status ?? this.status,
       tipoPlantao: tipoPlantao ?? this.tipoPlantao,
+      origemPlantao: origemPlantao ?? this.origemPlantao,
       observacoes: observacoes ?? this.observacoes,
       notaFiscal: notaFiscal ?? this.notaFiscal,
       mesCompetencia: mesCompetencia ?? this.mesCompetencia,

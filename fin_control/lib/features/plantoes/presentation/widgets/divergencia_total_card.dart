@@ -56,13 +56,16 @@ class DivergenciaTotalCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     totalFormatado,
-                    style: AppTypography.display
-                        .copyWith(color: AppColors.divergenteText),
+                    style: AppTypography.display.copyWith(
+                      color: AppColors.divergenteText,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.divergenteBg,
                       borderRadius: BorderRadius.circular(16),
@@ -70,14 +73,18 @@ class DivergenciaTotalCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.warning_amber_rounded,
-                            size: 14, color: AppColors.divergenteText),
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          size: 14,
+                          color: AppColors.divergenteText,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           '$quantidadeAfetados Plantões Afetados',
                           style: AppTypography.label.copyWith(
-                              color: AppColors.divergenteText,
-                              fontWeight: FontWeight.bold),
+                            color: AppColors.divergenteText,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),

@@ -72,7 +72,17 @@ class ServicoRepositoryImpl implements IServicoRepository {
   @override
   Future<void> registrar(Servico servico) async {
     final model = _criarModelo(servico);
-    await _client.from('servico').insert(model.toJson());
+    final data = model.toJson();
+    try {
+      await _client.from('servico').insert(data);
+    } on PostgrestException catch (e) {
+      if (e.message.contains('origem_plantao') && data.containsKey('origem_plantao')) {
+        final fallback = Map<String, dynamic>.from(data)..remove('origem_plantao');
+        await _client.from('servico').insert(fallback);
+      } else {
+        rethrow;
+      }
+    }
   }
 
   @override
@@ -132,6 +142,7 @@ class ServicoRepositoryImpl implements IServicoRepository {
       glosa: servico.glosa,
       status: servico.status,
       tipoPlantao: servico.tipoPlantao,
+      origemPlantao: servico.origemPlantao,
       observacoes: servico.observacoes,
       notaFiscal: servico.notaFiscal,
       mesCompetencia: servico.mesCompetencia,

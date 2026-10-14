@@ -77,7 +77,8 @@ class PlantaoListItem extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             '$dataFmt • ${servico.quantidade.toStringAsFixed(0)}h'
-            '${servico.tipoPlantao != null ? ' • ${servico.tipoPlantao!.label}' : ''}',
+            '${servico.tipoPlantao != null ? ' • ${servico.tipoPlantao!.label}' : ''}'
+            '${servico.origemPlantao != null ? ' • ${servico.origemPlantao!.label}' : ''}',
             style: AppTypography.body.copyWith(
               color: AppColors.onSurfaceVariant,
               fontSize: 12,

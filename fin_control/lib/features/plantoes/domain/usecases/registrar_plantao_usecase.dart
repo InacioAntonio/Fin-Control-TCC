@@ -13,6 +13,7 @@ class RegistrarPlantaoUseCase {
     required double quantidade,
     required double valorHora,
     TipoPlantao? tipoPlantao,
+    OrigemPlantao? origemPlantao,
     int percentualDesconto = 0,
     String? observacoes,
   }) async {
@@ -28,6 +29,7 @@ class RegistrarPlantaoUseCase {
       glosa: 0,
       status: StatusServico.pendente,
       tipoPlantao: tipoPlantao,
+      origemPlantao: origemPlantao,
       observacoes: observacoes,
     );
     await _repository.registrar(servico);

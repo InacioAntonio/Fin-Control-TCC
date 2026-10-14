@@ -24,11 +24,14 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
   final _registrarPlantao = getIt<RegistrarPlantaoUseCase>();
   final _getTiposServico = getIt<GetTiposServicoUseCase>();
   final _getUsuarioAtual = getIt<GetUsuarioAtualUseCase>();
+  late final TextEditingController _valorTotalCtrl;
   late final TextEditingController _valorHoraCtrl;
   late final TextEditingController _quantidadeCtrl;
+  final _colegaCtrl = TextEditingController();
   final _obsCtrl = TextEditingController();
   DateTime _dataSelecionada = DateTime.now();
   TipoPlantao? _tipoPlantao;
+  OrigemPlantao _origemPlantao = OrigemPlantao.fixo;
   TipoServico? _tipoSelecionado;
   List<TipoServico> _tiposDisponiveis = [];
   bool _isSaving = false;
@@ -38,9 +41,58 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
   void initState() {
     super.initState();
     _tipoSelecionado = widget.tipoServico;
-    _valorHoraCtrl = TextEditingController(text: _tipoSelecionado?.valorServico.toStringAsFixed(2) ?? '');
     _quantidadeCtrl = TextEditingController(text: '12');
+
+    final valorHoraBase = _tipoSelecionado?.valorServico ?? 0.0;
+    if (valorHoraBase > 0) {
+      _valorHoraCtrl = TextEditingController(
+        text: valorHoraBase.toStringAsFixed(2),
+      );
+      _valorTotalCtrl = TextEditingController(
+        text: (valorHoraBase * 12).toStringAsFixed(2),
+      );
+    } else {
+      _valorHoraCtrl = TextEditingController();
+      _valorTotalCtrl = TextEditingController();
+    }
+
     if (widget.tipoServico == null) _carregarTiposServico();
+  }
+
+  void _onTotalChanged(String text) {
+    final total = parseMoeda(text);
+    final horas = parseMoeda(_quantidadeCtrl.text);
+    if (horas > 0 && total > 0) {
+      final hora = total / horas;
+      _valorHoraCtrl.text = hora.toStringAsFixed(2);
+    } else if (text.trim().isEmpty) {
+      _valorHoraCtrl.text = '';
+    }
+  }
+
+  void _onHoraChanged(String text) {
+    final hora = parseMoeda(text);
+    final horas = parseMoeda(_quantidadeCtrl.text);
+    if (horas > 0 && hora > 0) {
+      final total = hora * horas;
+      _valorTotalCtrl.text = total.toStringAsFixed(2);
+    } else if (text.trim().isEmpty) {
+      _valorTotalCtrl.text = '';
+    }
+  }
+
+  void _onQuantidadeChanged(String text) {
+    final horas = parseMoeda(text);
+    final hora = parseMoeda(_valorHoraCtrl.text);
+    final total = parseMoeda(_valorTotalCtrl.text);
+
+    if (horas > 0) {
+      if (hora > 0) {
+        _valorTotalCtrl.text = (hora * horas).toStringAsFixed(2);
+      } else if (total > 0) {
+        _valorHoraCtrl.text = (total / horas).toStringAsFixed(2);
+      }
+    }
   }
 
   Future<void> _carregarTiposServico() async {
@@ -71,8 +123,10 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
 
   @override
   void dispose() {
+    _valorTotalCtrl.dispose();
     _valorHoraCtrl.dispose();
     _quantidadeCtrl.dispose();
+    _colegaCtrl.dispose();
     _obsCtrl.dispose();
     super.dispose();
   }
@@ -96,14 +150,43 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
       );
       return;
     }
-    final valorHora = parseMoeda(_valorHoraCtrl.text);
+
     final quantidade = parseMoeda(_quantidadeCtrl.text);
-    if (valorHora <= 0 || quantidade <= 0) {
+    if (quantidade <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha valor/hora e quantidade válidos')),
+        const SnackBar(content: Text('Informe uma duração de plantão válida')),
       );
       return;
     }
+
+    var valorHora = parseMoeda(_valorHoraCtrl.text);
+    final valorTotal = parseMoeda(_valorTotalCtrl.text);
+
+    if (valorHora <= 0 && valorTotal > 0) {
+      valorHora = valorTotal / quantidade;
+    }
+
+    if (valorHora <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Preencha o valor do plantão (total ou por hora)')),
+      );
+      return;
+    }
+
+    final obsTexto = _obsCtrl.text.trim();
+    final colegaTexto = _colegaCtrl.text.trim();
+    String? observacoesFinais;
+
+    if (_origemPlantao == OrigemPlantao.troca && colegaTexto.isNotEmpty) {
+      if (obsTexto.isNotEmpty) {
+        observacoesFinais = '$obsTexto (Troca/Cobertura com: $colegaTexto)';
+      } else {
+        observacoesFinais = 'Troca/Cobertura com: $colegaTexto';
+      }
+    } else if (obsTexto.isNotEmpty) {
+      observacoesFinais = obsTexto;
+    }
+
     setState(() => _isSaving = true);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -114,8 +197,9 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
         quantidade: quantidade,
         valorHora: valorHora,
         tipoPlantao: _tipoPlantao,
+        origemPlantao: _origemPlantao,
         percentualDesconto: tipoServico.valorDesconto.round(),
-        observacoes: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
+        observacoes: observacoesFinais,
       );
       widget.onSalvo?.call();
       if (mounted) {
@@ -153,8 +237,11 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
             onChanged: (v) {
               setState(() {
                 _tipoSelecionado = v;
-                if (v != null) {
+                if (v != null && v.valorServico > 0) {
+                  final horas = parseMoeda(_quantidadeCtrl.text);
+                  final duracao = horas > 0 ? horas : 12.0;
                   _valorHoraCtrl.text = v.valorServico.toStringAsFixed(2);
+                  _valorTotalCtrl.text = (v.valorServico * duracao).toStringAsFixed(2);
                 }
               });
             },
@@ -171,6 +258,21 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
           onChanged: (v) => setState(() => _tipoPlantao = v),
         ),
         const SizedBox(height: 16),
+        PlantaoOrigemSelector(
+          value: _origemPlantao,
+          onChanged: (v) => setState(() => _origemPlantao = v),
+        ),
+        if (_origemPlantao == OrigemPlantao.troca) ...[
+          const SizedBox(height: 12),
+          ClinicalTextField(
+            controller: _colegaCtrl,
+            labelText: 'Médico(a) Substituído(a) / Colega',
+            hintText: 'Ex: Dr. João, Dra. Maria...',
+            helperText: 'Com quem você trocou ou quem você está cobrindo',
+            icon: Icons.person_outline,
+          ),
+        ],
+        const SizedBox(height: 16),
         ClinicalTextField(
           controller: _quantidadeCtrl,
           labelText: 'Duração do Plantão',
@@ -182,18 +284,34 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
           ],
+          onChanged: _onQuantidadeChanged,
+        ),
+        const SizedBox(height: 16),
+        ClinicalTextField(
+          controller: _valorTotalCtrl,
+          labelText: 'Valor Total do Plantão (Pacote)',
+          hintText: 'Ex: 1200.00',
+          helperText: 'Valor fechado do plantão (R\$) — atualiza o valor/hora automaticamente',
+          icon: Icons.payments_outlined,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+          ],
+          onChanged: _onTotalChanged,
         ),
         const SizedBox(height: 16),
         ClinicalTextField(
           controller: _valorHoraCtrl,
           labelText: 'Valor por Hora',
-          hintText: 'Ex: 120.00',
-          helperText: 'Valor acordado por hora para este plantão (R\$)',
-          icon: Icons.attach_money,
+          hintText: 'Ex: 100.00',
+          helperText: 'Valor calculado da hora (R\$/h) — ou informe manual para calcular o total',
+          suffixText: 'R\$/h',
+          icon: Icons.schedule,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
           ],
+          onChanged: _onHoraChanged,
         ),
         const SizedBox(height: 16),
         TextField(
@@ -201,8 +319,8 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
           maxLines: 2,
           decoration: const InputDecoration(
             labelText: 'Observações Clínicas / Escala (opcional)',
-            hintText: 'Ex: Cobertura de plantão, troca de escala, setor...',
-            helperText: 'Anotações sobre o plantão ou intercorrências',
+            hintText: 'Ex: Setor, intercorrências, aviso de escala...',
+            helperText: 'Anotações gerais sobre o plantão',
           ),
         ),
         const SizedBox(height: 24),

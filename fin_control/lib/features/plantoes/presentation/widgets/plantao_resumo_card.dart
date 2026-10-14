@@ -51,7 +51,7 @@ class PlantaoResumoCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_formatDate(servico.data)} • ${_getTurnoLabel()}',
+                  '${_formatDate(servico.data)} • ${_getTurnoLabel()}${servico.origemPlantao != null ? ' • ${servico.origemPlantao!.label}' : ''}',
                   style: AppTypography.body.copyWith(
                     color: AppColors.onSurfaceVariant,
                     fontSize: 12,
