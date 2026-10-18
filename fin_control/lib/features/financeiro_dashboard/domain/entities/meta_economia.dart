@@ -20,8 +20,8 @@ class MetaEconomia {
   });
 
   double percentualAtingido(double economiaAtual) {
-    if (valorMeta <= 0) return 0;
-    return (economiaAtual / valorMeta) * 100;
+    if (valorMeta <= 0) return 0.0;
+    return ((economiaAtual / valorMeta) * 100).clamp(0.0, 100.0);
   }
 
   MetaStatus statusAlerta(double economiaAtual) {

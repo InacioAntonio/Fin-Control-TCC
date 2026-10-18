@@ -10,12 +10,12 @@ import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usec
 import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:fin_control/features/dashboard/presentation/widgets/loading_view.dart';
 import 'package:fin_control/features/dashboard/presentation/widgets/error_view.dart';
-import 'package:fin_control/features/dashboard/presentation/widgets/empty_view.dart';
 import 'package:fin_control/features/dashboard/presentation/widgets/resumo_cards_section.dart';
 import 'package:fin_control/features/dashboard/presentation/widgets/acoes_rapidas_section.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/registrar_plantao_sheet.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/ultimos_plantoes_section.dart';
 import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repository.dart';
+import 'package:fin_control/features/dashboard/domain/entities/resumo_financeiro_entity.dart';
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
   @override
@@ -59,6 +59,32 @@ class _DashboardPageState extends State<DashboardPage>
       onSalvo: () { _verificarECarregarDados(); _refreshNotifier.value++; },
     ),
   );
+  Widget _buildDashboardContent(ResumoFinanceiroEntity resumo) {
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.only(top: 140, bottom: 120, left: 24, right: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ResumoCardsSection(resumo: resumo),
+          const SizedBox(height: 24),
+          AcoesRapidasSection(
+            onRegistrarPlantao: _abrirRegistrarPlantao,
+            onRegistrarDespesa: () => Navigator.of(context).pushNamed(AppRoutes.despesas),
+            onVerRelatorios: () => Navigator.of(context).pushNamed(AppRoutes.relatorios),
+          ),
+          const SizedBox(height: 24),
+          if (_usuario != null)
+            UltimosPlantoesSection(
+              repository: getIt<IServicoRepository>(),
+              usuario: _usuario!,
+              refreshNotifier: _refreshNotifier,
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -68,29 +94,8 @@ class _DashboardPageState extends State<DashboardPage>
         switch (_controller.state) {
           DashboardStateLoading() => const LoadingView(),
           DashboardStateFailure(:final message) => ErrorView(message: message, onRetry: _verificarECarregarDados),
-          DashboardStateEmpty() => const EmptyView(),
-          DashboardStateSuccess(:final resumo) => SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(top: 140, bottom: 120, left: 24, right: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ResumoCardsSection(resumo: resumo),
-                const SizedBox(height: 24),
-                AcoesRapidasSection(
-                  onRegistrarPlantao: _abrirRegistrarPlantao,
-                  onRegistrarDespesa: () => Navigator.of(context).pushNamed(AppRoutes.despesas),
-                  onVerRelatorios: () => Navigator.of(context).pushNamed(AppRoutes.relatorios),
-                ),
-                const SizedBox(height: 24),
-                if (_usuario != null) UltimosPlantoesSection(
-                  repository: getIt<IServicoRepository>(),
-                  usuario: _usuario!,
-                  refreshNotifier: _refreshNotifier,
-                ),
-              ],
-            ),
-          ),
+          DashboardStateEmpty() => _buildDashboardContent(const ResumoFinanceiroEntity.empty()),
+          DashboardStateSuccess(:final resumo) => _buildDashboardContent(resumo),
         },
         const Positioned(top: 0, left: 0, right: 0, child: HeaderProfileOrganism()),
       ]),

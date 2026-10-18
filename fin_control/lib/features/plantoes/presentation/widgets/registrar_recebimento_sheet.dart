@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/theme/colors.dart';
-import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart'
@@ -11,7 +12,7 @@ import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_f
 import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_info_card.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
 
-class RegistrarRecebimentoSheet extends StatefulWidget {
+class RegistrarRecebimentoSheet extends ConsumerStatefulWidget {
   final Servico servico;
   final VoidCallback onConfirmado;
   const RegistrarRecebimentoSheet({
@@ -21,11 +22,12 @@ class RegistrarRecebimentoSheet extends StatefulWidget {
   });
 
   @override
-  State<RegistrarRecebimentoSheet> createState() =>
+  ConsumerState<RegistrarRecebimentoSheet> createState() =>
       _RegistrarRecebimentoSheetState();
 }
 
-class _RegistrarRecebimentoSheetState extends State<RegistrarRecebimentoSheet> {
+class _RegistrarRecebimentoSheetState
+    extends ConsumerState<RegistrarRecebimentoSheet> {
   final _valorCtrl = TextEditingController();
   final _glosaCtrl = TextEditingController();
   final _obsCtrl = TextEditingController();
@@ -87,7 +89,10 @@ class _RegistrarRecebimentoSheetState extends State<RegistrarRecebimentoSheet> {
               'Pagamento parcial registrado — verifique glosa',
             )
           : (AppColors.pagoBg, 'Recebimento confirmado ✓');
+
+      notificarMutacaoFinanceira(ref);
       widget.onConfirmado();
+
       if (mounted) {
         navigator.pop();
         messenger.showSnackBar(
@@ -116,85 +121,45 @@ class _RegistrarRecebimentoSheetState extends State<RegistrarRecebimentoSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-        left: 24,
-        right: 24,
-        top: 24,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Registrar Recebimento',
-            style: AppTypography.headlineSm.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 24),
-          RecebimentoInfoCard(servico: widget.servico),
-          const SizedBox(height: 24),
-          CampoValorWidget(
-            controller: _valorCtrl,
-            label: 'Valor Real Recebido',
-            onChanged: (_) => _recalcularPreview(),
-          ),
-          const SizedBox(height: 16),
-          _buildComparacaoSection(),
-          const SizedBox(height: 16),
-          CampoValorWidget(
-            controller: _glosaCtrl,
-            label: 'Glosa / Desconto Retido',
-            hint: '0,00',
-            onChanged: (_) => _recalcularPreview(),
-          ),
-          const SizedBox(height: 16),
-          NfTextField(controller: _nfCtrl),
-          const SizedBox(height: 16),
-          MesCompetenciaPicker(
-            mesCompetencia: _mesCompetencia,
-            onSelected: (d) => setState(() => _mesCompetencia = d),
-          ),
-          const SizedBox(height: 16),
-          ObsTextField(controller: _obsCtrl, label: 'Observações do pagamento'),
-          const SizedBox(height: 24),
-          BotaoConfirmarWidget(
-            isSaving: _isSaving,
-            onPressed: _confirmar,
-            label: 'Confirmar Recebimento',
-          ),
-          const SizedBox(height: 16),
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        RecebimentoInfoCard(servico: widget.servico),
+        const SizedBox(height: 20),
+        CampoValorWidget(
+          controller: _valorCtrl,
+          label: 'Valor Real Recebido (R\$)',
+          hint: '0,00',
+          helperText: 'Valor líquido efetivamente creditado na conta',
+          onChanged: (_) => _recalcularPreview(),
+        ),
+        const SizedBox(height: 12),
+        CampoValorWidget(
+          controller: _glosaCtrl,
+          label: 'Glosa / Desconto Retido (R\$)',
+          hint: '0,00',
+          helperText: 'Valor retido ou glosado pelo hospital/convênio',
+          onChanged: (_) => _recalcularPreview(),
+        ),
+        const SizedBox(height: 12),
+        NfTextField(controller: _nfCtrl),
+        const SizedBox(height: 12),
+        MesCompetenciaPicker(
+          mesCompetencia: _mesCompetencia,
+          onSelected: (data) => setState(() => _mesCompetencia = data),
+        ),
+        const SizedBox(height: 12),
+        ObsTextField(controller: _obsCtrl),
+        const SizedBox(height: 16),
+        if (_previewStatus != null)
+          RecebimentoFeedbackCard(status: _previewStatus!),
+        const SizedBox(height: 20),
+        BotaoConfirmarWidget(
+          isSaving: _isSaving,
+          onPressed: _confirmar,
+        ),
+      ],
     );
-  }
-
-  Widget _buildComparacaoSection() {
-    if (_previewStatus == null) return const SizedBox.shrink();
-    if (_previewStatus!.status == StatusServico.pago) {
-      return const FeedbackCorretoWidget();
-    }
-    final diferenca =
-        widget.servico.valorLiquidoPrevisto -
-        parseMoeda(_glosaCtrl.text) -
-        parseMoeda(_valorCtrl.text);
-    return FeedbackDivergenteWidget(diferenca: diferenca);
   }
 }

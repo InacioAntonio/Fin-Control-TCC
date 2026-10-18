@@ -175,9 +175,15 @@ class FinanceiroDashboardController extends ChangeNotifier {
     await carregarDashboard(_usuarioId!);
   }
 
-  Future<void> notificarNovaDespesa() async {
+  void notificarNovaDespesa() {
     if (_usuarioId != null && !_isLoading) {
-      await carregarDashboard(_usuarioId!);
+      carregarDashboard(_usuarioId!);
+    }
+  }
+
+  void notificarAtualizacao() {
+    if (_usuarioId != null && !_isLoading) {
+      carregarDashboard(_usuarioId!);
     }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:fin_control/core/di/injection.dart';
@@ -56,10 +57,12 @@ void main() {
   });
 
   Widget buildTestWidget({TipoServico? servico}) {
-    return MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: RegistrarPlantaoSheet(tipoServico: servico),
+    return ProviderScope(
+      child: MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RegistrarPlantaoSheet(tipoServico: servico),
+          ),
         ),
       ),
     );

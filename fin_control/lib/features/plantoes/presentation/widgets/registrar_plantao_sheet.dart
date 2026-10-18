@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
@@ -11,16 +13,17 @@ import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/plantao_form_widgets.dart';
 
-class RegistrarPlantaoSheet extends StatefulWidget {
+class RegistrarPlantaoSheet extends ConsumerStatefulWidget {
   final TipoServico? tipoServico;
   final VoidCallback? onSalvo;
   const RegistrarPlantaoSheet({super.key, this.tipoServico, this.onSalvo});
 
   @override
-  State<RegistrarPlantaoSheet> createState() => _RegistrarPlantaoSheetState();
+  ConsumerState<RegistrarPlantaoSheet> createState() =>
+      _RegistrarPlantaoSheetState();
 }
 
-class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
+class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
   final _registrarPlantao = getIt<RegistrarPlantaoUseCase>();
   final _getTiposServico = getIt<GetTiposServicoUseCase>();
   final _getUsuarioAtual = getIt<GetUsuarioAtualUseCase>();
@@ -115,7 +118,9 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
       if (mounted) {
         setState(() => _isLoadingTipos = false);
         messenger.showSnackBar(
-          const SnackBar(content: Text('Não foi possível carregar os serviços.')),
+          const SnackBar(
+            content: Text('Não foi possível carregar os serviços.'),
+          ),
         );
       }
     }
@@ -146,7 +151,9 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
     final tipoServico = widget.tipoServico ?? _tipoSelecionado;
     if (tipoServico == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione um hospital/local de trabalho')),
+        const SnackBar(
+          content: Text('Selecione um hospital/local de trabalho'),
+        ),
       );
       return;
     }
@@ -168,7 +175,9 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
 
     if (valorHora <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha o valor do plantão (total ou por hora)')),
+        const SnackBar(
+          content: Text('Preencha o valor do plantão (total ou por hora)'),
+        ),
       );
       return;
     }
@@ -201,7 +210,10 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
         percentualDesconto: tipoServico.valorDesconto.round(),
         observacoes: observacoesFinais,
       );
+
+      notificarMutacaoFinanceira(ref);
       widget.onSalvo?.call();
+
       if (mounted) {
         navigator.pop();
         messenger.showSnackBar(
@@ -216,7 +228,8 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
         setState(() => _isSaving = false);
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('Não foi possível registrar o plantão. Tente novamente.'),
+            content:
+                Text('Não foi possível registrar o plantão. Tente novamente.'),
           ),
         );
       }
@@ -241,7 +254,8 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
                   final horas = parseMoeda(_quantidadeCtrl.text);
                   final duracao = horas > 0 ? horas : 12.0;
                   _valorHoraCtrl.text = v.valorServico.toStringAsFixed(2);
-                  _valorTotalCtrl.text = (v.valorServico * duracao).toStringAsFixed(2);
+                  _valorTotalCtrl.text =
+                      (v.valorServico * duracao).toStringAsFixed(2);
                 }
               });
             },
@@ -291,7 +305,8 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
           controller: _valorTotalCtrl,
           labelText: 'Valor Total do Plantão (Pacote)',
           hintText: 'Ex: 1200.00',
-          helperText: 'Valor fechado do plantão (R\$) — atualiza o valor/hora automaticamente',
+          helperText:
+              'Valor fechado do plantão (R\$) — atualiza o valor/hora automaticamente',
           icon: Icons.payments_outlined,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
@@ -304,7 +319,8 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
           controller: _valorHoraCtrl,
           labelText: 'Valor por Hora',
           hintText: 'Ex: 100.00',
-          helperText: 'Valor calculado da hora (R\$/h) — ou informe manual para calcular o total',
+          helperText:
+              'Valor calculado da hora (R\$/h) — ou informe manual para calcular o total',
           suffixText: 'R\$/h',
           icon: Icons.schedule,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),

@@ -65,7 +65,6 @@ import 'package:fin_control/features/plantoes/domain/usecases/calcular_retencoes
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_valor_vigente_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/validar_observacao_lgpd_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/calcular_conciliacao_mensal_usecase.dart';
-import 'package:fin_control/features/plantoes/presentation/controllers/plantoes_historico_controller.dart';
 
 final getIt = GetIt.instance;
 
@@ -192,18 +191,13 @@ void setupDependencies() {
   getIt.registerLazySingleton(() => const BuscarValorVigenteUseCase());
   getIt.registerLazySingleton(() => const ValidarObservacaoLgpdUseCase());
   getIt.registerLazySingleton(() => const CalcularConciliacaoMensalUseCase());
-  getIt.registerLazySingleton(
-    () => PlantoesHistoricoController(
-      getIt<BuscarServicosUseCase>(),
-      getIt<BuscarPendentesPorTipoUseCase>(),
-    ),
-  );
 
   // Dashboard
   getIt.registerLazySingleton(
     () => ObterResumoFinanceiroUseCase(
       obterDespesasMensaisUseCase: getIt<ObterDespesasMensaisUseCase>(),
       obterPlantoesMensaisUseCase: getIt<ObterPlantoesMensaisUseCase>(),
+      servicoRepository: getIt<IServicoRepository>(),
     ),
   );
   getIt.registerLazySingleton(

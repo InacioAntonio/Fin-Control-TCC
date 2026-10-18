@@ -1,7 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart';
+import 'package:fin_control/features/plantoes/presentation/extensions/status_servico_extension.dart';
 import 'package:intl/intl.dart';
+
+class RecebimentoFeedbackCard extends StatelessWidget {
+  final ResultadoCalculoStatus status;
+
+  const RecebimentoFeedbackCard({super.key, required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    if (status.status == StatusServico.pago && status.diferenca == 0) {
+      return const FeedbackCorretoWidget();
+    }
+    if (status.diferenca.abs() > 0.01) {
+      return FeedbackDivergenteWidget(diferenca: status.diferenca);
+    }
+    return FeedbackPreviewStatusWidget(
+      mensagem: status.status.label,
+      bg: status.status.bgColor,
+      textColor: status.status.textColor,
+      icon: Icons.info_outline,
+    );
+  }
+}
 
 class FeedbackCorretoWidget extends StatelessWidget {
   const FeedbackCorretoWidget({super.key});

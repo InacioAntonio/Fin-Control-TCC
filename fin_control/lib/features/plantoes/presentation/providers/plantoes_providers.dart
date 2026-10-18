@@ -1,0 +1,274 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/buscar_divergencias_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/buscar_pendentes_por_tipo_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/buscar_servicos_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/delete_tipo_servico_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_usecase.dart';
+
+// =============================================================================
+// 1. TIPOS DE SERVIÇO PROVIDER
+// =============================================================================
+
+class TiposServicoNotifier extends AsyncNotifier<List<TipoServico>> {
+  @override
+  Future<List<TipoServico>> build() async {
+    return _carregar();
+  }
+
+  Future<List<TipoServico>> _carregar() async {
+    final getUsuarioAtual = getIt<GetUsuarioAtualUseCase>();
+    final getTiposServico = getIt<GetTiposServicoUseCase>();
+
+    final usuario = await getUsuarioAtual();
+    if (usuario == null) {
+      throw Exception('Usuário não autenticado.');
+    }
+
+    return getTiposServico(usuario.id);
+  }
+
+  Future<void> recarregar() async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() => _carregar());
+  }
+
+  Future<void> deletar(String id) async {
+    final deleteTipoServico = getIt<DeleteTipoServicoUseCase>();
+    await deleteTipoServico(id);
+    await recarregar();
+  }
+}
+
+final tiposServicoProvider =
+    AsyncNotifierProvider.autoDispose<TiposServicoNotifier, List<TipoServico>>(
+  TiposServicoNotifier.new,
+);
+
+// =============================================================================
+// 2. DIVERGÊNCIAS PROVIDER
+// =============================================================================
+
+class DivergenciasState {
+  final List<Servico> todas;
+  final List<Servico> filtradas;
+  final String busca;
+  final double totalDivergente;
+
+  const DivergenciasState({
+    required this.todas,
+    required this.filtradas,
+    required this.busca,
+    required this.totalDivergente,
+  });
+
+  bool get isEmpty => filtradas.isEmpty;
+
+  DivergenciasState copyWith({
+    List<Servico>? todas,
+    List<Servico>? filtradas,
+    String? busca,
+    double? totalDivergente,
+  }) {
+    return DivergenciasState(
+      todas: todas ?? this.todas,
+      filtradas: filtradas ?? this.filtradas,
+      busca: busca ?? this.busca,
+      totalDivergente: totalDivergente ?? this.totalDivergente,
+    );
+  }
+}
+
+class DivergenciasNotifier extends AsyncNotifier<DivergenciasState> {
+  String _busca = '';
+
+  @override
+  Future<DivergenciasState> build() async {
+    _busca = '';
+    return _carregar();
+  }
+
+  Future<DivergenciasState> _carregar() async {
+    final getUsuarioAtual = getIt<GetUsuarioAtualUseCase>();
+    final buscarDivergencias = getIt<BuscarDivergenciasUseCase>();
+
+    final usuario = await getUsuarioAtual();
+    if (usuario == null) {
+      throw Exception('Usuário não autenticado.');
+    }
+
+    final todas = await buscarDivergencias(usuario.id);
+    return _aplicarFiltro(todas, _busca);
+  }
+
+  void filtrar(String query) {
+    _busca = query;
+    final current = state.value;
+    if (current != null) {
+      state = AsyncData(_aplicarFiltro(current.todas, _busca));
+    }
+  }
+
+  Future<void> recarregar() async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() => _carregar());
+  }
+
+  static DivergenciasState _aplicarFiltro(List<Servico> todas, String query) {
+    final q = query.trim().toLowerCase();
+    final filtradas = q.isEmpty
+        ? todas
+        : todas.where((s) {
+            final matchNome = s.tipo.nome.toLowerCase().contains(q);
+            final matchLocal =
+                s.tipo.local?.toLowerCase().contains(q) ?? false;
+            final matchNf = s.notaFiscal?.toLowerCase().contains(q) ?? false;
+            return matchNome || matchLocal || matchNf;
+          }).toList();
+
+    final total =
+        filtradas.fold<double>(0, (sum, s) => sum + s.diferenca.abs());
+
+    return DivergenciasState(
+      todas: todas,
+      filtradas: filtradas,
+      busca: query,
+      totalDivergente: total,
+    );
+  }
+}
+
+final divergenciasProvider =
+    AsyncNotifierProvider.autoDispose<DivergenciasNotifier, DivergenciasState>(
+  DivergenciasNotifier.new,
+);
+
+// =============================================================================
+// 3. PLANTÕES PENDENTES / HISTÓRICO PROVIDER
+// =============================================================================
+
+class PlantoesPendentesState {
+  final List<Servico> todos;
+  final List<Servico> filtrados;
+  final StatusServico? filtroStatus;
+  final String busca;
+
+  const PlantoesPendentesState({
+    required this.todos,
+    required this.filtrados,
+    this.filtroStatus,
+    this.busca = '',
+  });
+
+  PlantoesPendentesState copyWith({
+    List<Servico>? todos,
+    List<Servico>? filtrados,
+    StatusServico? filtroStatus,
+    bool clearFiltroStatus = false,
+    String? busca,
+  }) {
+    return PlantoesPendentesState(
+      todos: todos ?? this.todos,
+      filtrados: filtrados ?? this.filtrados,
+      filtroStatus:
+          clearFiltroStatus ? null : (filtroStatus ?? this.filtroStatus),
+      busca: busca ?? this.busca,
+    );
+  }
+}
+
+class PlantoesPendentesNotifier
+    extends AsyncNotifier<PlantoesPendentesState> {
+  PlantoesPendentesNotifier(this.tipoServicoId);
+
+  final String? tipoServicoId;
+  StatusServico? _filtroStatus;
+  String _busca = '';
+
+  @override
+  Future<PlantoesPendentesState> build() async {
+    _filtroStatus = null;
+    _busca = '';
+    return _carregar(tipoServicoId);
+  }
+
+  Future<PlantoesPendentesState> _carregar(String? tipoServicoId) async {
+    final getUsuarioAtual = getIt<GetUsuarioAtualUseCase>();
+    final usuario = await getUsuarioAtual();
+    if (usuario == null) {
+      throw Exception('Usuário não autenticado.');
+    }
+
+    final List<Servico> data;
+    if (tipoServicoId != null) {
+      final buscarPorTipo = getIt<BuscarPendentesPorTipoUseCase>();
+      data = await buscarPorTipo(usuario.id, tipoServicoId);
+    } else {
+      final buscarServicos = getIt<BuscarServicosUseCase>();
+      data = await buscarServicos(usuario.id);
+    }
+
+    return _aplicarFiltros(data, _filtroStatus, _busca);
+  }
+
+  void setFiltroStatus(StatusServico? status) {
+    _filtroStatus = status;
+    final current = state.value;
+    if (current != null) {
+      state = AsyncData(
+        _aplicarFiltros(current.todos, _filtroStatus, _busca),
+      );
+    }
+  }
+
+  void setBusca(String busca) {
+    _busca = busca;
+    final current = state.value;
+    if (current != null) {
+      state = AsyncData(
+        _aplicarFiltros(current.todos, _filtroStatus, _busca),
+      );
+    }
+  }
+
+  Future<void> recarregar() async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() => _carregar(tipoServicoId));
+  }
+
+  static PlantoesPendentesState _aplicarFiltros(
+    List<Servico> todos,
+    StatusServico? filtroStatus,
+    String busca,
+  ) {
+    var filtrados = todos;
+
+    if (filtroStatus != null) {
+      filtrados = filtrados.where((s) => s.status == filtroStatus).toList();
+    }
+
+    final q = busca.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      filtrados = filtrados.where((s) {
+        final matchNome = s.tipo.nome.toLowerCase().contains(q);
+        final matchLocal = s.tipo.local?.toLowerCase().contains(q) ?? false;
+        return matchNome || matchLocal;
+      }).toList();
+    }
+
+    return PlantoesPendentesState(
+      todos: todos,
+      filtrados: filtrados,
+      filtroStatus: filtroStatus,
+      busca: busca,
+    );
+  }
+}
+
+final plantoesPendentesProvider = AsyncNotifierProvider.autoDispose.family<
+    PlantoesPendentesNotifier, PlantoesPendentesState, String?>(
+  (tipoServicoId) => PlantoesPendentesNotifier(tipoServicoId),
+);

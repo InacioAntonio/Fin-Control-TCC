@@ -19,6 +19,16 @@ class ResumoFinanceiroEntity {
     this.valorMaiorDespesa,
   });
 
+  const ResumoFinanceiroEntity.empty()
+      : saldoMes = 0.0,
+        saldoPendente = 0.0,
+        totalDespesasMes = 0.0,
+        totalPlantoesMes = 0.0,
+        quantidadeDespesas = 0,
+        quantidadePlantoes = 0,
+        categoriaMaiorDespesa = null,
+        valorMaiorDespesa = null;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
