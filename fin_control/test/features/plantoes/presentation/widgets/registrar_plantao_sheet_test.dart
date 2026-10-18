@@ -123,4 +123,57 @@ void main() {
     // O campo de colega some novamente
     expect(find.text('Médico(a) Substituído(a) / Colega'), findsNothing);
   });
+
+  group('Anti-Loading Infinito de Hospitais', () {
+    testWidgets('desaparece "Carregando hospitais..." e renderiza Dropdown quando há tipos cadastrados', (tester) async {
+      when(() => mockGetTiposServico(any())).thenAnswer((_) async => [tipoServico]);
+
+      await tester.pumpWidget(buildTestWidget());
+
+      // Antes do pumpAndSettle está em loading
+      expect(find.text('Carregando hospitais...'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+
+      // Após resolução, loading desaparece e Dropdown é renderizado com o serviço
+      expect(find.text('Carregando hospitais...'), findsNothing);
+      expect(find.text('Hospital / Local de trabalho'), findsOneWidget);
+      expect(find.text('Selecione a unidade hospitalar'), findsOneWidget);
+    });
+
+    testWidgets('desaparece "Carregando hospitais..." e exibe aviso com botão de cadastrar quando lista é vazia', (tester) async {
+      when(() => mockGetTiposServico(any())).thenAnswer((_) async => []);
+
+      await tester.pumpWidget(buildTestWidget());
+
+      expect(find.text('Carregando hospitais...'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+
+      // NÃO fica travado em loading; exibe aviso claro e botão de cadastrar
+      expect(find.text('Carregando hospitais...'), findsNothing);
+      expect(find.text('Nenhum hospital/serviço cadastrado'), findsOneWidget);
+      expect(find.text('Cadastrar'), findsOneWidget);
+    });
+
+    testWidgets('desaparece "Carregando hospitais..." e exibe mensagem de erro com retry se falhar', (tester) async {
+      when(() => mockGetTiposServico(any())).thenAnswer((_) => Future.error(Exception('Erro de rede')));
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Carregando hospitais...'), findsNothing);
+      expect(find.text('Erro ao carregar hospitais.'), findsOneWidget);
+      expect(find.text('Tentar novamente'), findsOneWidget);
+
+      when(() => mockGetTiposServico(any())).thenAnswer((_) async => [tipoServico]);
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Erro ao carregar hospitais.'), findsNothing);
+      expect(find.text('Hospital / Local de trabalho'), findsOneWidget);
+    });
+  });
 }

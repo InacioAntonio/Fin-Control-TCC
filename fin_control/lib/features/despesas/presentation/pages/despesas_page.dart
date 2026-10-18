@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
@@ -15,17 +17,15 @@ import 'package:fin_control/features/despesas/presentation/widgets/despesa_summa
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_expense_card.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_form_widget.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_sections.dart';
-import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
-import 'package:fin_control/features/financeiro_dashboard/presentation/controllers/financeiro_dashboard_controller.dart';
 
-class DespesasPage extends StatefulWidget {
+class DespesasPage extends ConsumerStatefulWidget {
   const DespesasPage({super.key});
 
   @override
-  State<DespesasPage> createState() => _DespesasPageState();
+  ConsumerState<DespesasPage> createState() => _DespesasPageState();
 }
 
-class _DespesasPageState extends State<DespesasPage>
+class _DespesasPageState extends ConsumerState<DespesasPage>
     with AutomaticKeepAliveClientMixin, AuthenticatedUserMixin {
   final _listarDespesas = getIt<ListarDespesasUseCase>();
   final _deletarDespesa = getIt<DeletarDespesaUseCase>();
@@ -63,12 +63,7 @@ class _DespesasPageState extends State<DespesasPage>
   }
 
   void _invalidarDashboardCache() {
-    if (getIt.isRegistered<DashboardController>()) {
-      getIt<DashboardController>().reset();
-    }
-    if (getIt.isRegistered<FinanceiroDashboardController>()) {
-      getIt<FinanceiroDashboardController>().notificarNovaDespesa();
-    }
+    notificarMutacaoFinanceira(ref);
   }
 
   Future<void> _loadDespesas() async {

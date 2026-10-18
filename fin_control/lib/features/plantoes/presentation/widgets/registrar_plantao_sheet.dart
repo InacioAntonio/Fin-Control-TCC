@@ -7,8 +7,9 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_usecase.dart';
-import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
+import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/tipo_servico_form.dart';
+import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/plantao_form_widgets.dart';
@@ -25,8 +26,6 @@ class RegistrarPlantaoSheet extends ConsumerStatefulWidget {
 
 class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
   final _registrarPlantao = getIt<RegistrarPlantaoUseCase>();
-  final _getTiposServico = getIt<GetTiposServicoUseCase>();
-  final _getUsuarioAtual = getIt<GetUsuarioAtualUseCase>();
   late final TextEditingController _valorTotalCtrl;
   late final TextEditingController _valorHoraCtrl;
   late final TextEditingController _quantidadeCtrl;
@@ -36,9 +35,7 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
   TipoPlantao? _tipoPlantao;
   OrigemPlantao _origemPlantao = OrigemPlantao.fixo;
   TipoServico? _tipoSelecionado;
-  List<TipoServico> _tiposDisponiveis = [];
   bool _isSaving = false;
-  bool _isLoadingTipos = false;
 
   @override
   void initState() {
@@ -58,8 +55,6 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
       _valorHoraCtrl = TextEditingController();
       _valorTotalCtrl = TextEditingController();
     }
-
-    if (widget.tipoServico == null) _carregarTiposServico();
   }
 
   void _onTotalChanged(String text) {
@@ -98,33 +93,19 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
     }
   }
 
-  Future<void> _carregarTiposServico() async {
-    setState(() => _isLoadingTipos = true);
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      final usuario = await _getUsuarioAtual();
-      if (usuario == null) {
-        if (mounted) setState(() => _isLoadingTipos = false);
-        return;
-      }
-      final tipos = await _getTiposServico(usuario.id);
-      if (mounted) {
-        setState(() {
-          _tiposDisponiveis = tipos;
-          _isLoadingTipos = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _isLoadingTipos = false);
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Não foi possível carregar os serviços.'),
-          ),
-        );
-      }
-    }
+  void _abrirCadastroServico() {
+    context.showAppBottomSheet<void>(
+      title: 'Novo Serviço',
+      child: TipoServicoForm(
+        onSave: () {
+          ref.invalidate(tiposServicoProvider);
+          notificarMutacaoFinanceira(ref);
+        },
+      ),
+    );
   }
+
+  static void _noop(TipoServico? _) {}
 
   @override
   void dispose() {
@@ -238,27 +219,44 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final tiposAsync = widget.tipoServico == null
+        ? ref.watch(tiposServicoProvider)
+        : null;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (widget.tipoServico == null) ...[
-          PlantaoTipoServicoDropdown(
-            value: _tipoSelecionado,
-            tiposDisponiveis: _tiposDisponiveis,
-            isLoading: _isLoadingTipos,
-            onChanged: (v) {
-              setState(() {
-                _tipoSelecionado = v;
-                if (v != null && v.valorServico > 0) {
-                  final horas = parseMoeda(_quantidadeCtrl.text);
-                  final duracao = horas > 0 ? horas : 12.0;
-                  _valorHoraCtrl.text = v.valorServico.toStringAsFixed(2);
-                  _valorTotalCtrl.text =
-                      (v.valorServico * duracao).toStringAsFixed(2);
-                }
-              });
-            },
+        if (widget.tipoServico == null && tiposAsync != null) ...[
+          tiposAsync.when(
+            loading: () => const PlantaoTipoServicoDropdown(
+              tiposDisponiveis: [],
+              onChanged: _noop,
+              isLoading: true,
+            ),
+            error: (err, _) => PlantaoTipoServicoDropdown(
+              tiposDisponiveis: const [],
+              onChanged: _noop,
+              errorMessage: 'Erro ao carregar hospitais.',
+              onRetry: () => ref.read(tiposServicoProvider.notifier).recarregar(),
+            ),
+            data: (tipos) => PlantaoTipoServicoDropdown(
+              value: _tipoSelecionado,
+              tiposDisponiveis: tipos,
+              onCadastrarNovo: _abrirCadastroServico,
+              onChanged: (v) {
+                setState(() {
+                  _tipoSelecionado = v;
+                  if (v != null && v.valorServico > 0) {
+                    final horas = parseMoeda(_quantidadeCtrl.text);
+                    final duracao = horas > 0 ? horas : 12.0;
+                    _valorHoraCtrl.text = v.valorServico.toStringAsFixed(2);
+                    _valorTotalCtrl.text =
+                        (v.valorServico * duracao).toStringAsFixed(2);
+                  }
+                });
+              },
+            ),
           ),
           const SizedBox(height: 16),
         ],

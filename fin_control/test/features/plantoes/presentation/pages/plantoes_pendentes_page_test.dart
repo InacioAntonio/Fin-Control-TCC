@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/features/auth/domain/entities/usuario.dart';
+import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/buscar_servicos_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/buscar_pendentes_por_tipo_usecase.dart';
+import 'package:fin_control/features/plantoes/presentation/pages/plantoes_pendentes_page.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/plantao_list_item.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_empty_section.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_error_section.dart';
+
+class MockBuscarServicosUseCase extends Mock implements BuscarServicosUseCase {}
+class MockBuscarPendentesPorTipoUseCase extends Mock implements BuscarPendentesPorTipoUseCase {}
+class MockGetUsuarioAtualUseCase extends Mock implements GetUsuarioAtualUseCase {}
+
+void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('pt_BR', null);
+  });
+  late MockBuscarServicosUseCase mockBuscarServicos;
+  late MockBuscarPendentesPorTipoUseCase mockBuscarPendentesPorTipo;
+  late MockGetUsuarioAtualUseCase mockGetUsuarioAtual;
+
+  const testUsuario = Usuario(
+    id: 'user-plantao-1',
+    email: 'medico@test.com',
+    nome: 'Dr. Plantonista',
+  );
+
+  const testTipo = TipoServico(
+    id: 'tipo-1',
+    usuarioId: 'user-plantao-1',
+    nome: 'Plantão Geral',
+    local: 'Hospital Municipal',
+    valorServico: 1200.0,
+  );
+
+  final testServico = Servico(
+    id: 'servico-1',
+    usuarioId: 'user-plantao-1',
+    tipo: testTipo,
+    data: DateTime(2026, 10, 1),
+    valorHora: 100.0,
+    quantidade: 12.0,
+    valorRecebidoReal: 0,
+    status: StatusServico.pendente,
+    tipoPlantao: TipoPlantao.diurno,
+    origemPlantao: OrigemPlantao.fixo,
+  );
+
+  setUp(() {
+    mockBuscarServicos = MockBuscarServicosUseCase();
+    mockBuscarPendentesPorTipo = MockBuscarPendentesPorTipoUseCase();
+    mockGetUsuarioAtual = MockGetUsuarioAtualUseCase();
+
+    getIt.reset();
+    getIt.registerSingleton<GetUsuarioAtualUseCase>(mockGetUsuarioAtual);
+    getIt.registerSingleton<BuscarServicosUseCase>(mockBuscarServicos);
+    getIt.registerSingleton<BuscarPendentesPorTipoUseCase>(mockBuscarPendentesPorTipo);
+
+    when(() => mockGetUsuarioAtual()).thenAnswer((_) async => testUsuario);
+  });
+
+  tearDown(() {
+    getIt.reset();
+  });
+
+  Widget createWidgetUnderTest({TipoServico? tipoServico}) {
+    return ProviderScope(
+      child: MaterialApp(
+        home: PlantoesPendentesPage(tipoServico: tipoServico),
+      ),
+    );
+  }
+
+  group('PlantoesPendentesPage - Contrato dos 4 Estados (Riverpod)', () {
+    testWidgets('1. Loading: exibe CircularProgressIndicator enquanto carrega', (tester) async {
+      when(() => mockBuscarServicos(testUsuario.id))
+          .thenAnswer((_) async => [testServico]);
+
+      await tester.pumpWidget(createWidgetUnderTest());
+
+      // Antes do pumpAndSettle resolver o Future, está em loading
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(PlantaoListItem), findsOneWidget);
+    });
+
+    testWidgets('2. Data: renderiza itens e totalizador com sucesso', (tester) async {
+      when(() => mockBuscarServicos(testUsuario.id))
+          .thenAnswer((_) async => [testServico]);
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(PlantaoListItem), findsOneWidget);
+      expect(find.text('Plantão Geral'), findsOneWidget);
+      expect(find.text('Histórico de Plantões'), findsOneWidget);
+    });
+
+    testWidgets('3. Empty: exibe PendentesEmptySection quando não há plantões', (tester) async {
+      when(() => mockBuscarServicos(testUsuario.id))
+          .thenAnswer((_) async => []);
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(PendentesEmptySection), findsOneWidget);
+      expect(find.text('Nenhum plantão encontrado'), findsOneWidget);
+    });
+
+    testWidgets('4. Error: exibe PendentesErrorSection e permite retry com sucesso', (tester) async {
+      when(() => mockBuscarServicos(testUsuario.id))
+          .thenAnswer((_) => Future.error(Exception('Erro de conexão com o banco')));
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(PendentesErrorSection), findsOneWidget);
+      expect(find.text('Erro ao carregar plantões'), findsOneWidget);
+      expect(find.text('Tentar novamente'), findsOneWidget);
+
+      // Ao clicar em tentar novamente com resposta de sucesso
+      when(() => mockBuscarServicos(testUsuario.id))
+          .thenAnswer((_) async => [testServico]);
+
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PendentesErrorSection), findsNothing);
+      expect(find.byType(PlantaoListItem), findsOneWidget);
+    });
+  });
+}

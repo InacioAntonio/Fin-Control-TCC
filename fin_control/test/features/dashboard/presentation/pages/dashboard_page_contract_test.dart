@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:fin_control/core/di/injection.dart';
@@ -6,7 +8,10 @@ import 'package:fin_control/features/auth/domain/entities/usuario.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:fin_control/features/dashboard/presentation/pages/dashboard_page.dart';
-import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
+import 'package:fin_control/features/dashboard/presentation/providers/dashboard_providers.dart';
+import 'package:fin_control/features/dashboard/domain/entities/resumo_financeiro_entity.dart';
+import 'package:fin_control/features/dashboard/presentation/widgets/loading_view.dart';
+import 'package:fin_control/features/dashboard/presentation/widgets/error_view.dart';
 import 'package:fin_control/features/dashboard/presentation/widgets/resumo_cards_section.dart';
 import 'package:fin_control/features/dashboard/presentation/widgets/acoes_rapidas_section.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/ultimos_plantoes_section.dart';
@@ -14,7 +19,6 @@ import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repo
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_usecase.dart';
 
-class MockDashboardController extends Mock implements DashboardController {}
 class MockGetUsuarioAtualUseCase extends Mock implements GetUsuarioAtualUseCase {}
 class MockSignOutUseCase extends Mock implements SignOutUseCase {}
 class MockServicoRepository extends Mock implements IServicoRepository {}
@@ -22,7 +26,6 @@ class MockRegistrarPlantaoUseCase extends Mock implements RegistrarPlantaoUseCas
 class MockGetTiposServicoUseCase extends Mock implements GetTiposServicoUseCase {}
 
 void main() {
-  late MockDashboardController mockDashboardController;
   late MockGetUsuarioAtualUseCase mockGetUsuarioAtual;
   late MockSignOutUseCase mockSignOut;
   late MockServicoRepository mockServicoRepository;
@@ -36,7 +39,6 @@ void main() {
   );
 
   setUp(() {
-    mockDashboardController = MockDashboardController();
     mockGetUsuarioAtual = MockGetUsuarioAtualUseCase();
     mockSignOut = MockSignOutUseCase();
     mockServicoRepository = MockServicoRepository();
@@ -44,7 +46,6 @@ void main() {
     mockGetTiposServico = MockGetTiposServicoUseCase();
 
     getIt.reset();
-    getIt.registerSingleton<DashboardController>(mockDashboardController);
     getIt.registerSingleton<GetUsuarioAtualUseCase>(mockGetUsuarioAtual);
     getIt.registerSingleton<SignOutUseCase>(mockSignOut);
     getIt.registerSingleton<IServicoRepository>(mockServicoRepository);
@@ -52,30 +53,78 @@ void main() {
     getIt.registerSingleton<GetTiposServicoUseCase>(mockGetTiposServico);
 
     when(() => mockGetUsuarioAtual()).thenAnswer((_) async => testUsuario);
-    when(() => mockDashboardController.addUniqueListener(any())).thenReturn(null);
-    when(() => mockDashboardController.removeUniqueListener(any())).thenReturn(null);
-    when(() => mockDashboardController.dadosPertencem(any())).thenReturn(true);
     when(() => mockServicoRepository.buscarUltimos(any(), limite: any(named: 'limite')))
         .thenAnswer((_) async => []);
+    when(() => mockGetTiposServico(any())).thenAnswer((_) async => []);
   });
 
   tearDown(() {
     getIt.reset();
   });
 
-  Widget createWidgetUnderTest() {
-    return const MaterialApp(
-      home: DashboardPage(),
+  Widget createWidgetUnderTest({List<dynamic> overrides = const []}) {
+    return ProviderScope(
+      overrides: overrides.cast(),
+      child: const MaterialApp(
+        home: DashboardPage(),
+      ),
     );
   }
 
-  group('DashboardPage Contract & Visual Persistence', () {
+  group('DashboardPage Contract & Visual Persistence (Riverpod)', () {
     testWidgets(
-      'Mesmo em DashboardStateEmpty, exibe ResumoCards, AcoesRapidas (+ Registrar Plantão) e UltimosPlantoes',
+      '1. Loading: exibe LoadingView durante carregamento do resumo',
       (tester) async {
-        when(() => mockDashboardController.state).thenReturn(const DashboardStateEmpty());
+        await tester.pumpWidget(
+          createWidgetUnderTest(
+            overrides: [
+              resumoHomeProvider.overrideWith(
+                () => _MockResumoNotifier(const AsyncValue.loading()),
+              ),
+            ],
+          ),
+        );
 
-        await tester.pumpWidget(createWidgetUnderTest());
+        expect(find.byType(LoadingView), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      '2. Error: exibe ErrorView com mensagem e botão de retry',
+      (tester) async {
+        await tester.pumpWidget(
+          createWidgetUnderTest(
+            overrides: [
+              resumoHomeProvider.overrideWith(
+                () => _MockResumoNotifier(
+                  const AsyncValue.error('Erro ao conectar', StackTrace.empty),
+                ),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ErrorView), findsOneWidget);
+        expect(find.text('Erro ao conectar'), findsOneWidget);
+        expect(find.text('Tentar novamente'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      '3. Empty: Mesmo com resumo zerado (Empty), exibe ResumoCards, AcoesRapidas (+ Registrar Plantão) e UltimosPlantoes',
+      (tester) async {
+        await tester.pumpWidget(
+          createWidgetUnderTest(
+            overrides: [
+              resumoHomeProvider.overrideWith(
+                () => _MockResumoNotifier(
+                  const AsyncValue.data(ResumoFinanceiroEntity.empty()),
+                ),
+              ),
+            ],
+          ),
+        );
         await tester.pumpAndSettle();
 
         // 1. Contrato dos Cards de Resumo presente
@@ -90,5 +139,52 @@ void main() {
         expect(find.text('ÚLTIMOS PLANTÕES'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      '4. Data: exibe dados preenchidos nos cards e seções',
+      (tester) async {
+        const resumoPreenchido = ResumoFinanceiroEntity(
+          saldoMes: 4000.0,
+          saldoPendente: 1500.0,
+          totalDespesasMes: 1000.0,
+          totalPlantoesMes: 5000.0,
+          quantidadeDespesas: 2,
+          quantidadePlantoes: 3,
+        );
+
+        await tester.pumpWidget(
+          createWidgetUnderTest(
+            overrides: [
+              resumoHomeProvider.overrideWith(
+                () => _MockResumoNotifier(
+                  const AsyncValue.data(resumoPreenchido),
+                ),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ResumoCardsSection), findsOneWidget);
+        expect(find.byType(AcoesRapidasSection), findsOneWidget);
+        expect(find.byType(UltimosPlantoesSection), findsOneWidget);
+      },
+    );
   });
+}
+
+class _MockResumoNotifier extends ResumoHomeNotifier {
+  final AsyncValue<ResumoFinanceiroEntity> _initial;
+  _MockResumoNotifier(this._initial);
+
+  @override
+  Future<ResumoFinanceiroEntity> build() async {
+    if (_initial is AsyncLoading) {
+      return Completer<ResumoFinanceiroEntity>().future;
+    }
+    if (_initial is AsyncError) {
+      throw (_initial as AsyncError).error;
+    }
+    return _initial.value ?? const ResumoFinanceiroEntity.empty();
+  }
 }

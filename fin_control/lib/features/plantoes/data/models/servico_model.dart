@@ -1,4 +1,5 @@
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tabela_valor.dart';
 import 'package:fin_control/features/plantoes/data/models/tipo_servico_model.dart';
 
@@ -38,12 +39,23 @@ class ServicoModel extends Servico {
   });
 
   factory ServicoModel.fromJson(Map<String, dynamic> json) {
+    final tipoJson = json['tipo'];
+    final TipoServico tipo;
+    if (tipoJson is Map<String, dynamic>) {
+      tipo = TipoServicoModel.fromJson(tipoJson).toEntity();
+    } else {
+      tipo = TipoServico(
+        id: (json['tipo_servico_id'] as String?) ?? 'desconhecido',
+        usuarioId: (json['usuario_id'] as String?) ?? '',
+        nome: 'Serviço',
+        valorServico: (json['valor_hora'] as num?)?.toDouble() ?? 0.0,
+      );
+    }
+
     return ServicoModel(
       id: json['id'] as String,
       usuarioId: json['usuario_id'] as String,
-      tipo: TipoServicoModel.fromJson(
-        json['tipo'] as Map<String, dynamic>,
-      ).toEntity(),
+      tipo: tipo,
       data: DateTime.parse(json['data'] as String),
       valorHora: (json['valor_hora'] as num).toDouble(),
       quantidade: (json['quantidade'] as num).toDouble(),

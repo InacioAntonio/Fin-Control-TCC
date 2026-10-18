@@ -1,3 +1,5 @@
+import 'package:fin_control/features/financeiro_dashboard/domain/utils/meta_economia_utils.dart';
+
 enum MetaStatus { atingida, alerta, noCaminho }
 
 class MetaEconomia {
@@ -20,13 +22,15 @@ class MetaEconomia {
   });
 
   double percentualAtingido(double economiaAtual) {
-    if (valorMeta <= 0) return 0.0;
-    return ((economiaAtual / valorMeta) * 100).clamp(0.0, 100.0);
+    return MetaEconomiaUtils.calcularPercentual(
+      valorMeta: valorMeta,
+      economiaAtual: economiaAtual,
+    );
   }
 
   MetaStatus statusAlerta(double economiaAtual) {
     final pct = percentualAtingido(economiaAtual);
-    if (pct >= 100) return MetaStatus.atingida;
+    if (pct >= MetaEconomiaUtils.percentualMaximo) return MetaStatus.atingida;
     if (pct >= percentualAlerta) return MetaStatus.alerta;
     return MetaStatus.noCaminho;
   }

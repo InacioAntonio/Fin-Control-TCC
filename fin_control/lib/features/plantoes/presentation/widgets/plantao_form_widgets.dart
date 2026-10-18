@@ -180,20 +180,112 @@ class PlantaoTipoServicoDropdown extends StatelessWidget {
   final List<TipoServico> tiposDisponiveis;
   final ValueChanged<TipoServico?> onChanged;
   final bool isLoading;
+  final String? errorMessage;
+  final VoidCallback? onRetry;
+  final VoidCallback? onCadastrarNovo;
 
-  const PlantaoTipoServicoDropdown({super.key, this.value, required this.tiposDisponiveis, required this.onChanged, this.isLoading = false});
+  const PlantaoTipoServicoDropdown({
+    super.key,
+    this.value,
+    required this.tiposDisponiveis,
+    required this.onChanged,
+    this.isLoading = false,
+    this.errorMessage,
+    this.onRetry,
+    this.onCadastrarNovo,
+  });
 
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(border: Border.all(color: AppColors.outlineVariant), borderRadius: BorderRadius.circular(12)),
-        child: Row(children: [
-          const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
-          const SizedBox(width: 12),
-          Text('Carregando hospitais...', style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant)),
-        ]));
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.outlineVariant),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Carregando hospitais...',
+              style: AppTypography.body.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      );
     }
+
+    if (errorMessage != null) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.error.withValues(alpha: 0.05),
+          border: Border.all(color: AppColors.error),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.error_outline, color: AppColors.error, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                errorMessage!,
+                style: AppTypography.label.copyWith(color: AppColors.error),
+              ),
+            ),
+            if (onRetry != null)
+              TextButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh, size: 16),
+                label: const Text('Tentar novamente'),
+              ),
+          ],
+        ),
+      );
+    }
+
+    if (tiposDisponiveis.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.outlineVariant),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.info_outline, color: AppColors.onSurfaceVariant, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Nenhum hospital/serviço cadastrado',
+                style: AppTypography.label.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+            ),
+            if (onCadastrarNovo != null)
+              TextButton.icon(
+                onPressed: onCadastrarNovo,
+                icon: const Icon(Icons.add, size: 16),
+                label: const Text('Cadastrar'),
+              ),
+          ],
+        ),
+      );
+    }
+
     return DropdownButtonFormField<TipoServico>(
       initialValue: value,
       decoration: const InputDecoration(
@@ -201,8 +293,13 @@ class PlantaoTipoServicoDropdown extends StatelessWidget {
         helperText: 'Vínculo ou unidade de atendimento',
       ),
       hint: const Text('Selecione a unidade hospitalar'),
-      items: tiposDisponiveis.map((t) => DropdownMenuItem(value: t,
-          child: Text('${t.nome}${t.local != null ? ' - ${t.local}' : ''}'))).toList(),
+      items: tiposDisponiveis
+          .map((t) => DropdownMenuItem(
+                value: t,
+                child: Text(
+                    '${t.nome}${t.local != null ? ' - ${t.local}' : ''}'),
+              ))
+          .toList(),
       onChanged: onChanged,
     );
   }

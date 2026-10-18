@@ -4,6 +4,39 @@
 > **Escopo:** Todas as features atuais e futuras do Fin-Control (`plantoes`, `despesas`, `dashboard`, `financeiro_dashboard`, `relatorios`, `auth`, etc.).
 
 ---
+## 🚨 REGRAS INEGOCIÁVEIS DE ARQUITETURA E DESACOPLAMENTO (GUARDRAILS)
+
+Qualquer código gerado ou refatorado DEVE obedecer estritamente às 5 leis abaixo. Violar qualquer uma delas invalida a entrega:
+
+### LEI 1: Isolamento Estrito do Riverpod (Smart vs. Dumb Widgets)
+- **PERMITIDO usar `ConsumerWidget` / `ConsumerStatefulWidget` / `WidgetRef`:** EXCLUSIVAMENTE nas `Pages` principais (`lib/features/*/presentation/pages/`) e `Tabs` de nível superior (`lib/features/*/presentation/widgets/*_tab.dart`). Eles atuam como *Smart Containers*: leem o estado do Riverpod e repassam dados primitivos/entidades e callbacks (`VoidCallback`, `ValueChanged<T>`) via construtor.
+- **ESTRITAMENTE PROIBIDO usar Riverpod (`ConsumerWidget`, `Consumer`, `WidgetRef`, `ref.watch`, `ref.read`) em:**
+  1. Todo o Design System / Atomic Design (`lib/shared/widgets/atoms`, `molecules`, `organisms`).
+  2. Widgets visuais de features (cards de listagem, itens de lista, gráficos, cabeçalhos, botões, inputs, ex: `*_card.dart`, `*_item.dart`, `*_chart.dart`, `*_header.dart`).
+  - **Regra:** Todos esses componentes DEVEM ser `StatelessWidget` ou `StatefulWidget` 100% puros do Flutter (`package:flutter/material.dart`), recebendo apenas dados e callbacks via construtor.
+  - *Exceção controlada:* Modais/BottomSheets complexos de formulário (`*_sheet.dart`) podem usar `ConsumerStatefulWidget` apenas na sua casca raiz ou receber callbacks de submissão da Page pai.
+
+### LEI 2: Fronteira Rígida GetIt vs. Riverpod
+- **GetIt (`lib/core/di/injection.dart`):** Exclusivo para camadas `data` e `domain` (`SupabaseClient`, `DataSources`, `Repositories`, `UseCases`). **PROIBIDO** registrar `ChangeNotifier`, `Controller` ou estado de UI no GetIt, e **PROIBIDO** chamar `getIt<...>()` diretamente dentro de qualquer Widget.
+- **Riverpod (`presentation/providers/`):** Exclusivo para estado da camada `presentation`. Apenas os `Notifiers` / `AsyncNotifiers` podem instanciar `UseCases` via `getIt<UseCase>()`.
+
+### LEI 3: Proibição Absoluta de `setState` Assíncrono ("Código de Estagiário")
+- **PROIBIDO** criar variáveis `bool _isLoading`, `bool _isSaving`, `String? _erro` dentro de `State<T>` para controlar chamadas de rede/banco com `try/catch/setState`.
+- Todo carregamento de dados deve usar `AsyncNotifier` + `AsyncValue.guard` e ser renderizado na Page/Tab com `.when(loading: ..., error: ..., data: ...)` ou pattern matching exaustivo (`switch`).
+- `setState` local só é permitido para estado puramente visual e síncrono (ex: `obscureText` de senha, animação local, seleção de aba local).
+
+### LEI 4: Contrato Visual de Empty State (Proibido Engolir a Tela)
+- Quando uma consulta retornar lista vazia (`[]`) ou valores zerados (`R$ 0,00`) no mês:
+  - **PROIBIDO** ocultar a página inteira, o Header, os Seletores de Mês (`< MÊS ANO >`), os Cards de Resumo ou os botões principais de ação (CTAs como `+ Registrar Novo Plantão`).
+  - O componente `ClinicalEmptyState` deve substituir **APENAS** a sub-região da lista ou do gráfico vazio, mantendo toda a estrutura de navegação e cabeçalhos da tela intacta e operante.
+
+### LEI 5: Checklist de Auto-Auditoria Antes de Concluir Qualquer Tarefa
+Antes de responder ao usuário que a tarefa terminou, você DEVE verificar:
+1. Algum arquivo em `lib/shared/widgets/` ou widget de card/item importou `flutter_riverpod` ou `get_it`? Se sim, refatore para `StatelessWidget` puro recebendo parâmetros no construtor.
+2. Algum Widget tem `bool _isLoading` com `setState`? Se sim, mova para o `AsyncNotifier`.
+3. `dart analyze` retorna 0 issues?
+4. `flutter test` passa 100% dos testes, incluindo os testes de contrato para os 4 estados (`loading`, `data`, `empty`, `error`)?
+---
 
 ## 1. Princípios Fundamentais da Arquitetura
 

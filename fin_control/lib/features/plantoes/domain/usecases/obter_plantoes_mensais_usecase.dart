@@ -9,12 +9,19 @@ class ObterPlantoesMensaisUseCase {
   Future<List<Servico>> call(String usuarioId, {DateTime? mesReferencia}) async {
     final todosServicos = await _buscarServicos(usuarioId);
     final mes = mesReferencia ?? DateTime.now();
-    final inicioMes = DateTime(mes.year, mes.month, 1);
-    final fimMes = DateTime(mes.year, mes.month + 1, 0, 23, 59, 59);
 
     return todosServicos.where((servico) {
-      return servico.data.isAfter(inicioMes.subtract(const Duration(seconds: 1))) &&
-          servico.data.isBefore(fimMes.add(const Duration(seconds: 1)));
+      final dataLocal = servico.data.toLocal();
+      final dataMatch = (dataLocal.year == mes.year && dataLocal.month == mes.month) ||
+          (servico.data.year == mes.year && servico.data.month == mes.month);
+
+      final competenciaMatch = servico.mesCompetencia != null &&
+          ((servico.mesCompetencia!.toLocal().year == mes.year &&
+                  servico.mesCompetencia!.toLocal().month == mes.month) ||
+              (servico.mesCompetencia!.year == mes.year &&
+                  servico.mesCompetencia!.month == mes.month));
+
+      return dataMatch || competenciaMatch;
     }).toList();
   }
 }

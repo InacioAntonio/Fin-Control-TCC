@@ -4,6 +4,7 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/meta_economia.dart';
+import 'package:fin_control/features/financeiro_dashboard/domain/utils/meta_economia_utils.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/definir_meta_sheet.dart';
 
 class MetaEconomiaSection extends StatelessWidget {
@@ -63,9 +64,12 @@ class MetaEconomiaSection extends StatelessWidget {
 
   Widget _buildComMeta(BuildContext context) {
     final fmt = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
-    final pct = meta!.percentualAtingido(economiaAtual).clamp(0.0, 100.0);
-    final status = meta!.statusAlerta(economiaAtual);
-    final faltando = (meta!.valorMeta - economiaAtual).clamp(0.0, double.infinity);
+    final metaAtual = meta!;
+    final metricas = MetaEconomiaUtils.calcularMetricas(
+      valorMeta: metaAtual.valorMeta,
+      economiaAtual: economiaAtual,
+    );
+    final status = metaAtual.statusAlerta(economiaAtual);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,7 +78,7 @@ class MetaEconomiaSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              meta!.nome,
+              metaAtual.nome,
               style: AppTypography.title.copyWith(fontWeight: FontWeight.bold),
             ),
             TextButton(
@@ -85,12 +89,12 @@ class MetaEconomiaSection extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${fmt.format(economiaAtual)} / ${fmt.format(meta!.valorMeta)}',
+          '${fmt.format(economiaAtual)} / ${fmt.format(metaAtual.valorMeta)}',
           style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
         LinearProgressIndicator(
-          value: pct / 100,
+          value: metricas.progresso,
           minHeight: 8,
           borderRadius: BorderRadius.circular(4),
           backgroundColor: AppColors.outlineVariant,
@@ -98,7 +102,7 @@ class MetaEconomiaSection extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          '${pct.toStringAsFixed(0)}%',
+          '${metricas.percentual.toStringAsFixed(0)}%',
           style: AppTypography.label.copyWith(
             color: _progressColor(status),
             fontWeight: FontWeight.w600,
@@ -111,7 +115,7 @@ class MetaEconomiaSection extends StatelessWidget {
           const SizedBox(height: 8),
           _AlertaRow(
             icon: '⚠️',
-            texto: 'Faltam ${fmt.format(faltando)} para a meta',
+            texto: 'Faltam ${fmt.format(metricas.valorFaltante)} para a meta',
             color: Colors.orange,
           ),
         ],

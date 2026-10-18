@@ -30,14 +30,12 @@ import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_men
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_servico_usecase.dart';
 
 import 'package:fin_control/features/dashboard/domain/usecases/obter_resumo_financeiro_usecase.dart';
-import 'package:fin_control/features/dashboard/presentation/controllers/dashboard_controller.dart';
 
 import 'package:fin_control/features/financeiro_dashboard/data/datasources/financeiro_dashboard_datasource.dart';
 import 'package:fin_control/features/financeiro_dashboard/data/repositories/financeiro_dashboard_repository_impl.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/repositories/i_financeiro_dashboard_repository.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/usecases/buscar_dashboard_usecase.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/usecases/salvar_meta_usecase.dart';
-import 'package:fin_control/features/financeiro_dashboard/presentation/controllers/financeiro_dashboard_controller.dart';
 
 import 'package:fin_control/core/services/notification_service.dart';
 
@@ -200,9 +198,6 @@ void setupDependencies() {
       servicoRepository: getIt<IServicoRepository>(),
     ),
   );
-  getIt.registerLazySingleton(
-    () => DashboardController(getIt<ObterResumoFinanceiroUseCase>()),
-  );
 
   getIt.registerLazySingleton(() => NotificationService());
 
@@ -220,13 +215,6 @@ void setupDependencies() {
   );
   getIt.registerLazySingleton(
     () => SalvarMetaUseCase(getIt<IFinanceiroDashboardRepository>()),
-  );
-  getIt.registerLazySingleton(
-    () => FinanceiroDashboardController(
-      getIt<BuscarDashboardUseCase>(),
-      getIt<SalvarMetaUseCase>(),
-      getIt<NotificationService>(),
-    ),
   );
 
   // Relatórios
