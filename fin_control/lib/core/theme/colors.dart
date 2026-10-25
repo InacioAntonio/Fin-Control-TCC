@@ -55,4 +55,7 @@ class AppColors {
   static const Color pagoParcialText = Color(0xFFE65100);
   static const Color atrasadoBg = Color(0xFFFFEBEE);
   static const Color atrasadoText = Color(0xFFC62828);
+
+  // Border & divider token
+  static const Color border = Color(0xFFE2E8F0);
 }

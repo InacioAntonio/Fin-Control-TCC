@@ -18,7 +18,7 @@ class PlantaoDataPicker extends StatelessWidget {
       child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(children: [
@@ -124,7 +124,7 @@ class PlantaoOrigemSelector extends StatelessWidget {
               ? AppColors.primaryContainer.withValues(alpha: 0.6)
               : Colors.white,
           border: Border.all(
-            color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0),
+            color: isSelected ? AppColors.primary : AppColors.border,
             width: isSelected ? 1.5 : 1.0,
           ),
           borderRadius: BorderRadius.circular(12),
