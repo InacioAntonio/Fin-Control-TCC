@@ -31,7 +31,7 @@ class DeleteConfirmationBottomSheet extends StatelessWidget {
             style: FilledButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: AppColors.onError,
                 padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
             icon: const Icon(Icons.delete, size: 18),
-            label: Text('Excluir', style: AppTypography.label.copyWith(fontSize: 14, fontWeight: FontWeight.w600)))),
+            label: Text('Excluir', style: AppTypography.label.copyWith(color: AppColors.onError, fontSize: 14, fontWeight: FontWeight.w600)))),
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: OutlinedButton(
             onPressed: () => Navigator.of(context).pop(false),

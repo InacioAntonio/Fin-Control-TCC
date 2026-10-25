@@ -38,8 +38,8 @@ class AppColors {
   static const Color surfaceBright = Color(0xFFf8f9fa);
 
   // Custom Gradients/Specifics
-  static const Color gradStart = Color(0xFF005AB6);
-  static const Color gradEnd = Color(0xFF1D73DC);
+  static const Color gradStart = primary;
+  static const Color gradEnd = primaryContainer;
 
   // Aliases for retro-compatibility if needed
   static const Color placeholder = Color(0xFF64748B);

@@ -17,7 +17,7 @@ class FormSaveButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
       child: isSaving
           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.onPrimary, strokeWidth: 2))
-          : Text(label, style: AppTypography.label.copyWith(fontWeight: FontWeight.bold, fontSize: 16))));
+          : Text(label, style: AppTypography.label.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.bold, fontSize: 16))));
   }
 }
 

@@ -116,6 +116,7 @@ class ConfirmationModal extends StatelessWidget {
                         ),
                         label: Text(confirmText,
                           style: AppTypography.label.copyWith(
+                            color: confirmTextColor,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
