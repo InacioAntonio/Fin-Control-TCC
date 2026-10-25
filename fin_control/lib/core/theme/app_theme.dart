@@ -60,9 +60,8 @@ class AppTheme {
         ),
         labelStyle: AppTypography.label.copyWith(color: AppColors.outline),
         hintStyle: AppTypography.body.copyWith(color: AppColors.placeholder),
-        helperStyle: AppTypography.label.copyWith(
+        helperStyle: AppTypography.labelSm.copyWith(
           color: AppColors.onSurfaceVariant,
-          fontSize: 11,
         ),
         helperMaxLines: 2,
       ),
