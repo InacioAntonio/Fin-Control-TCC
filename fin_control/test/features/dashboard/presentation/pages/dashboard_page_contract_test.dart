@@ -75,17 +75,26 @@ void main() {
     testWidgets(
       '1. Loading: exibe LoadingView durante carregamento do resumo',
       (tester) async {
+        final completer = Completer<ResumoFinanceiroEntity>();
+
         await tester.pumpWidget(
           createWidgetUnderTest(
             overrides: [
               resumoHomeProvider.overrideWith(
-                () => _MockResumoNotifier(const AsyncValue.loading()),
+                () => _MockResumoNotifier(
+                  const AsyncValue.loading(),
+                  loadingCompleter: completer,
+                ),
               ),
             ],
           ),
         );
 
         expect(find.byType(LoadingView), findsOneWidget);
+
+        // Conclui o completer e drena os timers antes de encerrar o teste de loading
+        completer.complete(const ResumoFinanceiroEntity.empty());
+        await tester.pump();
       },
     );
 
@@ -175,12 +184,14 @@ void main() {
 
 class _MockResumoNotifier extends ResumoHomeNotifier {
   final AsyncValue<ResumoFinanceiroEntity> _initial;
-  _MockResumoNotifier(this._initial);
+  final Completer<ResumoFinanceiroEntity>? loadingCompleter;
+  _MockResumoNotifier(this._initial, {this.loadingCompleter});
 
   @override
   Future<ResumoFinanceiroEntity> build() async {
     if (_initial is AsyncLoading) {
-      return Completer<ResumoFinanceiroEntity>().future;
+      return loadingCompleter?.future ??
+          Completer<ResumoFinanceiroEntity>().future;
     }
     if (_initial is AsyncError) {
       throw (_initial as AsyncError).error;

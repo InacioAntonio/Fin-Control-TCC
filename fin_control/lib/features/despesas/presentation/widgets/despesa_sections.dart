@@ -1,6 +1,136 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
+
+class DespesaPeriodoSelector extends StatelessWidget {
+  final DateTime mesSelecionado;
+  final ValueChanged<DateTime> onMesChanged;
+
+  const DespesaPeriodoSelector({
+    super.key,
+    required this.mesSelecionado,
+    required this.onMesChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final mesFormatado =
+        DateFormat('MMMM yyyy', 'pt_BR').format(mesSelecionado);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.onSurface.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.chevron_left, color: AppColors.primary),
+            onPressed: () {
+              final novoMes = DateTime(
+                mesSelecionado.year,
+                mesSelecionado.month - 1,
+                1,
+              );
+              onMesChanged(novoMes);
+            },
+          ),
+          Text(
+            mesFormatado.toUpperCase(),
+            style: AppTypography.title.copyWith(
+              fontWeight: FontWeight.bold,
+              color: AppColors.onSurface,
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.chevron_right, color: AppColors.primary),
+            onPressed: () {
+              final novoMes = DateTime(
+                mesSelecionado.year,
+                mesSelecionado.month + 1,
+                1,
+              );
+              onMesChanged(novoMes);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class DespesaCategoriaChips extends StatelessWidget {
+  final List<CategoriaDespesa> categorias;
+  final String? categoriaSelecionadaId;
+  final ValueChanged<String?> onCategoriaSelected;
+
+  const DespesaCategoriaChips({
+    super.key,
+    required this.categorias,
+    required this.categoriaSelecionadaId,
+    required this.onCategoriaSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (categorias.isEmpty) return const SizedBox.shrink();
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: const Text('Todas'),
+              selected: categoriaSelecionadaId == null,
+              onSelected: (_) => onCategoriaSelected(null),
+              selectedColor: AppColors.primary.withValues(alpha: 0.15),
+              labelStyle: TextStyle(
+                color: categoriaSelecionadaId == null
+                    ? AppColors.primary
+                    : AppColors.onSurfaceVariant,
+                fontWeight: categoriaSelecionadaId == null
+                    ? FontWeight.bold
+                    : FontWeight.normal,
+              ),
+            ),
+          ),
+          ...categorias.map((c) {
+            final isSelected = categoriaSelecionadaId == c.id;
+            return Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(c.nome),
+                selected: isSelected,
+                onSelected: (_) =>
+                    onCategoriaSelected(isSelected ? null : c.id),
+                selectedColor: AppColors.primary.withValues(alpha: 0.15),
+                labelStyle: TextStyle(
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.onSurfaceVariant,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
 
 class DespesaSearchBar extends StatelessWidget {
   final TextEditingController? controller;
@@ -41,7 +171,9 @@ class DespesaSearchBar extends StatelessWidget {
               onChanged: onChanged,
               decoration: InputDecoration(
                 hintText: 'Buscar despesas por descrição...',
-                hintStyle: AppTypography.body.copyWith(color: AppColors.placeholder),
+                hintStyle: AppTypography.body.copyWith(
+                  color: AppColors.placeholder,
+                ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -91,7 +223,8 @@ class DespesaSmartHint extends StatelessWidget {
                 ),
                 children: const [
                   TextSpan(
-                    text: 'Categorização inteligente ativa. Despesas contendo ',
+                    text:
+                        'Categorização inteligente ativa. Despesas contendo ',
                   ),
                   TextSpan(
                     text: 'UBER',
@@ -182,4 +315,3 @@ class DespesaListSection extends StatelessWidget {
     );
   }
 }
-

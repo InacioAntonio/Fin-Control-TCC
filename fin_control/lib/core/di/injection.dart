@@ -42,7 +42,6 @@ import 'package:fin_control/core/services/notification_service.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_despesas_usecase.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_plantoes_usecase.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/comparar_meses_usecase.dart';
-import 'package:fin_control/features/relatorios/presentation/controllers/relatorios_controller.dart';
 
 import 'package:fin_control/features/plantoes/domain/repositories/tipo_servico_repository.dart';
 import 'package:fin_control/features/plantoes/data/repositories/supabase_tipo_servico_repository.dart';
@@ -228,13 +227,6 @@ void setupDependencies() {
     () => CompararMesesUseCase(
       gerarRelatorioDespesas: getIt<GerarRelatorioDespesasUseCase>(),
       gerarRelatorioPlantoes: getIt<GerarRelatorioPlantoesUseCase>(),
-    ),
-  );
-  getIt.registerLazySingleton(
-    () => RelatoriosController(
-      gerarRelatorioDespesas: getIt<GerarRelatorioDespesasUseCase>(),
-      gerarRelatorioPlantoes: getIt<GerarRelatorioPlantoesUseCase>(),
-      compararMeses: getIt<CompararMesesUseCase>(),
     ),
   );
 }

@@ -1,22 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fin_control/core/di/injection.dart';
-import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
+import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
-import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
-import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
-import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
-import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
 import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
-import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
-import 'package:fin_control/features/despesas/domain/usecases/listar_despesas_usecase.dart';
-import 'package:fin_control/features/despesas/domain/usecases/deletar_despesa_usecase.dart';
-import 'package:fin_control/features/despesas/domain/usecases/get_categorias_usecase.dart';
-import 'package:fin_control/features/despesas/presentation/widgets/despesa_summary_card.dart';
+import 'package:fin_control/features/despesas/presentation/providers/despesas_providers.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_expense_card.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_form_widget.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_sections.dart';
+import 'package:fin_control/features/despesas/presentation/widgets/despesa_summary_card.dart';
+import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
+import 'package:fin_control/shared/widgets/molecules/clinical_app_bar.dart';
+import 'package:fin_control/shared/widgets/molecules/clinical_empty_state.dart';
+import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
+import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
 
 class DespesasPage extends ConsumerStatefulWidget {
   const DespesasPage({super.key});
@@ -26,97 +23,17 @@ class DespesasPage extends ConsumerStatefulWidget {
 }
 
 class _DespesasPageState extends ConsumerState<DespesasPage>
-    with AutomaticKeepAliveClientMixin, AuthenticatedUserMixin {
-  final _listarDespesas = getIt<ListarDespesasUseCase>();
-  final _deletarDespesa = getIt<DeletarDespesaUseCase>();
-  final _getCategorias = getIt<GetCategoriasUseCase>();
-  List<Despesa> _despesas = [];
-  List<CategoriaDespesa> _categorias = [];
-  bool _isLoading = true;
-  bool _dadosCarregados = false;
-  double _totalMes = 0;
-  String? _categoriaMaiorGasto;
-  double? _valorMaiorGasto;
+    with AutomaticKeepAliveClientMixin {
+  final TextEditingController _buscaCtrl = TextEditingController();
+  bool _mostrarTodas = false;
 
   @override
   bool get wantKeepAlive => true;
 
   @override
-  void initState() {
-    super.initState();
-    if (!_dadosCarregados) _inicializarDados();
-  }
-
-  Future<void> _inicializarDados() async {
-    setState(() => _isLoading = true);
-    try {
-      final userId = await getUserId();
-      _categorias = await _getCategorias(userId);
-      await _loadDespesas();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Erro ao inicializar: $e')));
-      }
-    }
-  }
-
-  void _invalidarDashboardCache() {
-    notificarMutacaoFinanceira(ref);
-  }
-
-  Future<void> _loadDespesas() async {
-    setState(() => _isLoading = true);
-    _invalidarDashboardCache();
-    try {
-      final userId = await getUserId();
-      final data = await _listarDespesas(userId);
-      if (!mounted) return;
-      setState(() {
-        _despesas = data;
-        _calcularResumo();
-        _dadosCarregados = true;
-      });
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao carregar despesas: $e')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  void _calcularResumo() {
-    if (_despesas.isEmpty) {
-      _totalMes = 0;
-      _categoriaMaiorGasto = null;
-      _valorMaiorGasto = null;
-      return;
-    }
-    _totalMes = _despesas.fold(0, (s, d) => s + d.valor);
-    final cats = <String, double>{};
-    for (final d in _despesas) {
-      cats[d.categoria.nome] = (cats[d.categoria.nome] ?? 0) + d.valor;
-    }
-    final maior = cats.entries.reduce((a, b) => a.value > b.value ? a : b);
-    _categoriaMaiorGasto = maior.key;
-    _valorMaiorGasto = maior.value;
-  }
-
-  Future<void> _deletar(String id) async {
-    try {
-      await _deletarDespesa(id);
-      await _loadDespesas();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Erro ao deletar: $e')));
-      }
-    }
+  void dispose() {
+    _buscaCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _confirmarDelete(String id) async {
@@ -124,7 +41,15 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
       itemName: 'despesa',
     );
     if (confirmed) {
-      await _deletar(id);
+      try {
+        await ref.read(despesasMesProvider.notifier).deletarDespesa(id);
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Erro ao deletar despesa: $e')),
+          );
+        }
+      }
     }
   }
 
@@ -133,8 +58,7 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
       title: despesa != null ? 'Editar Despesa' : 'Nova Despesa',
       child: DespesaFormWidget(
         despesa: despesa,
-        onSave: _loadDespesas,
-        categorias: _categorias,
+        onSave: () => ref.read(despesasMesProvider.notifier).recarregar(),
         onDelete: despesa != null ? () => _confirmarDelete(despesa.id) : null,
       ),
     );
@@ -143,55 +67,126 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final despesasAsync = ref.watch(despesasMesProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          'Gestão de Despesas',
-          style: AppTypography.headlineSm.copyWith(fontWeight: FontWeight.bold),
-        ),
+      appBar: ClinicalAppBar(
+        title: 'Gestão de Despesas',
+        showBackButton: false,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.tune_outlined, color: AppColors.onSurface),
+            tooltip: 'Categorias de Despesa',
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRoutes.despesasCategorias),
+          ),
+        ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _loadDespesas,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DespesaSummaryCard(
-                      totalMes: _totalMes,
-                      categoriaMaiorGasto: _categoriaMaiorGasto,
-                      valorMaiorGasto: _valorMaiorGasto,
-                    ),
-                    const SizedBox(height: 24),
-                    const DespesaSearchBar(),
-                    const SizedBox(height: 16),
-                    const DespesaSmartHint(),
-                    const SizedBox(height: 24),
-                    DespesaListSection(
-                      itemCount: _despesas.length > 5 ? 5 : _despesas.length,
-                      itemBuilder: (i) => DespesaExpenseCard(
-                        despesa: _despesas[i],
-                        onEdit: () => _showFormModal(despesa: _despesas[i]),
-                      ),
-                    ),
-                  ],
+      body: despesasAsync.when(
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+        error: (error, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Erro ao carregar despesas: $error',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.body.copyWith(color: AppColors.error),
                 ),
-              ),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: () =>
+                      ref.read(despesasMesProvider.notifier).recarregar(),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Tentar novamente'),
+                ),
+              ],
             ),
+          ),
+        ),
+        data: (uiState) => _buildContent(context, uiState),
+      ),
       floatingActionButton: FloatingActionButton.small(
         onPressed: () => _showFormModal(),
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add, color: AppColors.onPrimary),
       ),
       bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 1),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, DespesasMesState uiState) {
+    final categoriasAsync = ref.watch(categoriasDespesaProvider);
+    final categorias = categoriasAsync.value ?? const [];
+
+    final listaExibicao = _mostrarTodas
+        ? uiState.despesasFiltradas
+        : uiState.despesasFiltradas.take(5).toList();
+
+    return RefreshIndicator(
+      onRefresh: () => ref.read(despesasMesProvider.notifier).recarregar(),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DespesaPeriodoSelector(
+              mesSelecionado: uiState.mesReferencia,
+              onMesChanged: (novoMes) =>
+                  ref.read(despesasMesProvider.notifier).selecionarMes(novoMes),
+            ),
+            const SizedBox(height: 16),
+            DespesaSummaryCard(
+              totalMes: uiState.totalMes,
+              categoriaMaiorGasto: uiState.categoriaMaiorGasto,
+              valorMaiorGasto: uiState.valorMaiorGasto,
+            ),
+            const SizedBox(height: 16),
+            DespesaCategoriaChips(
+              categorias: categorias,
+              categoriaSelecionadaId: uiState.categoriaSelecionadaId,
+              onCategoriaSelected: (catId) => ref
+                  .read(despesasMesProvider.notifier)
+                  .filtrarPorCategoria(catId),
+            ),
+            const SizedBox(height: 16),
+            DespesaSearchBar(
+              controller: _buscaCtrl,
+              onChanged: (termo) =>
+                  ref.read(despesasMesProvider.notifier).filtrarPorBusca(termo),
+              onClear: () =>
+                  ref.read(despesasMesProvider.notifier).filtrarPorBusca(''),
+            ),
+            const SizedBox(height: 16),
+            const DespesaSmartHint(),
+            const SizedBox(height: 24),
+            if (uiState.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: ClinicalEmptyState(
+                  message: 'Nenhuma despesa encontrada para este período.',
+                ),
+              )
+            else
+              DespesaListSection(
+                itemCount: listaExibicao.length,
+                isShowingAll: _mostrarTodas,
+                showToggleButton: uiState.despesasFiltradas.length > 5,
+                onVerTodas: () => setState(() => _mostrarTodas = !_mostrarTodas),
+                itemBuilder: (i) => DespesaExpenseCard(
+                  despesa: listaExibicao[i],
+                  onEdit: () => _showFormModal(despesa: listaExibicao[i]),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
