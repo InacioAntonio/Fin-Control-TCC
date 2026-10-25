@@ -17,7 +17,7 @@ class FormSaveButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
       child: isSaving
           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.onPrimary, strokeWidth: 2))
-          : Text(label, style: AppTypography.label.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.bold, fontSize: 16))));
+          : Text(label, style: AppTypography.title.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.bold))));
   }
 }
 
@@ -34,6 +34,6 @@ class FormDeleteButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 14),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
       icon: const Icon(Icons.delete_outline, size: 20),
-      label: Text(label, style: AppTypography.label.copyWith(fontWeight: FontWeight.w600, fontSize: 14))));
+      label: Text(label, style: AppTypography.body.copyWith(fontWeight: FontWeight.w600))));
   }
 }

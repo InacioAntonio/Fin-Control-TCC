@@ -17,6 +17,8 @@ class ClinicalTextField extends StatelessWidget {
   final String? helperText;
   final String? labelText;
   final String? suffixText;
+  final String? errorText;
+  final int? errorMaxLines;
   final ValueChanged<String>? onChanged;
 
   const ClinicalTextField({
@@ -34,6 +36,8 @@ class ClinicalTextField extends StatelessWidget {
     this.helperText,
     this.labelText,
     this.suffixText,
+    this.errorText,
+    this.errorMaxLines,
     this.onChanged,
   });
 
@@ -74,6 +78,13 @@ class ClinicalTextField extends StatelessWidget {
         fontSize: 11,
       ),
       helperMaxLines: 2,
+      errorText: errorText,
+      errorStyle: AppTypography.label.copyWith(
+        color: AppColors.error,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+      ),
+      errorMaxLines: errorMaxLines ?? 2,
       suffixText: suffixText,
       suffixStyle: AppTypography.label.copyWith(
         color: AppColors.outline,

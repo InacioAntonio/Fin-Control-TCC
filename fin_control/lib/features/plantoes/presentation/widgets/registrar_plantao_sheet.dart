@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
@@ -13,6 +14,18 @@ import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/plantao_form_widgets.dart';
+
+final _plantaoSchema = z.object({
+  'tipoServico': z.required<TipoServico>(
+    'Selecione um hospital ou local de trabalho',
+  ),
+  'quantidade': z.number('Informe a duração do plantão').positive(
+    'A duração do plantão deve ser maior que zero (ex: 12h)',
+  ),
+  'valor': z.number('Preencha o valor do plantão').positive(
+    'Preencha o valor do plantão (total ou por hora)',
+  ),
+});
 
 class RegistrarPlantaoSheet extends ConsumerStatefulWidget {
   final TipoServico? tipoServico;
@@ -36,6 +49,13 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
   OrigemPlantao _origemPlantao = OrigemPlantao.fixo;
   TipoServico? _tipoSelecionado;
   bool _isSaving = false;
+  Map<String, String> _errors = {};
+
+  void _clearError(String field) {
+    if (_errors.containsKey(field)) {
+      setState(() => _errors.remove(field));
+    }
+  }
 
   @override
   void initState() {
@@ -130,38 +150,34 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
 
   Future<void> _salvar() async {
     final tipoServico = widget.tipoServico ?? _tipoSelecionado;
-    if (tipoServico == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Selecione um hospital/local de trabalho'),
-        ),
-      );
-      return;
-    }
-
     final quantidade = parseMoeda(_quantidadeCtrl.text);
-    if (quantidade <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe uma duração de plantão válida')),
-      );
-      return;
-    }
-
     var valorHora = parseMoeda(_valorHoraCtrl.text);
     final valorTotal = parseMoeda(_valorTotalCtrl.text);
 
-    if (valorHora <= 0 && valorTotal > 0) {
+    if (valorHora <= 0 && valorTotal > 0 && quantidade > 0) {
       valorHora = valorTotal / quantidade;
     }
 
-    if (valorHora <= 0) {
+    final validation = _plantaoSchema.safeParse({
+      'tipoServico': tipoServico,
+      'quantidade': quantidade,
+      'valor': valorTotal > 0 ? valorTotal : valorHora,
+    });
+
+    if (validation.hasErrors) {
+      setState(() => _errors = validation.errors);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Preencha o valor do plantão (total ou por hora)'),
+        SnackBar(
+          content: Text(
+            validation.firstErrorMessage ?? 'Preencha os campos obrigatórios',
+          ),
+          backgroundColor: AppColors.error,
         ),
       );
       return;
     }
+
+    if (tipoServico == null) return;
 
     final obsTexto = _obsCtrl.text.trim();
     final colegaTexto = _colegaCtrl.text.trim();
@@ -243,8 +259,10 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
             data: (tipos) => PlantaoTipoServicoDropdown(
               value: _tipoSelecionado,
               tiposDisponiveis: tipos,
+              errorText: _errors['tipoServico'],
               onCadastrarNovo: _abrirCadastroServico,
               onChanged: (v) {
+                _clearError('tipoServico');
                 setState(() {
                   _tipoSelecionado = v;
                   if (v != null && v.valorServico > 0) {
@@ -292,11 +310,15 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
           helperText: 'Carga horária total cumprida no turno',
           suffixText: 'horas',
           icon: Icons.access_time,
+          errorText: _errors['quantidade'],
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
           ],
-          onChanged: _onQuantidadeChanged,
+          onChanged: (v) {
+            _clearError('quantidade');
+            _onQuantidadeChanged(v);
+          },
         ),
         const SizedBox(height: 16),
         ClinicalTextField(
@@ -306,11 +328,15 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
           helperText:
               'Valor fechado do plantão (R\$) — atualiza o valor/hora automaticamente',
           icon: Icons.payments_outlined,
+          errorText: _errors['valor'],
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
           ],
-          onChanged: _onTotalChanged,
+          onChanged: (v) {
+            _clearError('valor');
+            _onTotalChanged(v);
+          },
         ),
         const SizedBox(height: 16),
         ClinicalTextField(
@@ -321,11 +347,15 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
               'Valor calculado da hora (R\$/h) — ou informe manual para calcular o total',
           suffixText: 'R\$/h',
           icon: Icons.schedule,
+          errorText: _errors['valor'],
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
           ],
-          onChanged: _onHoraChanged,
+          onChanged: (v) {
+            _clearError('valor');
+            _onHoraChanged(v);
+          },
         ),
         const SizedBox(height: 16),
         TextField(

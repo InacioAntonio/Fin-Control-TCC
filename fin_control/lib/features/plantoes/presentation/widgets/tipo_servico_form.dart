@@ -2,12 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
+import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/create_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/update_tipo_servico_usecase.dart';
 import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
+
+final _tipoServicoSchema = z.object({
+  'nome': z.string().trim().min(1, 'Informe o nome do vínculo ou especialidade'),
+  'valor': z.number().positive('Informe um valor por hora válido maior que zero'),
+});
 
 class TipoServicoForm extends StatefulWidget {
   final TipoServico? tipoServico;
@@ -32,6 +38,7 @@ class _TipoServicoFormState extends State<TipoServicoForm>
   final _updateTipoServico = getIt<UpdateTipoServicoUseCase>();
 
   bool _isSaving = false;
+  Map<String, String> _errors = {};
 
   @override
   void initState() {
@@ -58,6 +65,14 @@ class _TipoServicoFormState extends State<TipoServicoForm>
     super.dispose();
   }
 
+  void _clearError(String field) {
+    if (_errors.containsKey(field)) {
+      setState(() {
+        _errors = Map.from(_errors)..remove(field);
+      });
+    }
+  }
+
   Future<void> _save() async {
     final nome = _nomeCtrl.text.trim();
     final localText = _localCtrl.text.trim();
@@ -65,21 +80,19 @@ class _TipoServicoFormState extends State<TipoServicoForm>
     final valorServico = parseMoeda(_valorCtrl.text);
     final valorDesconto = _descontoCtrl.text.trim().isEmpty ? 0.0 : parseMoeda(_descontoCtrl.text);
 
-    if (nome.isEmpty || _valorCtrl.text.trim().isEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Por favor, preencha o Nome e o Valor Base da Hora.'),
-          ),
-        );
-      }
-      return;
-    }
+    final validation = _tipoServicoSchema.safeParse({
+      'nome': _nomeCtrl.text,
+      'valor': valorServico,
+    });
 
-    if (valorServico <= 0) {
+    if (!validation.isValid) {
+      setState(() {
+        _errors = validation.errors;
+      });
+      final firstMsg = validation.errors.values.first;
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Informe um valor por hora válido.')),
+          SnackBar(content: Text(firstMsg)),
         );
       }
       return;
@@ -146,6 +159,8 @@ class _TipoServicoFormState extends State<TipoServicoForm>
           hintText: 'Ex: Plantão UTI Adulto, PS Infantil',
           helperText: 'Identificação do plantão ou especialidade médica',
           icon: Icons.local_hospital_outlined,
+          errorText: _errors['nome'],
+          onChanged: (_) => _clearError('nome'),
         ),
         const SizedBox(height: 16),
         ClinicalTextField(
@@ -163,6 +178,8 @@ class _TipoServicoFormState extends State<TipoServicoForm>
           helperText: 'Valor acordado por hora de trabalho (R\$)',
           icon: Icons.attach_money,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          errorText: _errors['valor'],
+          onChanged: (_) => _clearError('valor'),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
           ],

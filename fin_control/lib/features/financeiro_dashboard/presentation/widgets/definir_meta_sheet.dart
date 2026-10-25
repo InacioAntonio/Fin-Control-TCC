@@ -3,8 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
+import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
+
+final _metaSchema = z.object({
+  'nome': z.string().trim().min(1, 'Informe um nome para a meta'),
+  'valor': z.number().positive('Informe um valor de meta válido e maior que zero'),
+});
 
 class DefinirMetaSheet extends StatefulWidget {
   final double? valorMetaAtual;
@@ -29,6 +35,7 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
   late final TextEditingController _nomeCtrl;
   late double _percentualAlerta;
   bool _isSaving = false;
+  Map<String, String> _errors = {};
 
   @override
   void initState() {
@@ -47,21 +54,36 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
     super.dispose();
   }
 
+  void _clearError(String field) {
+    if (_errors.containsKey(field)) {
+      setState(() {
+        _errors = Map.from(_errors)..remove(field);
+      });
+    }
+  }
+
   Future<void> _salvar() async {
-    final nome = _nomeCtrl.text.trim();
-    if (nome.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe um nome para a meta')),
-      );
-      return;
-    }
     final valor = parseMoeda(_valorCtrl.text);
-    if (valor <= 0) {
+
+    final validation = _metaSchema.safeParse({
+      'nome': _nomeCtrl.text,
+      'valor': valor,
+    });
+
+    if (!validation.isValid) {
+      setState(() {
+        _errors = validation.errors;
+      });
+      final firstMsg = validation.errors.values.first;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe um valor de meta válido')),
+        SnackBar(content: Text(firstMsg)),
       );
       return;
     }
+
+    final data = validation.data;
+    final nome = data['nome'] as String;
+
     setState(() => _isSaving = true);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -91,6 +113,8 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
           helperText: 'Identifique sua meta de economia médica ou pessoal',
           icon: Icons.flag_outlined,
           maxLength: 40,
+          errorText: _errors['nome'],
+          onChanged: (_) => _clearError('nome'),
         ),
         const SizedBox(height: 16),
         ClinicalTextField(
@@ -100,6 +124,8 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
           helperText: 'Valor financeiro total a ser alcançado',
           icon: Icons.savings_outlined,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          errorText: _errors['valor'],
+          onChanged: (_) => _clearError('valor'),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
         ),
         const SizedBox(height: 20),

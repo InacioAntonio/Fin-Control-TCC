@@ -20,10 +20,8 @@ class ServiceTag extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: AppTypography.label.copyWith(
+        style: AppTypography.labelSm.copyWith(
           color: AppColors.onSurfaceVariant,
-          fontSize: 11,
-          fontWeight: FontWeight.w500,
         ),
       ),
     );

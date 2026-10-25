@@ -9,6 +9,7 @@ import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/registrar_plantao_sheet.dart';
 import 'package:fin_control/features/auth/domain/entities/usuario.dart';
+import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 
 class MockRegistrarPlantaoUseCase extends Mock implements RegistrarPlantaoUseCase {}
 class MockGetTiposServicoUseCase extends Mock implements GetTiposServicoUseCase {}
@@ -174,6 +175,27 @@ void main() {
 
       expect(find.text('Erro ao carregar hospitais.'), findsNothing);
       expect(find.text('Hospital / Local de trabalho'), findsOneWidget);
+    });
+
+    testWidgets('exibe mensagens inline com Zod ao tentar salvar sem preencher campos obrigatórios', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+
+      // Encontra o campo de duração do plantão e limpa o valor padrão '12'
+      final duracaoFinder = find.widgetWithText(ClinicalTextField, 'Duração do Plantão');
+      await tester.ensureVisible(duracaoFinder);
+      await tester.enterText(duracaoFinder, '');
+      await tester.pump();
+
+      // Rola até o botão e clica em Salvar Plantão
+      await tester.ensureVisible(find.text('Salvar Plantão'));
+      await tester.tap(find.text('Salvar Plantão'));
+      await tester.pump();
+
+      // Deve exibir as mensagens de erro nos campos correspondentes
+      expect(find.text('Selecione um hospital ou local de trabalho'), findsWidgets);
+      expect(find.text('A duração do plantão deve ser maior que zero (ex: 12h)'), findsOneWidget);
+      expect(find.text('Preencha o valor do plantão (total ou por hora)'), findsWidgets);
     });
   });
 }

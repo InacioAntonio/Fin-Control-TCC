@@ -8,6 +8,7 @@ class CategoriaDropdown extends StatelessWidget {
   final String? selectedId;
   final ValueChanged<String?> onChanged;
   final bool isLoading;
+  final String? errorText;
 
   const CategoriaDropdown({
     super.key,
@@ -15,6 +16,7 @@ class CategoriaDropdown extends StatelessWidget {
     this.selectedId,
     required this.onChanged,
     this.isLoading = false,
+    this.errorText,
   });
 
   @override
@@ -45,10 +47,11 @@ class CategoriaDropdown extends StatelessWidget {
     return DropdownButtonFormField<String>(
       key: ValueKey('cat_$selectedId'),
       initialValue: selectedId,
-      decoration: const InputDecoration(
+      decoration: InputDecoration(
         labelText: 'Categoria da Despesa',
         hintText: 'Selecione a categoria',
         helperText: 'Classifique o gasto operacional, médico ou pessoal',
+        errorText: errorText,
       ),
       items: categorias
           .map((c) => DropdownMenuItem<String>(

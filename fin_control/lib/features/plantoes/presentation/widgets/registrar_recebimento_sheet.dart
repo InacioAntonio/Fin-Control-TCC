@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart'
@@ -11,6 +12,10 @@ import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_f
 import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_feedback_widgets.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_info_card.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
+
+final _recebimentoSchema = z.object({
+  'valor': z.number().positive('Informe um valor recebido válido maior que zero'),
+});
 
 class RegistrarRecebimentoSheet extends ConsumerStatefulWidget {
   final Servico servico;
@@ -37,6 +42,7 @@ class _RegistrarRecebimentoSheetState
   bool _isSaving = false;
   ResultadoCalculoStatus? _previewStatus;
   DateTime? _mesCompetencia;
+  Map<String, String> _errors = {};
 
   @override
   void dispose() {
@@ -47,7 +53,16 @@ class _RegistrarRecebimentoSheetState
     super.dispose();
   }
 
+  void _clearError(String field) {
+    if (_errors.containsKey(field)) {
+      setState(() {
+        _errors = Map.from(_errors)..remove(field);
+      });
+    }
+  }
+
   void _recalcularPreview() {
+    _clearError('valor');
     final valor = parseMoeda(_valorCtrl.text);
     final glosa = parseMoeda(_glosaCtrl.text);
     if (valor <= 0 && glosa <= 0) {
@@ -65,12 +80,19 @@ class _RegistrarRecebimentoSheetState
 
   Future<void> _confirmar() async {
     final valor = parseMoeda(_valorCtrl.text);
-    if (valor <= 0) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Informe um valor válido')));
+    final validation = _recebimentoSchema.safeParse({'valor': valor});
+
+    if (!validation.isValid) {
+      setState(() {
+        _errors = validation.errors;
+      });
+      final firstMsg = validation.errors.values.first;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(firstMsg)),
+      );
       return;
     }
+
     setState(() => _isSaving = true);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -132,6 +154,7 @@ class _RegistrarRecebimentoSheetState
           label: 'Valor Real Recebido (R\$)',
           hint: '0,00',
           helperText: 'Valor líquido efetivamente creditado na conta',
+          errorText: _errors['valor'],
           onChanged: (_) => _recalcularPreview(),
         ),
         const SizedBox(height: 12),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
+import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
 import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
 import 'package:fin_control/features/despesas/presentation/providers/despesas_providers.dart';
@@ -11,6 +12,12 @@ import 'package:fin_control/features/despesas/presentation/widgets/categoria_res
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
+
+final _despesaSchema = z.object({
+  'descricao': z.string().trim().min(1, 'Informe a descrição da despesa'),
+  'valor': z.number().positive('Informe um valor válido e maior que zero'),
+  'categoriaId': z.required('Selecione uma categoria'),
+});
 
 class DespesaFormWidget extends ConsumerStatefulWidget {
   final Despesa? despesa;
@@ -39,6 +46,7 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
   String? _categoriaIdSelecionada;
   Timer? _debounce;
   bool _inicializouCategoria = false;
+  Map<String, String> _errors = {};
 
   @override
   void initState() {
@@ -74,7 +82,16 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
     return widget.categorias ?? const [];
   }
 
+  void _clearError(String field) {
+    if (_errors.containsKey(field)) {
+      setState(() {
+        _errors = Map.from(_errors)..remove(field);
+      });
+    }
+  }
+
   void _onDescricaoChanged() {
+    _clearError('descricao');
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () {
       if (!mounted) return;
@@ -84,21 +101,37 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
       if (cats.isEmpty) return;
       final novoId = resolverCategoriaId(cats, _descricaoCtrl.text);
       if (novoId != null && novoId != _categoriaIdSelecionada) {
-        setState(() => _categoriaIdSelecionada = novoId);
+        setState(() {
+          _categoriaIdSelecionada = novoId;
+          _clearError('categoriaId');
+        });
       }
     });
   }
 
   Future<void> _salvar(List<CategoriaDespesa> categorias) async {
-    final descricao = _descricaoCtrl.text.trim();
+    final rawDescricao = _descricaoCtrl.text;
     final valor = parseMoeda(_valorCtrl.text);
 
-    if (descricao.isEmpty || valor <= 0 || _categoriaIdSelecionada == null) {
+    final validation = _despesaSchema.safeParse({
+      'descricao': rawDescricao,
+      'valor': valor,
+      'categoriaId': _categoriaIdSelecionada,
+    });
+
+    if (!validation.isValid) {
+      setState(() {
+        _errors = validation.errors;
+      });
+      final firstMsg = validation.errors.values.first;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha todos os campos')),
+        SnackBar(content: Text(firstMsg)),
       );
       return;
     }
+
+    final data = validation.data;
+    final descricao = data['descricao'] as String;
 
     final idx = categorias.indexWhere((c) => c.id == _categoriaIdSelecionada);
     if (idx == -1) {
@@ -177,6 +210,8 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
           controller: _descricaoCtrl,
           hintText: 'Ex: Uber para o hospital',
           icon: Icons.description_outlined,
+          errorText: _errors['descricao'],
+          onChanged: (_) => _clearError('descricao'),
         ),
         const SizedBox(height: 16),
         ClinicalTextField(
@@ -184,6 +219,8 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
           hintText: 'Valor (R\$)',
           icon: Icons.attach_money,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          errorText: _errors['valor'],
+          onChanged: (_) => _clearError('valor'),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
           ],
@@ -193,7 +230,13 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
           categorias: categorias,
           selectedId: _categoriaIdSelecionada,
           isLoading: categoriasAsync.isLoading && categorias.isEmpty,
-          onChanged: (id) => setState(() => _categoriaIdSelecionada = id),
+          errorText: _errors['categoriaId'],
+          onChanged: (id) {
+            setState(() {
+              _categoriaIdSelecionada = id;
+              _clearError('categoriaId');
+            });
+          },
         ),
         const SizedBox(height: 24),
         FormSaveButton(

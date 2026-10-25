@@ -181,6 +181,7 @@ class PlantaoTipoServicoDropdown extends StatelessWidget {
   final ValueChanged<TipoServico?> onChanged;
   final bool isLoading;
   final String? errorMessage;
+  final String? errorText;
   final VoidCallback? onRetry;
   final VoidCallback? onCadastrarNovo;
 
@@ -191,6 +192,7 @@ class PlantaoTipoServicoDropdown extends StatelessWidget {
     required this.onChanged,
     this.isLoading = false,
     this.errorMessage,
+    this.errorText,
     this.onRetry,
     this.onCadastrarNovo,
   });
@@ -288,9 +290,10 @@ class PlantaoTipoServicoDropdown extends StatelessWidget {
 
     return DropdownButtonFormField<TipoServico>(
       initialValue: value,
-      decoration: const InputDecoration(
+      decoration: InputDecoration(
         labelText: 'Hospital / Local de trabalho',
         helperText: 'Vínculo ou unidade de atendimento',
+        errorText: errorText,
       ),
       hint: const Text('Selecione a unidade hospitalar'),
       items: tiposDisponiveis

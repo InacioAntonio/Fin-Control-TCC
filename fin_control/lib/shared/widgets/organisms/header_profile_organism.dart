@@ -53,14 +53,12 @@ class HeaderProfileOrganism extends StatelessWidget {
                                 'Olá,',
                                 style: AppTypography.body.copyWith(
                                   color: AppColors.onSurfaceVariant,
-                                  fontSize: 14,
                                 ),
                               ),
                               Text(
                                 _getPrimeiroNome(nome),
-                                style: AppTypography.headlineSm.copyWith(
+                                style: AppTypography.headlineXs.copyWith(
                                   color: AppColors.primary,
-                                  fontSize: 20,
                                   letterSpacing: -0.5,
                                 ),
                               ),
