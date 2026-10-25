@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/core/theme/shadows.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/shared/widgets/atoms/primary_gradient_button.dart';
@@ -29,7 +30,7 @@ class DivergenciaItemCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: AppColors.onSurface.withValues(alpha: 0.06), blurRadius: 24, offset: const Offset(0, 8))],
+        boxShadow: AppShadows.ambient,
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),

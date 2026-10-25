@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/core/theme/shadows.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/features/auth/domain/usecases/sign_up_usecase.dart';
 import 'auth_labeled_field.dart';
@@ -34,9 +35,7 @@ class _RegisterFormState extends State<RegisterForm> {
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(color: AppColors.onSurface.withValues(alpha: 0.06), blurRadius: 24, offset: const Offset(0, 8)),
-        ],
+        boxShadow: AppShadows.ambient,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

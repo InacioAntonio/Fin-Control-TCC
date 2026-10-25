@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/core/theme/shadows.dart';
 import 'package:fin_control/core/theme/typography.dart';
 
 class RegisterButton extends StatelessWidget {
@@ -18,9 +19,7 @@ class RegisterButton extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(color: AppColors.onSurface.withValues(alpha: 0.06), blurRadius: 24, offset: const Offset(0, 8)),
-        ],
+        boxShadow: AppShadows.ambient,
       ),
       child: Material(
         color: Colors.transparent,

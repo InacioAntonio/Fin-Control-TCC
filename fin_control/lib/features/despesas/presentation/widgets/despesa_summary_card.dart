@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/core/theme/shadows.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_helpers.dart';
 
@@ -25,13 +26,7 @@ class DespesaSummaryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.onSurface.withValues(alpha: 0.06),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        boxShadow: AppShadows.ambient,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),

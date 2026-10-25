@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/core/theme/shadows.dart';
 import 'package:fin_control/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/features/auth/domain/usecases/sign_in_usecase.dart';
@@ -33,7 +34,7 @@ class _LoginFormState extends State<LoginForm> {
     decoration: BoxDecoration(
       color: AppColors.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(24),
-      boxShadow: [BoxShadow(color: AppColors.onSurface.withValues(alpha: 0.06), blurRadius: 24, offset: const Offset(0, 8))],
+      boxShadow: AppShadows.ambient,
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       LoginLabel(controller: _emailCtrl, label: 'E-MAIL', hint: 'ex: profissional@email.com', icon: Icons.person_outline),
