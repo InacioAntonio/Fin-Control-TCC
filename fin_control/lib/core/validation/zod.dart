@@ -121,7 +121,8 @@ class ZodString extends ZodType<String> {
       if (_isOptional) {
         return const ZodResult.success('');
       }
-      return ZodResult.failure(_requiredMessage ?? 'Campo obrigatório');
+      final minOrRequiredRule = _rules.isNotEmpty ? _rules.first('') : null;
+      return ZodResult.failure(minOrRequiredRule ?? _requiredMessage ?? 'Campo obrigatório');
     }
 
     var str = value.toString();

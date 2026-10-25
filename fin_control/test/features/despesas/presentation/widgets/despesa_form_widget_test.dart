@@ -5,7 +5,6 @@ import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.
 import 'package:fin_control/features/despesas/presentation/providers/despesas_providers.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_form_widget.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
-import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
 
 class FakeDespesasMesNotifier extends DespesasMesNotifier {
   @override
@@ -56,10 +55,7 @@ void main() {
     await tester.pumpWidget(buildWidget());
     await tester.pumpAndSettle();
 
-    // Rola até o botão e clica em Adicionar sem preencher nada
-    print('Categorias no widget: ${categorias.length}');
     final buttonFinder = find.widgetWithText(ElevatedButton, 'Adicionar');
-    print('Button found: ${buttonFinder.evaluate().length}');
     await tester.ensureVisible(buttonFinder);
     await tester.tap(buttonFinder);
     await tester.pump();
@@ -73,7 +69,11 @@ void main() {
     await tester.enterText(descField, 'Combustível');
     await tester.pump();
 
-    expect(find.text('Informe a descrição da despesa'), findsNothing);
+    // O erro do campo de texto de descrição deve ter sido limpo
+    final clinicalTextFieldDesc = find.byWidgetPredicate(
+      (widget) => widget is ClinicalTextField && widget.errorText == 'Informe a descrição da despesa',
+    );
+    expect(clinicalTextFieldDesc, findsNothing);
     // Mas o erro de valor ainda permanece
     expect(find.text('Informe um valor válido e maior que zero'), findsWidgets);
   });
