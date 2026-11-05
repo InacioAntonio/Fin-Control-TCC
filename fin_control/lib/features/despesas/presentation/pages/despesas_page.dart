@@ -40,15 +40,18 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
     final confirmed = await context.showDeleteConfirmationBottomSheet(
       itemName: 'despesa',
     );
-    if (confirmed) {
-      try {
-        await ref.read(despesasMesProvider.notifier).deletarDespesa(id);
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Erro ao deletar despesa: $e')),
-          );
-        }
+    if (!confirmed || !mounted) return;
+
+    try {
+      await ref.read(despesasMesProvider.notifier).deletarDespesa(id);
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro ao deletar despesa: $e')),
+        );
       }
     }
   }

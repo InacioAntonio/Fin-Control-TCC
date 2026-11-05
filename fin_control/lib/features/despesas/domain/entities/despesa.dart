@@ -16,4 +16,22 @@ class Despesa {
     required this.valor,
     required this.data,
   });
+
+  Despesa copyWith({
+    String? id,
+    String? usuarioId,
+    CategoriaDespesa? categoria,
+    String? descricao,
+    double? valor,
+    DateTime? data,
+  }) {
+    return Despesa(
+      id: id ?? this.id,
+      usuarioId: usuarioId ?? this.usuarioId,
+      categoria: categoria ?? this.categoria,
+      descricao: descricao ?? this.descricao,
+      valor: valor ?? this.valor,
+      data: data ?? this.data,
+    );
+  }
 }

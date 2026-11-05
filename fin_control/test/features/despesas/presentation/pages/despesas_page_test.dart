@@ -76,7 +76,8 @@ void main() {
             despesas: [],
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump();
       },
     );
 

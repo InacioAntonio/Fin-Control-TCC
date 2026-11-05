@@ -48,25 +48,39 @@ class CategoriasDespesaNotifier extends AsyncNotifier<List<CategoriaDespesa>> {
       throw Exception('Usuário não autenticado.');
     }
 
+    final previousState = state;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await createCategoria(
         CategoriaDespesa(id: '', usuarioId: usuario.id, nome: nome),
       );
-      notificarMutacaoFinanceiraRef(ref);
+      notificarMutacaoCategoriasDespesaRef(ref);
       return _carregar();
     });
+
+    if (state.hasError) {
+      final error = state.error;
+      state = previousState;
+      throw error ?? Exception('Erro ao criar categoria.');
+    }
   }
 
   Future<void> deletarCategoria(String id) async {
     final deleteCategoria = getIt<DeleteCategoriaUseCase>();
 
+    final previousState = state;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await deleteCategoria(id);
-      notificarMutacaoFinanceiraRef(ref);
+      notificarMutacaoCategoriasDespesaRef(ref);
       return _carregar();
     });
+
+    if (state.hasError) {
+      final error = state.error;
+      state = previousState;
+      throw error ?? Exception('Erro ao deletar categoria.');
+    }
   }
 }
 
@@ -277,44 +291,90 @@ class DespesasMesNotifier extends AsyncNotifier<DespesasMesState> {
 
   Future<void> criarDespesa(Despesa despesa) async {
     final criarDespesaUseCase = getIt<CriarDespesaUseCase>();
+    final getUsuarioAtual = getIt<GetUsuarioAtualUseCase>();
+    final usuario = await getUsuarioAtual();
+    final resolvedUsuarioId = despesa.usuarioId.trim().isNotEmpty
+        ? despesa.usuarioId
+        : (usuario?.id ?? '');
+    final despesaAjustada = despesa.copyWith(usuarioId: resolvedUsuarioId);
+
+    // Se a despesa for de um mês diferente do atualmente exibido,
+    // sincroniza o mês exibido para o mês da nova despesa
+    if (_mesAtual.year != despesaAjustada.data.year ||
+        _mesAtual.month != despesaAjustada.data.month) {
+      _mesAtual = DateTime(
+        despesaAjustada.data.year,
+        despesaAjustada.data.month,
+      );
+    }
+
+    final previousState = state;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      await criarDespesaUseCase(despesa);
-      notificarMutacaoFinanceiraRef(ref);
+      await criarDespesaUseCase(despesaAjustada);
+      notificarMutacaoDespesasRef(ref);
       return _carregar(
         mes: _mesAtual,
         categoriaId: _categoriaSelecionadaId,
         busca: _busca,
       );
     });
+
+    if (state.hasError) {
+      final error = state.error;
+      state = previousState;
+      throw error ?? Exception('Erro ao criar despesa.');
+    }
   }
 
   Future<void> atualizarDespesa(Despesa despesa) async {
     final atualizarDespesaUseCase = getIt<AtualizarDespesaUseCase>();
+    final getUsuarioAtual = getIt<GetUsuarioAtualUseCase>();
+    final usuario = await getUsuarioAtual();
+    final resolvedUsuarioId = despesa.usuarioId.trim().isNotEmpty
+        ? despesa.usuarioId
+        : (usuario?.id ?? '');
+    final despesaAjustada = despesa.copyWith(usuarioId: resolvedUsuarioId);
+
+    final previousState = state;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      await atualizarDespesaUseCase(despesa);
-      notificarMutacaoFinanceiraRef(ref);
+      await atualizarDespesaUseCase(despesaAjustada);
+      notificarMutacaoDespesasRef(ref);
       return _carregar(
         mes: _mesAtual,
         categoriaId: _categoriaSelecionadaId,
         busca: _busca,
       );
     });
+
+    if (state.hasError) {
+      final error = state.error;
+      state = previousState;
+      throw error ?? Exception('Erro ao atualizar despesa.');
+    }
   }
 
   Future<void> deletarDespesa(String id) async {
     final deletarDespesaUseCase = getIt<DeletarDespesaUseCase>();
+
+    final previousState = state;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await deletarDespesaUseCase(id);
-      notificarMutacaoFinanceiraRef(ref);
+      notificarMutacaoDespesasRef(ref);
       return _carregar(
         mes: _mesAtual,
         categoriaId: _categoriaSelecionadaId,
         busca: _busca,
       );
     });
+
+    if (state.hasError) {
+      final error = state.error;
+      state = previousState;
+      throw error ?? Exception('Erro ao deletar despesa.');
+    }
   }
 }
 

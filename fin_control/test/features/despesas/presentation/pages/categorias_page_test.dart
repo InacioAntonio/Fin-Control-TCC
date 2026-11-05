@@ -48,7 +48,8 @@ void main() {
         expect(find.text('Categorias'), findsOneWidget);
 
         completer.complete([]);
-        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump();
       },
     );
 

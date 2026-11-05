@@ -16,7 +16,7 @@ class DespesaFormWidget extends ConsumerStatefulWidget {
   final Despesa? despesa;
   final VoidCallback onSave;
   final List<CategoriaDespesa>? categorias;
-  final VoidCallback? onDelete;
+  final FutureOr<dynamic> Function()? onDelete;
 
   const DespesaFormWidget({
     super.key,
@@ -129,30 +129,41 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
 
       widget.onSave();
       if (mounted) navigator.pop();
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Não foi possível salvar a despesa. Tente novamente.'),
+          SnackBar(
+            content: Text('Não foi possível salvar a despesa: $e'),
           ),
         );
       }
     }
   }
 
-  Future<void> _confirmarDelete() async {
-    final confirmed = await context.showDeleteConfirmationBottomSheet(
-      itemName: 'despesa',
-    );
-    if (confirmed) {
+  Future<void> _handleDelete() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    try {
       if (widget.onDelete != null) {
-        widget.onDelete!.call();
+        await widget.onDelete!.call();
       } else if (widget.despesa != null) {
-        await ref
-            .read(despesasMesProvider.notifier)
-            .deletarDespesa(widget.despesa!.id);
+        final confirmed = await context.showDeleteConfirmationBottomSheet(
+          itemName: 'despesa',
+        );
+        if (confirmed && mounted) {
+          await ref
+              .read(despesasMesProvider.notifier)
+              .deletarDespesa(widget.despesa!.id);
+          if (mounted) navigator.pop();
+        }
       }
-      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text('Erro ao deletar despesa: $e')),
+        );
+      }
     }
   }
 
@@ -203,7 +214,7 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
         ),
         if (widget.isEditing && (widget.onDelete != null || widget.despesa != null)) ...[
           const SizedBox(height: 12),
-          FormDeleteButton(onPressed: _confirmarDelete),
+          FormDeleteButton(onPressed: _handleDelete),
         ],
         const SizedBox(height: 16),
       ],

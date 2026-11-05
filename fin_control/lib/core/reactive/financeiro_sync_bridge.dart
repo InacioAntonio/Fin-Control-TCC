@@ -31,3 +31,23 @@ void notificarMutacaoFinanceiraRef(Ref ref) {
   ref.invalidate(despesasMesProvider);
   ref.invalidate(categoriasDespesaProvider);
 }
+
+/// Notifica alterações decorrentes de mutações de despesas (criação, edição, exclusão).
+/// Invalida dashboards e relatórios externos dependentes, SEM auto-invalidar
+/// `despesasMesProvider`, garantindo que o próprio notifier conclua seu ciclo de vida
+/// e atualize seu estado reativamente sem ser descartado durante a mutação.
+void notificarMutacaoDespesasRef(Ref ref) {
+  ref.invalidate(resumoHomeProvider);
+  ref.invalidate(financeiroDashboardProvider);
+  ref.invalidate(relatoriosProvider);
+}
+
+/// Notifica alterações decorrentes de mutações de categorias de despesas.
+/// Invalida a listagem de despesas (para refletir eventuais alterações de categorias),
+/// dashboards e relatórios, SEM auto-invalidar `categoriasDespesaProvider`.
+void notificarMutacaoCategoriasDespesaRef(Ref ref) {
+  ref.invalidate(despesasMesProvider);
+  ref.invalidate(resumoHomeProvider);
+  ref.invalidate(financeiroDashboardProvider);
+  ref.invalidate(relatoriosProvider);
+}
