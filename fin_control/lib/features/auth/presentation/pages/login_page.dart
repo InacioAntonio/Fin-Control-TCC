@@ -1,21 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fin_control/core/errors/mensagem_erro.dart';
+import 'package:fin_control/features/auth/presentation/providers/auth_providers.dart';
+import 'package:fin_control/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/auth/presentation/widgets/login_header.dart';
 import 'package:fin_control/features/auth/presentation/widgets/login_form.dart';
 import 'package:fin_control/features/auth/presentation/pages/register_page.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends ConsumerWidget {
   const LoginPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final signIn = ref.watch(signInProvider);
+    ref.listen(signInProvider, (prev, next) {
+      if (next is AsyncError) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(next.error))));
+      } else if (prev is AsyncLoading && next is AsyncData) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => const DashboardPage()),
+        );
+      }
+    });
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 48.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 48.0,
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: Column(
@@ -24,7 +43,12 @@ class LoginPage extends StatelessWidget {
                 children: [
                   const LoginHeader(),
                   const SizedBox(height: 40),
-                  const LoginForm(),
+                  LoginForm(
+                    isLoading: signIn.isLoading,
+                    onSubmit: (email, senha) => ref
+                        .read(signInProvider.notifier)
+                        .entrar(email: email, senha: senha),
+                  ),
                   const SizedBox(height: 32),
                   _buildSignUpLink(context),
                 ],
@@ -68,8 +92,8 @@ class LoginPage extends StatelessWidget {
   }
 
   void _navigateToRegister(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const RegisterPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const RegisterPage()));
   }
 }

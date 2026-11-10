@@ -23,9 +23,14 @@ import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/g
 import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/meta_economia_section.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/saldo_mes_section.dart';
 
-class MockBuscarDashboardUseCase extends Mock implements BuscarDashboardUseCase {}
+class MockBuscarDashboardUseCase extends Mock
+    implements BuscarDashboardUseCase {}
+
 class MockSalvarMetaUseCase extends Mock implements SalvarMetaUseCase {}
-class MockGetUsuarioAtualUseCase extends Mock implements GetUsuarioAtualUseCase {}
+
+class MockGetUsuarioAtualUseCase extends Mock
+    implements GetUsuarioAtualUseCase {}
+
 class MockNotificationService extends Mock implements NotificationService {}
 
 void main() {
@@ -67,9 +72,7 @@ void main() {
     return ProviderScope(
       retry: semRetryAutomatico,
       overrides: overrides.cast(),
-      child: const MaterialApp(
-        home: FinanceiroDashboardPage(),
-      ),
+      child: const MaterialApp(home: FinanceiroDashboardPage()),
     );
   }
 
@@ -107,7 +110,10 @@ void main() {
             overrides: [
               financeiroDashboardProvider.overrideWith(
                 () => _MockFinanceiroNotifier(
-                  const AsyncValue.error(SocketException('Failed host lookup'), StackTrace.empty),
+                  const AsyncValue.error(
+                    SocketException('Failed host lookup'),
+                    StackTrace.empty,
+                  ),
                 ),
               ),
             ],
@@ -116,7 +122,12 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(FinanceiroErrorView), findsOneWidget);
-        expect(find.text('Sem conexão com a internet. Verifique sua rede e tente novamente.'), findsOneWidget);
+        expect(
+          find.text(
+            'Sem conexão com a internet. Verifique sua rede e tente novamente.',
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Tentar novamente'), findsOneWidget);
       },
     );
@@ -125,7 +136,10 @@ void main() {
       '3. Contrato de Mês Zerado: em mês sem receitas nem despesas (receitas == 0 e despesas == 0), o Card de Saldo, o seletor de meses (< MÊS ANO >) e a Meta de Economia CONTINUAM VISÍVEIS na tela',
       (tester) async {
         final mesAtual = DateTime(2026, 10, 1);
-        final nomeMesEsperado = DateFormat('MMMM yyyy', 'pt_BR').format(mesAtual);
+        final nomeMesEsperado = DateFormat(
+          'MMMM yyyy',
+          'pt_BR',
+        ).format(mesAtual);
 
         const dataZerada = DashboardData(
           totalReceitas: 0.0,
@@ -176,7 +190,9 @@ void main() {
         // 5. O Empty State dos gráficos é exibido localmente
         expect(find.text('Nenhuma movimentação neste mês'), findsOneWidget);
         expect(
-          find.text('Registre plantões ou despesas para ver o resumo dos gráficos.'),
+          find.text(
+            'Registre plantões ou despesas para ver o resumo dos gráficos.',
+          ),
           findsOneWidget,
         );
 
@@ -193,10 +209,18 @@ void main() {
           totalReceitas: 8000.0,
           totalDespesas: 3500.0,
           despesasPorCategoria: [
-            CategoriaValor(nome: 'Alimentação', valor: 1500.0, corHex: 0xFF1E88E5),
+            CategoriaValor(
+              nome: 'Alimentação',
+              valor: 1500.0,
+              corHex: 0xFF1E88E5,
+            ),
           ],
           receitasPorHospital: [
-            CategoriaValor(nome: 'Hospital Regional', valor: 8000.0, corHex: 0xFF43A047),
+            CategoriaValor(
+              nome: 'Hospital Regional',
+              valor: 8000.0,
+              corHex: 0xFF43A047,
+            ),
           ],
           meta: null,
         );
@@ -210,7 +234,8 @@ void main() {
           createWidgetUnderTest(
             overrides: [
               financeiroDashboardProvider.overrideWith(
-                () => _MockFinanceiroNotifier(AsyncValue.data(uiStatePreenchido)),
+                () =>
+                    _MockFinanceiroNotifier(AsyncValue.data(uiStatePreenchido)),
               ),
             ],
           ),
@@ -240,7 +265,9 @@ void main() {
           mesAtual: mesAtual,
         );
 
-        final notifier = _MockFinanceiroNotifier(AsyncValue.data(uiStateZerado));
+        final notifier = _MockFinanceiroNotifier(
+          AsyncValue.data(uiStateZerado),
+        );
 
         await tester.pumpWidget(
           createWidgetUnderTest(

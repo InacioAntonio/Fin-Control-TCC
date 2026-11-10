@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
 import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
 import 'package:fin_control/features/despesas/presentation/providers/despesas_providers.dart';
-import 'package:fin_control/features/despesas/presentation/widgets/despesa_form_widget.dart';
+import 'package:fin_control/features/despesas/presentation/widgets/despesa_form_sheet.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
 
 void main() {
@@ -44,7 +44,7 @@ void main() {
       ],
       child: MaterialApp(
         home: Scaffold(
-          body: DespesaFormWidget(
+          body: DespesaFormSheet(
             despesa: despesa,
             onSave: onSave,
             onDelete: onDelete,
@@ -55,8 +55,10 @@ void main() {
     );
   }
 
-  group('DespesaFormWidget - Submissão e Reatividade', () {
-    testWidgets('salva nova despesa com sucesso e dispara onSave', (tester) async {
+  group('DespesaFormSheet - Submissão e Reatividade', () {
+    testWidgets('salva nova despesa com sucesso e dispara onSave', (
+      tester,
+    ) async {
       bool onSaveDisparado = false;
       final notifier = _MockDespesasMesNotifier();
 
@@ -71,7 +73,9 @@ void main() {
       // Preenche os campos
       await tester.enterText(
         find.byWidgetPredicate(
-          (w) => w is TextField && w.decoration?.hintText == 'Ex: Uber para o hospital',
+          (w) =>
+              w is TextField &&
+              w.decoration?.hintText == 'Ex: Uber para o hospital',
         ),
         'Uber hospital',
       );
@@ -108,7 +112,9 @@ void main() {
 
       await tester.enterText(
         find.byWidgetPredicate(
-          (w) => w is TextField && w.decoration?.hintText == 'Ex: Uber para o hospital',
+          (w) =>
+              w is TextField &&
+              w.decoration?.hintText == 'Ex: Uber para o hospital',
         ),
         'Uber hospital',
       );
@@ -154,7 +160,9 @@ void main() {
       (tester) async {
         final notifier = _MockDespesasMesNotifier();
         final descricao = find.byWidgetPredicate(
-          (w) => w is TextField && w.decoration?.hintText == 'Ex: Uber para o hospital',
+          (w) =>
+              w is TextField &&
+              w.decoration?.hintText == 'Ex: Uber para o hospital',
         );
         final valor = find.byWidgetPredicate(
           (w) => w is TextField && w.decoration?.hintText == 'Valor (R\$)',
@@ -181,55 +189,61 @@ void main() {
       },
     );
 
-    testWidgets('exibe botão excluir em modo de edição e executa onDelete ao clicar', (tester) async {
-      bool onDeleteDisparado = false;
-      final notifier = _MockDespesasMesNotifier();
+    testWidgets(
+      'exibe botão excluir em modo de edição e executa onDelete ao clicar',
+      (tester) async {
+        bool onDeleteDisparado = false;
+        final notifier = _MockDespesasMesNotifier();
 
-      await tester.pumpWidget(
-        createWidgetUnderTest(
-          despesa: despesaExistente,
-          onSave: () {},
-          onDelete: () {
-            onDeleteDisparado = true;
-          },
-          despesasNotifier: notifier,
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          createWidgetUnderTest(
+            despesa: despesaExistente,
+            onSave: () {},
+            onDelete: () {
+              onDeleteDisparado = true;
+            },
+            despesasNotifier: notifier,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(FormDeleteButton), findsOneWidget);
+        expect(find.byType(FormDeleteButton), findsOneWidget);
 
-      await tester.tap(find.byType(FormDeleteButton));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byType(FormDeleteButton));
+        await tester.pumpAndSettle();
 
-      expect(onDeleteDisparado, isTrue);
-    });
+        expect(onDeleteDisparado, isTrue);
+      },
+    );
 
-    testWidgets('exibe diálogo de confirmação e chama notifier quando onDelete é nulo', (tester) async {
-      final notifier = _MockDespesasMesNotifier();
+    testWidgets(
+      'exibe diálogo de confirmação e chama notifier quando onDelete é nulo',
+      (tester) async {
+        final notifier = _MockDespesasMesNotifier();
 
-      await tester.pumpWidget(
-        createWidgetUnderTest(
-          despesa: despesaExistente,
-          onSave: () {},
-          onDelete: null,
-          despesasNotifier: notifier,
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          createWidgetUnderTest(
+            despesa: despesaExistente,
+            onSave: () {},
+            onDelete: null,
+            despesasNotifier: notifier,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(FormDeleteButton), findsOneWidget);
+        expect(find.byType(FormDeleteButton), findsOneWidget);
 
-      await tester.tap(find.byType(FormDeleteButton));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byType(FormDeleteButton));
+        await tester.pumpAndSettle();
 
-      // Confirmação no modal
-      expect(find.text('Excluir'), findsWidgets);
-      await tester.tap(find.text('Excluir').last);
-      await tester.pumpAndSettle();
+        // Confirmação no modal
+        expect(find.text('Excluir'), findsWidgets);
+        await tester.tap(find.text('Excluir').last);
+        await tester.pumpAndSettle();
 
-      expect(notifier.idDeletado, equals('desp-123'));
-    });
+        expect(notifier.idDeletado, equals('desp-123'));
+      },
+    );
   });
 }
 

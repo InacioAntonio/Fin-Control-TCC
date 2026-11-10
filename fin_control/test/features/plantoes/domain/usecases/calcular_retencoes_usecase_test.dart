@@ -37,26 +37,29 @@ void main() {
       expect(res.valorLiquido, 1900.0);
     });
 
-    test('calcula retencoes de RPA / Autônomo com multiplas aliquotas (ISS 5%, IR 15%, INSS 11%)', () {
-      const vinculo = Vinculo(
-        id: 'v2',
-        usuarioId: 'u1',
-        hospitalId: 'h1',
-        tipo: TipoVinculo.rpa,
-        aliquotaIss: 5.0,
-        aliquotaIr: 15.0,
-        aliquotaInss: 11.0,
-      );
+    test(
+      'calcula retencoes de RPA / Autônomo com multiplas aliquotas (ISS 5%, IR 15%, INSS 11%)',
+      () {
+        const vinculo = Vinculo(
+          id: 'v2',
+          usuarioId: 'u1',
+          hospitalId: 'h1',
+          tipo: TipoVinculo.rpa,
+          aliquotaIss: 5.0,
+          aliquotaIr: 15.0,
+          aliquotaInss: 11.0,
+        );
 
-      final res = useCase(valorBruto: 1000.0, vinculo: vinculo);
+        final res = useCase(valorBruto: 1000.0, vinculo: vinculo);
 
-      expect(res.valorBruto, 1000.0);
-      expect(res.retencaoIss, 50.0); // 5%
-      expect(res.retencaoIr, 150.0); // 15%
-      expect(res.retencaoInss, 110.0); // 11%
-      expect(res.retencaoTotal, 310.0); // 31%
-      expect(res.valorLiquido, 690.0);
-    });
+        expect(res.valorBruto, 1000.0);
+        expect(res.retencaoIss, 50.0); // 5%
+        expect(res.retencaoIr, 150.0); // 15%
+        expect(res.retencaoInss, 110.0); // 11%
+        expect(res.retencaoTotal, 310.0); // 31%
+        expect(res.valorLiquido, 690.0);
+      },
+    );
 
     test('retorna zero quando valor bruto e zero ou negativo', () {
       const vinculo = Vinculo(

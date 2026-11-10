@@ -8,21 +8,18 @@ import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart'
 import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/service_card.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/registrar_plantao_sheet.dart';
-import 'package:fin_control/features/plantoes/presentation/widgets/tipo_servico_form.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/tipo_servico_sheet.dart';
 import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 
 class TiposServicoTab extends ConsumerWidget {
   final bool enableNavigationToPendentes;
 
-  const TiposServicoTab({
-    super.key,
-    this.enableNavigationToPendentes = true,
-  });
+  const TiposServicoTab({super.key, this.enableNavigationToPendentes = true});
 
   void _showFormModal(BuildContext context, WidgetRef ref, TipoServico? tipo) {
     context.showAppBottomSheet<void>(
       title: tipo != null ? 'Editar Serviço' : 'Novo Serviço',
-      child: TipoServicoForm(
+      child: TipoServicoSheet(
         tipoServico: tipo,
         onSave: () => notificarMutacaoFinanceira(ref),
       ),
@@ -44,11 +41,7 @@ class TiposServicoTab extends ConsumerWidget {
     );
   }
 
-  Future<void> _delete(
-    BuildContext context,
-    WidgetRef ref,
-    String id,
-  ) async {
+  Future<void> _delete(BuildContext context, WidgetRef ref, String id) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(tiposServicoProvider.notifier).deletar(id);
@@ -113,10 +106,10 @@ class TiposServicoTab extends ConsumerWidget {
                         _showRegistrarPlantaoModal(context, ref, tipos[i]),
                     onVerPendentes: enableNavigationToPendentes
                         ? () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.plantoesPendentes,
-                              arguments: tipos[i],
-                            ).then((_) => notificarMutacaoFinanceira(ref))
+                            context,
+                            AppRoutes.plantoesPendentes,
+                            arguments: tipos[i],
+                          ).then((_) => notificarMutacaoFinanceira(ref))
                         : null,
                   ),
                 ),

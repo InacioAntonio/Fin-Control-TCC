@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/services/notification_service.dart';
@@ -131,12 +133,42 @@ class FinanceiroDashboardNotifier
   }
 }
 
-final financeiroDashboardProvider = AsyncNotifierProvider.autoDispose<
-    FinanceiroDashboardNotifier, FinanceiroDashboardUiState>(
-  FinanceiroDashboardNotifier.new,
-);
+final financeiroDashboardProvider =
+    AsyncNotifierProvider.autoDispose<
+      FinanceiroDashboardNotifier,
+      FinanceiroDashboardUiState
+    >(FinanceiroDashboardNotifier.new);
 
 final metaEconomiaProvider = Provider.autoDispose<MetaEconomia?>((ref) {
   final state = ref.watch(financeiroDashboardProvider);
   return state.hasValue ? state.value?.data.meta : null;
 });
+
+/// Salvar meta de economia. Delega ao dashboard (que recarrega) e expõe
+/// loading/erro via AsyncValue para o sheet.
+class MetaSaveNotifier extends AsyncNotifier<void> {
+  @override
+  FutureOr<void> build() {}
+
+  Future<void> salvar({
+    required double valorMeta,
+    required int percentualAlerta,
+    required String nome,
+  }) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(
+      () => ref
+          .read(financeiroDashboardProvider.notifier)
+          .salvarMeta(
+            valorMeta: valorMeta,
+            percentualAlerta: percentualAlerta,
+            nome: nome,
+          ),
+    );
+  }
+}
+
+final metaSaveProvider =
+    AsyncNotifierProvider.autoDispose<MetaSaveNotifier, void>(
+      MetaSaveNotifier.new,
+    );

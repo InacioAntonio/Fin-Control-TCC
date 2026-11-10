@@ -5,7 +5,7 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
 import 'package:fin_control/features/despesas/presentation/providers/despesas_providers.dart';
-import 'package:fin_control/features/despesas/presentation/widgets/add_categoria_form.dart';
+import 'package:fin_control/features/despesas/presentation/widgets/add_categoria_sheet.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/categoria_item_card.dart';
 import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/molecules/clinical_app_bar.dart';
@@ -18,7 +18,7 @@ class CategoriasPage extends ConsumerWidget {
   void _showAddModal(BuildContext context) {
     context.showAppBottomSheet<void>(
       title: 'Nova Categoria',
-      child: const AddCategoriaForm(),
+      child: const AddCategoriaSheet(),
     );
   }
 
@@ -37,9 +37,9 @@ class CategoriasPage extends ConsumerWidget {
             .deletarCategoria(categoria.id);
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(mensagemAmigavel(e))),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(e))));
         }
       }
     }
@@ -51,10 +51,7 @@ class CategoriasPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const ClinicalAppBar(
-        title: 'Categorias',
-        showBackButton: true,
-      ),
+      appBar: const ClinicalAppBar(title: 'Categorias', showBackButton: true),
       body: categoriasAsync.when(
         loading: () => const Center(
           child: CircularProgressIndicator(color: AppColors.primary),

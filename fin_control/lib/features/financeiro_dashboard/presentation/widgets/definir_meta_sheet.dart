@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fin_control/core/errors/mensagem_erro.dart';
+import 'package:fin_control/features/financeiro_dashboard/presentation/providers/financeiro_dashboard_providers.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
@@ -9,32 +12,31 @@ import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
 
 final _metaSchema = z.object({
   'nome': z.string().trim().min(1, 'Informe um nome para a meta'),
-  'valor': z.number().positive('Informe um valor de meta válido e maior que zero'),
+  'valor': z.number().positive(
+    'Informe um valor de meta válido e maior que zero',
+  ),
 });
 
-class DefinirMetaSheet extends StatefulWidget {
+class DefinirMetaSheet extends ConsumerStatefulWidget {
   final double? valorMetaAtual;
   final int? percentualAlertaAtual;
   final String? nomeAtual;
-  final Future<void> Function(double valorMeta, int percentualAlerta, String nome) onSalvar;
 
   const DefinirMetaSheet({
     super.key,
     this.valorMetaAtual,
     this.percentualAlertaAtual,
     this.nomeAtual,
-    required this.onSalvar,
   });
 
   @override
-  State<DefinirMetaSheet> createState() => _DefinirMetaSheetState();
+  ConsumerState<DefinirMetaSheet> createState() => _DefinirMetaSheetState();
 }
 
-class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
+class _DefinirMetaSheetState extends ConsumerState<DefinirMetaSheet> {
   late final TextEditingController _valorCtrl;
   late final TextEditingController _nomeCtrl;
   late double _percentualAlerta;
-  bool _isSaving = false;
   Map<String, String> _errors = {};
 
   @override
@@ -62,7 +64,7 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
     }
   }
 
-  Future<void> _salvar() async {
+  void _salvar() {
     final valor = parseMoeda(_valorCtrl.text);
 
     final validation = _metaSchema.safeParse({
@@ -75,33 +77,36 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
         _errors = validation.errors;
       });
       final firstMsg = validation.errors.values.first;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(firstMsg)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(firstMsg)));
       return;
     }
 
     final data = validation.data;
     final nome = data['nome'] as String;
 
-    setState(() => _isSaving = true);
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    try {
-      await widget.onSalvar(valor, _percentualAlerta.round(), nome);
-      if (mounted) navigator.pop();
-    } catch (_) {
-      if (mounted) {
-        setState(() => _isSaving = false);
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Não foi possível salvar a meta. Tente novamente.')),
+    ref
+        .read(metaSaveProvider.notifier)
+        .salvar(
+          valorMeta: valor,
+          percentualAlerta: _percentualAlerta.round(),
+          nome: nome,
         );
-      }
-    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isSaving = ref.watch(metaSaveProvider).isLoading;
+    ref.listen(metaSaveProvider, (prev, next) {
+      if (next is AsyncError) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(next.error))));
+      } else if (prev is AsyncLoading && next is AsyncData) {
+        Navigator.of(context).pop();
+      }
+    });
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,7 +131,9 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           errorText: _errors['valor'],
           onChanged: (_) => _clearError('valor'),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+          ],
         ),
         const SizedBox(height: 20),
         Text(
@@ -144,7 +151,7 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
         ),
         const SizedBox(height: 16),
         FormSaveButton(
-          isSaving: _isSaving,
+          isSaving: isSaving,
           onPressed: _salvar,
           label: 'Salvar Meta',
         ),
@@ -153,4 +160,3 @@ class _DefinirMetaSheetState extends State<DefinirMetaSheet> {
     );
   }
 }
-

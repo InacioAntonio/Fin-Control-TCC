@@ -21,22 +21,19 @@ class FinanceiroDashboardPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const ClinicalAppBar(
-        title: 'Financeiro',
-        showBackButton: false,
-      ),
+      appBar: const ClinicalAppBar(title: 'Financeiro', showBackButton: false),
       body: switch (dashboardAsync) {
         AsyncError(:final error) => FinanceiroErrorView(
-            message: mensagemAmigavel(error),
-            onRetry: () =>
-                ref.read(financeiroDashboardProvider.notifier).recarregar(),
-          ),
+          message: mensagemAmigavel(error),
+          onRetry: () =>
+              ref.read(financeiroDashboardProvider.notifier).recarregar(),
+        ),
         AsyncData(:final value) => _buildDashboardContent(context, ref, value),
         AsyncLoading(:final error?) => FinanceiroErrorView(
-            message: mensagemAmigavel(error),
-            onRetry: () =>
-                ref.read(financeiroDashboardProvider.notifier).recarregar(),
-          ),
+          message: mensagemAmigavel(error),
+          onRetry: () =>
+              ref.read(financeiroDashboardProvider.notifier).recarregar(),
+        ),
         _ => const FinanceiroLoadingView(),
       },
       bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 4),
@@ -78,16 +75,7 @@ class FinanceiroDashboardPage extends ConsumerWidget {
                 receitasPorHospital: data.receitasPorHospital,
               ),
             const SizedBox(height: 20),
-            MetaEconomiaSection(
-              meta: data.meta,
-              economiaAtual: data.saldo,
-              onSalvarMeta: (valorMeta, percentualAlerta, nome) =>
-                  notifier.salvarMeta(
-                valorMeta: valorMeta,
-                percentualAlerta: percentualAlerta,
-                nome: nome,
-              ),
-            ),
+            MetaEconomiaSection(meta: data.meta, economiaAtual: data.saldo),
           ],
         ),
       ),

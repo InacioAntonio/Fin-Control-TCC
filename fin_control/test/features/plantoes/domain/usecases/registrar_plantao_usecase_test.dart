@@ -47,7 +47,9 @@ void main() {
         observacoes: 'Escala regular',
       );
 
-      final captured = verify(() => mockRepository.registrar(captureAny())).captured;
+      final captured = verify(
+        () => mockRepository.registrar(captureAny()),
+      ).captured;
       expect(captured.length, 1);
       final servico = captured.first as Servico;
 
@@ -61,28 +63,33 @@ void main() {
       expect(servico.status, StatusServico.pendente);
     });
 
-    test('deve registrar plantão de cobertura/troca preservando informações', () async {
-      when(() => mockRepository.registrar(any())).thenAnswer((_) async {});
+    test(
+      'deve registrar plantão de cobertura/troca preservando informações',
+      () async {
+        when(() => mockRepository.registrar(any())).thenAnswer((_) async {});
 
-      final dataPlantao = DateTime(2026, 10, 16);
-      await useCase(
-        tipoServico: tipoServico,
-        data: dataPlantao,
-        quantidade: 12.0,
-        valorHora: 125.0, // R$ 1.500 total / 12h
-        tipoPlantao: TipoPlantao.noturno,
-        origemPlantao: OrigemPlantao.troca,
-        observacoes: 'Troca/Cobertura com: Dr. João',
-      );
+        final dataPlantao = DateTime(2026, 10, 16);
+        await useCase(
+          tipoServico: tipoServico,
+          data: dataPlantao,
+          quantidade: 12.0,
+          valorHora: 125.0, // R$ 1.500 total / 12h
+          tipoPlantao: TipoPlantao.noturno,
+          origemPlantao: OrigemPlantao.troca,
+          observacoes: 'Troca/Cobertura com: Dr. João',
+        );
 
-      final captured = verify(() => mockRepository.registrar(captureAny())).captured;
-      final servico = captured.first as Servico;
+        final captured = verify(
+          () => mockRepository.registrar(captureAny()),
+        ).captured;
+        final servico = captured.first as Servico;
 
-      expect(servico.origemPlantao, OrigemPlantao.troca);
-      expect(servico.valorHora, 125.0);
-      expect(servico.valorBrutoPrevisto, 1500.0);
-      expect(servico.observacoes, 'Troca/Cobertura com: Dr. João');
-    });
+        expect(servico.origemPlantao, OrigemPlantao.troca);
+        expect(servico.valorHora, 125.0);
+        expect(servico.valorBrutoPrevisto, 1500.0);
+        expect(servico.observacoes, 'Troca/Cobertura com: Dr. João');
+      },
+    );
 
     test('deve serializar e desserializar origem_plantao em ServicoModel', () {
       final servico = Servico(

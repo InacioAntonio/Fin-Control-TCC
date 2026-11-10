@@ -15,23 +15,23 @@ import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
 
 final _despesaSchema = z.object({
-  'descricao': z.string('Informe a descrição da despesa').trim().min(
-        1,
-        'Informe a descrição da despesa',
-      ),
-  'valor': z.number('Informe o valor da despesa').positive(
-        'Informe um valor maior que zero',
-      ),
+  'descricao': z
+      .string('Informe a descrição da despesa')
+      .trim()
+      .min(1, 'Informe a descrição da despesa'),
+  'valor': z
+      .number('Informe o valor da despesa')
+      .positive('Informe um valor maior que zero'),
   'categoriaId': z.required<String>('Selecione uma categoria'),
 });
 
-class DespesaFormWidget extends ConsumerStatefulWidget {
+class DespesaFormSheet extends ConsumerStatefulWidget {
   final Despesa? despesa;
   final VoidCallback onSave;
   final List<CategoriaDespesa>? categorias;
   final FutureOr<dynamic> Function()? onDelete;
 
-  const DespesaFormWidget({
+  const DespesaFormSheet({
     super.key,
     this.despesa,
     required this.onSave,
@@ -42,10 +42,10 @@ class DespesaFormWidget extends ConsumerStatefulWidget {
   bool get isEditing => despesa != null;
 
   @override
-  ConsumerState<DespesaFormWidget> createState() => _DespesaFormWidgetState();
+  ConsumerState<DespesaFormSheet> createState() => _DespesaFormSheetState();
 }
 
-class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
+class _DespesaFormSheetState extends ConsumerState<DespesaFormSheet>
     with CategoriaResolverMixin {
   late final TextEditingController _descricaoCtrl;
   late final TextEditingController _valorCtrl;
@@ -88,7 +88,9 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
     super.dispose();
   }
 
-  List<CategoriaDespesa> _obterCategorias(List<CategoriaDespesa>? categoriasProvider) {
+  List<CategoriaDespesa> _obterCategorias(
+    List<CategoriaDespesa>? categoriasProvider,
+  ) {
     if (categoriasProvider != null && categoriasProvider.isNotEmpty) {
       return categoriasProvider;
     }
@@ -99,9 +101,7 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () {
       if (!mounted) return;
-      final cats = _obterCategorias(
-        ref.read(categoriasDespesaProvider).value,
-      );
+      final cats = _obterCategorias(ref.read(categoriasDespesaProvider).value);
       if (cats.isEmpty) return;
       final novoId = resolverCategoriaId(cats, _descricaoCtrl.text);
       if (novoId != null && novoId != _categoriaIdSelecionada) {
@@ -129,9 +129,9 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
 
     final idx = categorias.indexWhere((c) => c.id == _categoriaIdSelecionada);
     if (idx == -1) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Categoria não encontrada')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Categoria não encontrada')));
       return;
     }
 
@@ -158,11 +158,7 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
       if (mounted) navigator.pop();
     } catch (e) {
       if (mounted) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(mensagemAmigavel(e)),
-          ),
-        );
+        messenger.showSnackBar(SnackBar(content: Text(mensagemAmigavel(e))));
       }
     }
   }
@@ -187,9 +183,7 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
       }
     } catch (e) {
       if (mounted) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(mensagemAmigavel(e))),
-        );
+        messenger.showSnackBar(SnackBar(content: Text(mensagemAmigavel(e))));
       }
     }
   }
@@ -247,7 +241,8 @@ class _DespesaFormWidgetState extends ConsumerState<DespesaFormWidget>
           onPressed: () => _salvar(categorias),
           label: widget.isEditing ? 'Salvar' : 'Adicionar',
         ),
-        if (widget.isEditing && (widget.onDelete != null || widget.despesa != null)) ...[
+        if (widget.isEditing &&
+            (widget.onDelete != null || widget.despesa != null)) ...[
           const SizedBox(height: 12),
           FormDeleteButton(onPressed: _handleDelete),
         ],

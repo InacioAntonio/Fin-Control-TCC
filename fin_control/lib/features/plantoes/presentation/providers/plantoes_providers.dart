@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
@@ -6,7 +9,12 @@ import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart'
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_divergencias_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_pendentes_por_tipo_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_servicos_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/buscar_ultimos_plantoes_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/delete_tipo_servico_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/create_tipo_servico_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/update_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_usecase.dart';
 
 // =============================================================================
@@ -45,8 +53,8 @@ class TiposServicoNotifier extends AsyncNotifier<List<TipoServico>> {
 
 final tiposServicoProvider =
     AsyncNotifierProvider.autoDispose<TiposServicoNotifier, List<TipoServico>>(
-  TiposServicoNotifier.new,
-);
+      TiposServicoNotifier.new,
+    );
 
 // =============================================================================
 // 2. DIVERGÊNCIAS PROVIDER
@@ -123,14 +131,15 @@ class DivergenciasNotifier extends AsyncNotifier<DivergenciasState> {
         ? todas
         : todas.where((s) {
             final matchNome = s.tipo.nome.toLowerCase().contains(q);
-            final matchLocal =
-                s.tipo.local?.toLowerCase().contains(q) ?? false;
+            final matchLocal = s.tipo.local?.toLowerCase().contains(q) ?? false;
             final matchNf = s.notaFiscal?.toLowerCase().contains(q) ?? false;
             return matchNome || matchLocal || matchNf;
           }).toList();
 
-    final total =
-        filtradas.fold<double>(0, (sum, s) => sum + s.diferenca.abs());
+    final total = filtradas.fold<double>(
+      0,
+      (sum, s) => sum + s.diferenca.abs(),
+    );
 
     return DivergenciasState(
       todas: todas,
@@ -143,8 +152,8 @@ class DivergenciasNotifier extends AsyncNotifier<DivergenciasState> {
 
 final divergenciasProvider =
     AsyncNotifierProvider.autoDispose<DivergenciasNotifier, DivergenciasState>(
-  DivergenciasNotifier.new,
-);
+      DivergenciasNotifier.new,
+    );
 
 // =============================================================================
 // 3. PLANTÕES PENDENTES / HISTÓRICO PROVIDER
@@ -173,15 +182,15 @@ class PlantoesPendentesState {
     return PlantoesPendentesState(
       todos: todos ?? this.todos,
       filtrados: filtrados ?? this.filtrados,
-      filtroStatus:
-          clearFiltroStatus ? null : (filtroStatus ?? this.filtroStatus),
+      filtroStatus: clearFiltroStatus
+          ? null
+          : (filtroStatus ?? this.filtroStatus),
       busca: busca ?? this.busca,
     );
   }
 }
 
-class PlantoesPendentesNotifier
-    extends AsyncNotifier<PlantoesPendentesState> {
+class PlantoesPendentesNotifier extends AsyncNotifier<PlantoesPendentesState> {
   PlantoesPendentesNotifier(this.tipoServicoId);
 
   final String? tipoServicoId;
@@ -218,9 +227,7 @@ class PlantoesPendentesNotifier
     _filtroStatus = status;
     final current = state.value;
     if (current != null) {
-      state = AsyncData(
-        _aplicarFiltros(current.todos, _filtroStatus, _busca),
-      );
+      state = AsyncData(_aplicarFiltros(current.todos, _filtroStatus, _busca));
     }
   }
 
@@ -228,9 +235,7 @@ class PlantoesPendentesNotifier
     _busca = busca;
     final current = state.value;
     if (current != null) {
-      state = AsyncData(
-        _aplicarFiltros(current.todos, _filtroStatus, _busca),
-      );
+      state = AsyncData(_aplicarFiltros(current.todos, _filtroStatus, _busca));
     }
   }
 
@@ -268,7 +273,158 @@ class PlantoesPendentesNotifier
   }
 }
 
-final plantoesPendentesProvider = AsyncNotifierProvider.autoDispose.family<
-    PlantoesPendentesNotifier, PlantoesPendentesState, String?>(
-  (tipoServicoId) => PlantoesPendentesNotifier(tipoServicoId),
-);
+final plantoesPendentesProvider = AsyncNotifierProvider.autoDispose
+    .family<PlantoesPendentesNotifier, PlantoesPendentesState, String?>(
+      (tipoServicoId) => PlantoesPendentesNotifier(tipoServicoId),
+    );
+
+// =============================================================================
+// 4. ÚLTIMOS PLANTÕES (HOME) PROVIDER
+// =============================================================================
+
+class UltimosPlantoesNotifier extends AsyncNotifier<List<Servico>> {
+  @override
+  Future<List<Servico>> build() => _carregar();
+
+  Future<List<Servico>> _carregar() async {
+    final usuario = await getIt<GetUsuarioAtualUseCase>()();
+    if (usuario == null) {
+      throw Exception('Usuário não autenticado.');
+    }
+    return getIt<BuscarUltimosPlantoesUseCase>()(usuario.id, limite: 5);
+  }
+
+  Future<void> recarregar() async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() => _carregar());
+  }
+}
+
+final ultimosPlantoesProvider =
+    AsyncNotifierProvider.autoDispose<UltimosPlantoesNotifier, List<Servico>>(
+      UltimosPlantoesNotifier.new,
+    );
+
+// =============================================================================
+// 5. AÇÕES (MUTAÇÕES) — loading/erro vivem no AsyncValue, nunca no widget
+// =============================================================================
+
+/// Registrar plantão. Sucesso invalida os providers financeiros dependentes.
+class RegistrarPlantaoNotifier extends AsyncNotifier<void> {
+  @override
+  FutureOr<void> build() {}
+
+  Future<void> registrar({
+    required TipoServico tipoServico,
+    required DateTime data,
+    required double quantidade,
+    required double valorHora,
+    TipoPlantao? tipoPlantao,
+    OrigemPlantao? origemPlantao,
+    int percentualDesconto = 0,
+    String? observacoes,
+  }) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(
+      () => getIt<RegistrarPlantaoUseCase>()(
+        tipoServico: tipoServico,
+        data: data,
+        quantidade: quantidade,
+        valorHora: valorHora,
+        tipoPlantao: tipoPlantao,
+        origemPlantao: origemPlantao,
+        percentualDesconto: percentualDesconto,
+        observacoes: observacoes,
+      ),
+    );
+    if (!state.hasError) notificarMutacaoFinanceiraRef(ref);
+  }
+}
+
+final registrarPlantaoProvider =
+    AsyncNotifierProvider.autoDispose<RegistrarPlantaoNotifier, void>(
+      RegistrarPlantaoNotifier.new,
+    );
+
+/// Confirmar recebimento. O estado de dados carrega o novo [StatusServico]
+/// (null = ocioso) para a UI escolher a mensagem.
+class ConfirmarRecebimentoNotifier extends AsyncNotifier<StatusServico?> {
+  @override
+  FutureOr<StatusServico?> build() => null;
+
+  Future<void> confirmar({
+    required Servico servico,
+    required double valorRecebido,
+    required double glosa,
+    String? observacoes,
+    String? notaFiscal,
+    DateTime? mesCompetencia,
+  }) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard<StatusServico?>(
+      () => getIt<ConfirmarRecebimentoUseCase>()(
+        servico: servico,
+        valorRecebido: valorRecebido,
+        glosa: glosa,
+        observacoes: observacoes,
+        notaFiscal: notaFiscal,
+        mesCompetencia: mesCompetencia,
+      ),
+    );
+    if (!state.hasError) notificarMutacaoFinanceiraRef(ref);
+  }
+}
+
+final confirmarRecebimentoProvider =
+    AsyncNotifierProvider.autoDispose<
+      ConfirmarRecebimentoNotifier,
+      StatusServico?
+    >(ConfirmarRecebimentoNotifier.new);
+
+/// Criar/editar tipo de serviço (hospital/vínculo).
+class TipoServicoSaveNotifier extends AsyncNotifier<void> {
+  @override
+  FutureOr<void> build() {}
+
+  Future<void> salvar({
+    TipoServico? existente,
+    required String nome,
+    String? local,
+    required double valorServico,
+    required double valorDesconto,
+  }) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      if (existente != null) {
+        await getIt<UpdateTipoServicoUseCase>()(
+          TipoServico(
+            id: existente.id,
+            usuarioId: existente.usuarioId,
+            nome: nome,
+            local: local,
+            valorServico: valorServico,
+            valorDesconto: valorDesconto,
+          ),
+        );
+        return;
+      }
+      final usuario = await getIt<GetUsuarioAtualUseCase>()();
+      if (usuario == null) throw StateError('Usuário não autenticado');
+      await getIt<CreateTipoServicoUseCase>()(
+        TipoServico(
+          id: '',
+          usuarioId: usuario.id,
+          nome: nome,
+          local: local,
+          valorServico: valorServico,
+          valorDesconto: valorDesconto,
+        ),
+      );
+    });
+  }
+}
+
+final tipoServicoSaveProvider =
+    AsyncNotifierProvider.autoDispose<TipoServicoSaveNotifier, void>(
+      TipoServicoSaveNotifier.new,
+    );

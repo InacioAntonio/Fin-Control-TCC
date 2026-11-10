@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/features/auth/domain/entities/usuario.dart';
 import 'package:fin_control/features/auth/domain/usecases/sign_in_usecase.dart';
-import 'package:fin_control/features/auth/presentation/widgets/login_form.dart';
+import 'package:fin_control/core/reactive/retry_policy.dart';
+import 'package:fin_control/features/auth/presentation/pages/login_page.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -21,9 +23,10 @@ void main() {
 
   tearDown(() async => getIt.reset());
 
-  Widget app() => const MaterialApp(
-        home: Scaffold(body: SingleChildScrollView(child: LoginForm())),
-      );
+  Widget app() => const ProviderScope(
+    retry: semRetryAutomatico,
+    child: MaterialApp(home: LoginPage()),
+  );
 
   Finder entrar() => find.text('Entrar');
 
@@ -37,30 +40,32 @@ void main() {
   }
 
   When<Future<Usuario>> stubSignIn() => when(
-        () => mockSignIn(
-          email: any(named: 'email'),
-          senha: any(named: 'senha'),
-        ),
-      );
+    () => mockSignIn(
+      email: any(named: 'email'),
+      senha: any(named: 'senha'),
+    ),
+  );
 
   void verifyNenhumLogin() => verifyNever(
-        () => mockSignIn(
-          email: any(named: 'email'),
-          senha: any(named: 'senha'),
-        ),
-      );
+    () => mockSignIn(
+      email: any(named: 'email'),
+      senha: any(named: 'senha'),
+    ),
+  );
 
   group('LoginForm - validação por campo', () {
-    testWidgets('campos vazios mostram erro em cada campo e não chamam o login',
-        (t) async {
-      await t.pumpWidget(app());
-      await t.tap(entrar());
-      await t.pump();
+    testWidgets(
+      'campos vazios mostram erro em cada campo e não chamam o login',
+      (t) async {
+        await t.pumpWidget(app());
+        await t.tap(entrar());
+        await t.pump();
 
-      expect(find.text('Informe o seu e-mail'), findsOneWidget);
-      expect(find.text('Informe a sua senha'), findsOneWidget);
-      verifyNenhumLogin();
-    });
+        expect(find.text('Informe o seu e-mail'), findsOneWidget);
+        expect(find.text('Informe a sua senha'), findsOneWidget);
+        verifyNenhumLogin();
+      },
+    );
 
     testWidgets('e-mail inválido mostra apenas o erro de e-mail', (t) async {
       await t.pumpWidget(app());
@@ -102,15 +107,17 @@ void main() {
 
       await t.tap(find.byType(CircularProgressIndicator));
       await t.pump();
-      verify(() => mockSignIn(email: 'medico@test.com', senha: '123456'))
-          .called(1);
+      verify(
+        () => mockSignIn(email: 'medico@test.com', senha: '123456'),
+      ).called(1);
 
       completer.completeError(Exception('falhou'));
       await t.pumpAndSettle();
     });
 
-    testWidgets('erro: mensagem amigável, botão volta, sem exceção crua',
-        (t) async {
+    testWidgets('erro: mensagem amigável, botão volta, sem exceção crua', (
+      t,
+    ) async {
       stubSignIn().thenThrow(Exception('Credenciais recusadas pelo servidor'));
 
       await t.pumpWidget(app());
@@ -122,12 +129,14 @@ void main() {
       expect(find.textContaining('Exception:'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(entrar(), findsOneWidget);
-      verify(() => mockSignIn(email: 'medico@test.com', senha: '123456'))
-          .called(1);
+      verify(
+        () => mockSignIn(email: 'medico@test.com', senha: '123456'),
+      ).called(1);
     });
 
-    testWidgets('erro desconhecido usa mensagem genérica em português',
-        (t) async {
+    testWidgets('erro desconhecido usa mensagem genérica em português', (
+      t,
+    ) async {
       stubSignIn().thenThrow(ArgumentError('detalhe interno'));
 
       await t.pumpWidget(app());
@@ -135,8 +144,10 @@ void main() {
       await t.tap(entrar());
       await t.pumpAndSettle();
 
-      expect(find.text('Ocorreu um erro inesperado. Tente novamente.'),
-          findsOneWidget);
+      expect(
+        find.text('Ocorreu um erro inesperado. Tente novamente.'),
+        findsOneWidget,
+      );
       expect(find.textContaining('detalhe interno'), findsNothing);
     });
   });

@@ -1,15 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
 import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
-import 'package:fin_control/features/plantoes/presentation/widgets/tipo_servico_form.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/tipo_servico_sheet.dart';
 import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
@@ -19,12 +20,12 @@ final _plantaoSchema = z.object({
   'tipoServico': z.required<TipoServico>(
     'Selecione um hospital ou local de trabalho',
   ),
-  'quantidade': z.number('Informe a duração do plantão').positive(
-    'A duração do plantão deve ser maior que zero (ex: 12h)',
-  ),
-  'valor': z.number('Preencha o valor do plantão').positive(
-    'Preencha o valor do plantão (total ou por hora)',
-  ),
+  'quantidade': z
+      .number('Informe a duração do plantão')
+      .positive('A duração do plantão deve ser maior que zero (ex: 12h)'),
+  'valor': z
+      .number('Preencha o valor do plantão')
+      .positive('Preencha o valor do plantão (total ou por hora)'),
 });
 
 class RegistrarPlantaoSheet extends ConsumerStatefulWidget {
@@ -38,7 +39,6 @@ class RegistrarPlantaoSheet extends ConsumerStatefulWidget {
 }
 
 class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
-  final _registrarPlantao = getIt<RegistrarPlantaoUseCase>();
   late final TextEditingController _valorTotalCtrl;
   late final TextEditingController _valorHoraCtrl;
   late final TextEditingController _quantidadeCtrl;
@@ -48,7 +48,6 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
   TipoPlantao? _tipoPlantao;
   OrigemPlantao _origemPlantao = OrigemPlantao.fixo;
   TipoServico? _tipoSelecionado;
-  bool _isSaving = false;
   Map<String, String> _errors = {};
 
   void _clearError(String field) {
@@ -116,7 +115,7 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
   void _abrirCadastroServico() {
     context.showAppBottomSheet<void>(
       title: 'Novo Serviço',
-      child: TipoServicoForm(
+      child: TipoServicoSheet(
         onSave: () {
           ref.invalidate(tiposServicoProvider);
           notificarMutacaoFinanceira(ref);
@@ -193,26 +192,34 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
       observacoesFinais = obsTexto;
     }
 
-    setState(() => _isSaving = true);
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    try {
-      await _registrarPlantao(
-        tipoServico: tipoServico,
-        data: _dataSelecionada,
-        quantidade: quantidade,
-        valorHora: valorHora,
-        tipoPlantao: _tipoPlantao,
-        origemPlantao: _origemPlantao,
-        percentualDesconto: tipoServico.valorDesconto.round(),
-        observacoes: observacoesFinais,
-      );
+    unawaited(
+      ref
+          .read(registrarPlantaoProvider.notifier)
+          .registrar(
+            tipoServico: tipoServico,
+            data: _dataSelecionada,
+            quantidade: quantidade,
+            valorHora: valorHora,
+            tipoPlantao: _tipoPlantao,
+            origemPlantao: _origemPlantao,
+            percentualDesconto: tipoServico.valorDesconto.round(),
+            observacoes: observacoesFinais,
+          ),
+    );
+  }
 
-      notificarMutacaoFinanceira(ref);
-      widget.onSalvo?.call();
-
-      if (mounted) {
-        navigator.pop();
+  @override
+  Widget build(BuildContext context) {
+    final isSaving = ref.watch(registrarPlantaoProvider).isLoading;
+    ref.listen(registrarPlantaoProvider, (prev, next) {
+      final messenger = ScaffoldMessenger.of(context);
+      if (next is AsyncError) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(mensagemAmigavel(next.error))),
+        );
+      } else if (prev is AsyncLoading && next is AsyncData) {
+        widget.onSalvo?.call();
+        Navigator.of(context).pop();
         messenger.showSnackBar(
           const SnackBar(
             content: Text('Plantão registrado com sucesso!'),
@@ -220,21 +227,7 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
           ),
         );
       }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _isSaving = false);
-        messenger.showSnackBar(
-          const SnackBar(
-            content:
-                Text('Não foi possível registrar o plantão. Tente novamente.'),
-          ),
-        );
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+    });
     final tiposAsync = widget.tipoServico == null
         ? ref.watch(tiposServicoProvider)
         : null;
@@ -254,7 +247,8 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
               tiposDisponiveis: const [],
               onChanged: _noop,
               errorMessage: 'Erro ao carregar hospitais.',
-              onRetry: () => ref.read(tiposServicoProvider.notifier).recarregar(),
+              onRetry: () =>
+                  ref.read(tiposServicoProvider.notifier).recarregar(),
             ),
             data: (tipos) => PlantaoTipoServicoDropdown(
               value: _tipoSelecionado,
@@ -269,8 +263,8 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
                     final horas = parseMoeda(_quantidadeCtrl.text);
                     final duracao = horas > 0 ? horas : 12.0;
                     _valorHoraCtrl.text = v.valorServico.toStringAsFixed(2);
-                    _valorTotalCtrl.text =
-                        (v.valorServico * duracao).toStringAsFixed(2);
+                    _valorTotalCtrl.text = (v.valorServico * duracao)
+                        .toStringAsFixed(2);
                   }
                 });
               },
@@ -368,7 +362,7 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
           ),
         ),
         const SizedBox(height: 24),
-        PlantaoSalvarButton(isSaving: _isSaving, onPressed: _salvar),
+        PlantaoSalvarButton(isSaving: isSaving, onPressed: _salvar),
         const SizedBox(height: 16),
       ],
     );

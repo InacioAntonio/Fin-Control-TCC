@@ -10,7 +10,8 @@ class ContestarDivergenciaSheet extends StatefulWidget {
   const ContestarDivergenciaSheet({super.key, required this.servico});
 
   @override
-  State<ContestarDivergenciaSheet> createState() => _ContestarDivergenciaSheetState();
+  State<ContestarDivergenciaSheet> createState() =>
+      _ContestarDivergenciaSheetState();
 }
 
 class _ContestarDivergenciaSheetState extends State<ContestarDivergenciaSheet> {
@@ -18,13 +19,18 @@ class _ContestarDivergenciaSheetState extends State<ContestarDivergenciaSheet> {
   final _dateFmt = DateFormat("dd 'de' MMM, yyyy", 'pt_BR');
 
   @override
-  void dispose() { _textCtrl.dispose(); super.dispose(); }
+  void dispose() {
+    _textCtrl.dispose();
+    super.dispose();
+  }
 
   void _enviar() {
     final motivo = _textCtrl.text.trim();
     if (motivo.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Por favor, descreva o motivo da contestação.')),
+        const SnackBar(
+          content: Text('Por favor, descreva o motivo da contestação.'),
+        ),
       );
       return;
     }
@@ -76,12 +82,16 @@ class _ContestarDivergenciaSheetState extends State<ContestarDivergenciaSheet> {
           const SizedBox(height: 20),
           Text(
             'Contestar Divergência',
-            style: AppTypography.headlineSm.copyWith(fontWeight: FontWeight.bold),
+            style: AppTypography.headlineSm.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             '${s.tipo.nome} — ${_dateFmt.format(s.data)}',
-            style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
+            style: AppTypography.body.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -89,8 +99,10 @@ class _ContestarDivergenciaSheetState extends State<ContestarDivergenciaSheet> {
             maxLines: 3,
             decoration: const InputDecoration(
               labelText: 'Motivo da contestação',
-              hintText: 'Ex: Plantão de 12h noturno em 14/05 não foi computado integralmente...',
-              helperText: 'Descreva a discrepância para auditoria com o setor financeiro do hospital',
+              hintText:
+                  'Ex: Plantão de 12h noturno em 14/05 não foi computado integralmente...',
+              helperText:
+                  'Descreva a discrepância para auditoria com o setor financeiro do hospital',
             ),
           ),
           const SizedBox(height: 20),

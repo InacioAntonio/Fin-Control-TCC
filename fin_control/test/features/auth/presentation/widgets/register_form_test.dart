@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/features/auth/domain/entities/usuario.dart';
 import 'package:fin_control/features/auth/domain/usecases/sign_up_usecase.dart';
+import 'package:fin_control/core/reactive/retry_policy.dart';
+import 'package:fin_control/features/auth/presentation/pages/register_page.dart';
 import 'package:fin_control/features/auth/presentation/widgets/register_form.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -24,22 +27,21 @@ void main() {
   tearDown(() async => getIt.reset());
 
   /// Abre o formulário numa rota empilhada, para validar o `pop` após sucesso.
-  Widget app() => MaterialApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const Scaffold(
-                    body: SingleChildScrollView(child: RegisterForm()),
-                  ),
-                ),
-              ),
-              child: const Text('abrir'),
+  Widget app() => ProviderScope(
+    retry: semRetryAutomatico,
+    child: MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const RegisterPage()),
             ),
+            child: const Text('abrir'),
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   Future<void> abrir(WidgetTester t) async {
     await t.pumpWidget(app());
@@ -67,43 +69,48 @@ void main() {
   }
 
   When<Future<Usuario>> stubSignUp() => when(
-        () => mockSignUp(
-          email: any(named: 'email'),
-          senha: any(named: 'senha'),
-          nome: any(named: 'nome'),
-        ),
-      );
+    () => mockSignUp(
+      email: any(named: 'email'),
+      senha: any(named: 'senha'),
+      nome: any(named: 'nome'),
+    ),
+  );
 
   void verifyNenhumCadastro() => verifyNever(
-        () => mockSignUp(
-          email: any(named: 'email'),
-          senha: any(named: 'senha'),
-          nome: any(named: 'nome'),
-        ),
-      );
+    () => mockSignUp(
+      email: any(named: 'email'),
+      senha: any(named: 'senha'),
+      nome: any(named: 'nome'),
+    ),
+  );
 
   group('RegisterForm - validação por campo', () {
-    testWidgets('campos vazios mostram erro em cada campo e não cadastram',
-        (t) async {
+    testWidgets('campos vazios mostram erro em cada campo e não cadastram', (
+      t,
+    ) async {
       await abrir(t);
       await cadastrar(t);
       await t.pump();
 
       expect(find.text('Informe seu nome completo'), findsOneWidget);
       expect(find.text('Informe o seu e-mail'), findsOneWidget);
-      expect(find.text('A senha deve ter pelo menos 6 caracteres'),
-          findsOneWidget);
+      expect(
+        find.text('A senha deve ter pelo menos 6 caracteres'),
+        findsOneWidget,
+      );
       expect(find.text('Confirme sua senha'), findsOneWidget);
       verifyNenhumCadastro();
     });
 
     testWidgets('senhas diferentes mostram erro na confirmação', (t) async {
       await abrir(t);
-      await preencher(t,
-          nome: 'Dra. Ana',
-          email: 'ana@test.com',
-          senha: '123456',
-          confirma: '654321');
+      await preencher(
+        t,
+        nome: 'Dra. Ana',
+        email: 'ana@test.com',
+        senha: '123456',
+        confirma: '654321',
+      );
       await cadastrar(t);
       await t.pump();
 
@@ -130,11 +137,13 @@ void main() {
       stubSignUp().thenAnswer((_) => completer.future);
 
       await abrir(t);
-      await preencher(t,
-          nome: 'Dra. Ana',
-          email: 'ana@test.com',
-          senha: '123456',
-          confirma: '123456');
+      await preencher(
+        t,
+        nome: 'Dra. Ana',
+        email: 'ana@test.com',
+        senha: '123456',
+        confirma: '123456',
+      );
       await cadastrar(t);
       await t.pump();
 
@@ -143,48 +152,58 @@ void main() {
 
       await t.tap(find.byType(CircularProgressIndicator));
       await t.pump();
-      verify(() => mockSignUp(
-            email: 'ana@test.com',
-            senha: '123456',
-            nome: 'Dra. Ana',
-          )).called(1);
+      verify(
+        () => mockSignUp(
+          email: 'ana@test.com',
+          senha: '123456',
+          nome: 'Dra. Ana',
+        ),
+      ).called(1);
 
       completer.complete(ana);
       await t.pumpAndSettle();
     });
 
-    testWidgets('sucesso: cadastra com dados aparados e fecha a tela',
-        (t) async {
+    testWidgets('sucesso: cadastra com dados aparados e fecha a tela', (
+      t,
+    ) async {
       stubSignUp().thenAnswer((_) async => ana);
 
       await abrir(t);
-      await preencher(t,
-          nome: '  Dra. Ana ',
-          email: ' ana@test.com ',
-          senha: '123456',
-          confirma: '123456');
+      await preencher(
+        t,
+        nome: '  Dra. Ana ',
+        email: ' ana@test.com ',
+        senha: '123456',
+        confirma: '123456',
+      );
       await cadastrar(t);
       await t.pumpAndSettle();
 
-      verify(() => mockSignUp(
-            email: 'ana@test.com',
-            senha: '123456',
-            nome: 'Dra. Ana',
-          )).called(1);
+      verify(
+        () => mockSignUp(
+          email: 'ana@test.com',
+          senha: '123456',
+          nome: 'Dra. Ana',
+        ),
+      ).called(1);
       expect(find.byType(RegisterForm), findsNothing);
       expect(find.text('abrir'), findsOneWidget);
     });
 
-    testWidgets('erro: mensagem amigável, tela permanece e botão volta',
-        (t) async {
+    testWidgets('erro: mensagem amigável, tela permanece e botão volta', (
+      t,
+    ) async {
       stubSignUp().thenThrow(Exception('E-mail já cadastrado'));
 
       await abrir(t);
-      await preencher(t,
-          nome: 'Dra. Ana',
-          email: 'ana@test.com',
-          senha: '123456',
-          confirma: '123456');
+      await preencher(
+        t,
+        nome: 'Dra. Ana',
+        email: 'ana@test.com',
+        senha: '123456',
+        confirma: '123456',
+      );
       await cadastrar(t);
       await t.pumpAndSettle();
 

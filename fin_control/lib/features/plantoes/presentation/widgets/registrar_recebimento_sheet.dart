@@ -1,11 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fin_control/core/di/injection.dart';
-import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
+import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
+import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart'
     show CalcularStatusRecebimentoUseCase, ResultadoCalculoStatus;
 import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_form_fields.dart';
@@ -14,7 +15,9 @@ import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_i
 import 'package:fin_control/core/helpers/moeda_parser.dart';
 
 final _recebimentoSchema = z.object({
-  'valor': z.number().positive('Informe um valor recebido válido maior que zero'),
+  'valor': z.number().positive(
+    'Informe um valor recebido válido maior que zero',
+  ),
 });
 
 class RegistrarRecebimentoSheet extends ConsumerStatefulWidget {
@@ -37,9 +40,7 @@ class _RegistrarRecebimentoSheetState
   final _glosaCtrl = TextEditingController();
   final _obsCtrl = TextEditingController();
   final _nfCtrl = TextEditingController();
-  final _confirmarRecebimento = getIt<ConfirmarRecebimentoUseCase>();
   static const _calcularStatus = CalcularStatusRecebimentoUseCase();
-  bool _isSaving = false;
   ResultadoCalculoStatus? _previewStatus;
   DateTime? _mesCompetencia;
   Map<String, String> _errors = {};
@@ -87,36 +88,48 @@ class _RegistrarRecebimentoSheetState
         _errors = validation.errors;
       });
       final firstMsg = validation.errors.values.first;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(firstMsg)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(firstMsg)));
       return;
     }
 
-    setState(() => _isSaving = true);
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    try {
-      final novoStatus = await _confirmarRecebimento(
-        servico: widget.servico,
-        valorRecebido: valor,
-        glosa: parseMoeda(_glosaCtrl.text),
-        observacoes: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
-        notaFiscal: _nfCtrl.text.trim().isEmpty ? null : _nfCtrl.text.trim(),
-        mesCompetencia: _mesCompetencia,
-      );
-      final (bg, msg) = novoStatus == StatusServico.pagoParcial
-          ? (
-              AppColors.pagoParcialBg,
-              'Pagamento parcial registrado — verifique glosa',
-            )
-          : (AppColors.pagoBg, 'Recebimento confirmado ✓');
+    unawaited(
+      ref
+          .read(confirmarRecebimentoProvider.notifier)
+          .confirmar(
+            servico: widget.servico,
+            valorRecebido: valor,
+            glosa: parseMoeda(_glosaCtrl.text),
+            observacoes: _obsCtrl.text.trim().isEmpty
+                ? null
+                : _obsCtrl.text.trim(),
+            notaFiscal: _nfCtrl.text.trim().isEmpty
+                ? null
+                : _nfCtrl.text.trim(),
+            mesCompetencia: _mesCompetencia,
+          ),
+    );
+  }
 
-      notificarMutacaoFinanceira(ref);
-      widget.onConfirmado();
-
-      if (mounted) {
-        navigator.pop();
+  @override
+  Widget build(BuildContext context) {
+    final isSaving = ref.watch(confirmarRecebimentoProvider).isLoading;
+    ref.listen(confirmarRecebimentoProvider, (prev, next) {
+      final messenger = ScaffoldMessenger.of(context);
+      if (next is AsyncError) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(mensagemAmigavel(next.error!))),
+        );
+      } else if (prev is AsyncLoading && next is AsyncData) {
+        final (bg, msg) = next.value == StatusServico.pagoParcial
+            ? (
+                AppColors.pagoParcialBg,
+                'Pagamento parcial registrado — verifique glosa',
+              )
+            : (AppColors.pagoBg, 'Recebimento confirmado ✓');
+        widget.onConfirmado();
+        Navigator.of(context).pop();
         messenger.showSnackBar(
           SnackBar(
             backgroundColor: bg,
@@ -127,22 +140,7 @@ class _RegistrarRecebimentoSheetState
           ),
         );
       }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _isSaving = false);
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Não foi possível confirmar o recebimento. Tente novamente.',
-            ),
-          ),
-        );
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+    });
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,10 +176,7 @@ class _RegistrarRecebimentoSheetState
         if (_previewStatus != null)
           RecebimentoFeedbackCard(status: _previewStatus!),
         const SizedBox(height: 20),
-        BotaoConfirmarWidget(
-          isSaving: _isSaving,
-          onPressed: _confirmar,
-        ),
+        BotaoConfirmarWidget(isSaving: isSaving, onPressed: _confirmar),
       ],
     );
   }

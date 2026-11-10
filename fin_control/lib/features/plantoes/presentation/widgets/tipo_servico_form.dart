@@ -1,25 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/create_tipo_servico_usecase.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/update_tipo_servico_usecase.dart';
-import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
 
 final _tipoServicoSchema = z.object({
-  'nome': z.string().trim().min(1, 'Informe o nome do vínculo ou especialidade'),
-  'valor': z.number().positive('Informe um valor por hora válido maior que zero'),
+  'nome': z.string().trim().min(
+    1,
+    'Informe o nome do vínculo ou especialidade',
+  ),
+  'valor': z.number().positive(
+    'Informe um valor por hora válido maior que zero',
+  ),
 });
 
+/// Formulário puro: valida localmente e delega o envio via [onSubmit].
 class TipoServicoForm extends StatefulWidget {
   final TipoServico? tipoServico;
-  final VoidCallback onSave;
+  final bool isSaving;
+  final void Function(
+    String nome,
+    String? local,
+    double valorServico,
+    double valorDesconto,
+  )
+  onSubmit;
 
-  const TipoServicoForm({super.key, this.tipoServico, required this.onSave});
+  const TipoServicoForm({
+    super.key,
+    this.tipoServico,
+    required this.onSubmit,
+    this.isSaving = false,
+  });
 
   bool get isEditing => tipoServico != null;
 
@@ -27,17 +41,12 @@ class TipoServicoForm extends StatefulWidget {
   State<TipoServicoForm> createState() => _TipoServicoFormState();
 }
 
-class _TipoServicoFormState extends State<TipoServicoForm>
-    with AuthenticatedUserMixin {
+class _TipoServicoFormState extends State<TipoServicoForm> {
   late final TextEditingController _nomeCtrl;
   late final TextEditingController _localCtrl;
   late final TextEditingController _valorCtrl;
   late final TextEditingController _descontoCtrl;
 
-  final _createTipoServico = getIt<CreateTipoServicoUseCase>();
-  final _updateTipoServico = getIt<UpdateTipoServicoUseCase>();
-
-  bool _isSaving = false;
   Map<String, String> _errors = {};
 
   @override
@@ -73,12 +82,15 @@ class _TipoServicoFormState extends State<TipoServicoForm>
     }
   }
 
-  Future<void> _save() async {
+  void _save() {
+    if (widget.isSaving) return;
     final nome = _nomeCtrl.text.trim();
     final localText = _localCtrl.text.trim();
     final local = localText.isEmpty ? null : localText;
     final valorServico = parseMoeda(_valorCtrl.text);
-    final valorDesconto = _descontoCtrl.text.trim().isEmpty ? 0.0 : parseMoeda(_descontoCtrl.text);
+    final valorDesconto = _descontoCtrl.text.trim().isEmpty
+        ? 0.0
+        : parseMoeda(_descontoCtrl.text);
 
     final validation = _tipoServicoSchema.safeParse({
       'nome': _nomeCtrl.text,
@@ -91,60 +103,14 @@ class _TipoServicoFormState extends State<TipoServicoForm>
       });
       final firstMsg = validation.errors.values.first;
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(firstMsg)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(firstMsg)));
       }
       return;
     }
 
-    setState(() => _isSaving = true);
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-
-    try {
-      final tipo = widget.tipoServico;
-      if (widget.isEditing && tipo != null) {
-        await _updateTipoServico(
-          TipoServico(
-            id: tipo.id,
-            usuarioId: tipo.usuarioId,
-            nome: nome,
-            local: local,
-            valorServico: valorServico,
-            valorDesconto: valorDesconto,
-          ),
-        );
-      } else {
-        final userId = await getUserId();
-        await _createTipoServico(
-          TipoServico(
-            id: '',
-            usuarioId: userId,
-            nome: nome,
-            local: local,
-            valorServico: valorServico,
-            valorDesconto: valorDesconto,
-          ),
-        );
-      }
-      widget.onSave();
-      if (mounted) {
-        navigator.pop();
-      }
-    } catch (_) {
-      if (mounted) {
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Não foi possível salvar o serviço. Tente novamente.'),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
-    }
+    widget.onSubmit(nome, local, valorServico, valorDesconto);
   }
 
   @override
@@ -198,7 +164,7 @@ class _TipoServicoFormState extends State<TipoServicoForm>
         ),
         const SizedBox(height: 24),
         FormSaveButton(
-          isSaving: _isSaving,
+          isSaving: widget.isSaving,
           onPressed: _save,
           label: widget.isEditing ? 'Salvar Alterações' : 'Cadastrar Serviço',
         ),

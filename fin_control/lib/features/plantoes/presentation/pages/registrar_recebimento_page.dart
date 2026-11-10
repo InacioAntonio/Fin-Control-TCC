@@ -1,12 +1,10 @@
 import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fin_control/core/di/injection.dart';
-import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
+import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart'
     show CalcularStatusRecebimentoUseCase, ResultadoCalculoStatus;
 import 'package:fin_control/core/helpers/moeda_parser.dart';
@@ -25,13 +23,11 @@ class RegistrarRecebimentoPage extends ConsumerStatefulWidget {
 
 class _RegistrarRecebimentoPageState
     extends ConsumerState<RegistrarRecebimentoPage> {
-  final _confirmar = getIt<ConfirmarRecebimentoUseCase>();
-  final _calcular = getIt<CalcularStatusRecebimentoUseCase>();
+  static const _calcular = CalcularStatusRecebimentoUseCase();
   final _valorCtrl = TextEditingController();
   final _glosaCtrl = TextEditingController();
   final _obsCtrl = TextEditingController();
   final _nfCtrl = TextEditingController();
-  bool _isSaving = false;
   ResultadoCalculoStatus? _previewStatus;
   DateTime? _mesCompetencia;
 
@@ -60,7 +56,7 @@ class _RegistrarRecebimentoPageState
     });
   }
 
-  Future<void> _confirmarRecebimento() async {
+  void _confirmarRecebimento() {
     final valor = parseMoeda(_valorCtrl.text);
     if (valor <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -68,57 +64,59 @@ class _RegistrarRecebimentoPageState
       );
       return;
     }
-    setState(() => _isSaving = true);
-    try {
-      final status = await _confirmar(
-        servico: widget.servico,
-        valorRecebido: valor,
-        glosa: parseMoeda(_glosaCtrl.text),
-        observacoes:
-            _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
-        notaFiscal: _nfCtrl.text.trim().isEmpty ? null : _nfCtrl.text.trim(),
-        mesCompetencia: _mesCompetencia,
-      );
-
-      notificarMutacaoFinanceira(ref);
-
-      if (!mounted) return;
-      final (msg, bg, textColor) = switch (status) {
-        StatusServico.pago => (
-            'Pagamento correto ✓',
-            AppColors.pagoBg,
-            AppColors.pagoText
-          ),
-        StatusServico.pagoParcial => (
-            'Divergência registrada — verifique glosa',
-            AppColors.pagoParcialBg,
-            AppColors.pagoParcialText
-          ),
-        _ => (
-            'Recebimento registrado',
-            AppColors.surfaceContainerHigh,
-            AppColors.onSurface
-          ),
-      };
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: bg,
-          content: Text(msg, style: TextStyle(color: textColor)),
-        ),
-      );
-      Navigator.pop(context);
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isSaving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(mensagemAmigavel(e))),
+    ref
+        .read(confirmarRecebimentoProvider.notifier)
+        .confirmar(
+          servico: widget.servico,
+          valorRecebido: valor,
+          glosa: parseMoeda(_glosaCtrl.text),
+          observacoes: _obsCtrl.text.trim().isEmpty
+              ? null
+              : _obsCtrl.text.trim(),
+          notaFiscal: _nfCtrl.text.trim().isEmpty ? null : _nfCtrl.text.trim(),
+          mesCompetencia: _mesCompetencia,
         );
-      }
-    }
+  }
+
+  void _aoConcluir(StatusServico? status) {
+    final (msg, bg, textColor) = switch (status) {
+      StatusServico.pago => (
+        'Pagamento correto ✓',
+        AppColors.pagoBg,
+        AppColors.pagoText,
+      ),
+      StatusServico.pagoParcial => (
+        'Divergência registrada — verifique glosa',
+        AppColors.pagoParcialBg,
+        AppColors.pagoParcialText,
+      ),
+      _ => (
+        'Recebimento registrado',
+        AppColors.surfaceContainerHigh,
+        AppColors.onSurface,
+      ),
+    };
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: bg,
+        content: Text(msg, style: TextStyle(color: textColor)),
+      ),
+    );
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final isSaving = ref.watch(confirmarRecebimentoProvider).isLoading;
+    ref.listen(confirmarRecebimentoProvider, (prev, next) {
+      if (next is AsyncError) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(next.error!))));
+      } else if (prev is AsyncLoading && next is AsyncData) {
+        _aoConcluir(next.value);
+      }
+    });
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
@@ -179,7 +177,7 @@ class _RegistrarRecebimentoPageState
               _buildFeedbackPreview(),
               const SizedBox(height: 24),
               BotaoConfirmarWidget(
-                isSaving: _isSaving,
+                isSaving: isSaving,
                 onPressed: _confirmarRecebimento,
               ),
             ],

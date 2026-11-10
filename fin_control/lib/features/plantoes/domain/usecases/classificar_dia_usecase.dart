@@ -29,7 +29,11 @@ class ClassificarDiaUseCase {
       5: {1}, // 01/05 - Dia do Trabalho
       9: {7}, // 07/09 - Independência do Brasil
       10: {12}, // 12/10 - Nossa Senhora Aparecida
-      11: {2, 15, 20}, // 02/11 - Finados, 15/11 - Proclamação da República, 20/11 - Dia da Consciência Negra
+      11: {
+        2,
+        15,
+        20,
+      }, // 02/11 - Finados, 15/11 - Proclamação da República, 20/11 - Dia da Consciência Negra
       12: {25}, // 25/12 - Natal
     };
 
@@ -53,9 +57,7 @@ class ClassificarDiaUseCase {
     ];
 
     for (final feriado in feriadosMoveis) {
-      if (feriado.year == ano &&
-          feriado.month == mes &&
-          feriado.day == dia) {
+      if (feriado.year == ano && feriado.month == mes && feriado.day == dia) {
         return true;
       }
     }

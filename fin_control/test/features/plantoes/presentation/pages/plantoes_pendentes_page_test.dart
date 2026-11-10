@@ -17,8 +17,12 @@ import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_emp
 import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_error_section.dart';
 
 class MockBuscarServicosUseCase extends Mock implements BuscarServicosUseCase {}
-class MockBuscarPendentesPorTipoUseCase extends Mock implements BuscarPendentesPorTipoUseCase {}
-class MockGetUsuarioAtualUseCase extends Mock implements GetUsuarioAtualUseCase {}
+
+class MockBuscarPendentesPorTipoUseCase extends Mock
+    implements BuscarPendentesPorTipoUseCase {}
+
+class MockGetUsuarioAtualUseCase extends Mock
+    implements GetUsuarioAtualUseCase {}
 
 void main() {
   setUpAll(() async {
@@ -63,7 +67,9 @@ void main() {
     getIt.reset();
     getIt.registerSingleton<GetUsuarioAtualUseCase>(mockGetUsuarioAtual);
     getIt.registerSingleton<BuscarServicosUseCase>(mockBuscarServicos);
-    getIt.registerSingleton<BuscarPendentesPorTipoUseCase>(mockBuscarPendentesPorTipo);
+    getIt.registerSingleton<BuscarPendentesPorTipoUseCase>(
+      mockBuscarPendentesPorTipo,
+    );
 
     when(() => mockGetUsuarioAtual()).thenAnswer((_) async => testUsuario);
   });
@@ -75,30 +81,35 @@ void main() {
   Widget createWidgetUnderTest({TipoServico? tipoServico}) {
     return ProviderScope(
       retry: semRetryAutomatico,
-      child: MaterialApp(
-        home: PlantoesPendentesPage(tipoServico: tipoServico),
-      ),
+      child: MaterialApp(home: PlantoesPendentesPage(tipoServico: tipoServico)),
     );
   }
 
   group('PlantoesPendentesPage - Contrato dos 4 Estados (Riverpod)', () {
-    testWidgets('1. Loading: exibe CircularProgressIndicator enquanto carrega', (tester) async {
-      when(() => mockBuscarServicos(testUsuario.id))
-          .thenAnswer((_) async => [testServico]);
+    testWidgets(
+      '1. Loading: exibe CircularProgressIndicator enquanto carrega',
+      (tester) async {
+        when(
+          () => mockBuscarServicos(testUsuario.id),
+        ).thenAnswer((_) async => [testServico]);
 
-      await tester.pumpWidget(createWidgetUnderTest());
+        await tester.pumpWidget(createWidgetUnderTest());
 
-      // Antes do pumpAndSettle resolver o Future, está em loading
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        // Antes do pumpAndSettle resolver o Future, está em loading
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-      await tester.pumpAndSettle();
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byType(PlantaoListItem), findsOneWidget);
-    });
+        await tester.pumpAndSettle();
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.byType(PlantaoListItem), findsOneWidget);
+      },
+    );
 
-    testWidgets('2. Data: renderiza itens e totalizador com sucesso', (tester) async {
-      when(() => mockBuscarServicos(testUsuario.id))
-          .thenAnswer((_) async => [testServico]);
+    testWidgets('2. Data: renderiza itens e totalizador com sucesso', (
+      tester,
+    ) async {
+      when(
+        () => mockBuscarServicos(testUsuario.id),
+      ).thenAnswer((_) async => [testServico]);
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
@@ -109,40 +120,49 @@ void main() {
       expect(find.text('Histórico de Plantões'), findsOneWidget);
     });
 
-    testWidgets('3. Empty: exibe PendentesEmptySection quando não há plantões', (tester) async {
-      when(() => mockBuscarServicos(testUsuario.id))
-          .thenAnswer((_) async => []);
+    testWidgets(
+      '3. Empty: exibe PendentesEmptySection quando não há plantões',
+      (tester) async {
+        when(
+          () => mockBuscarServicos(testUsuario.id),
+        ).thenAnswer((_) async => []);
 
-      await tester.pumpWidget(createWidgetUnderTest());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createWidgetUnderTest());
+        await tester.pumpAndSettle();
 
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byType(PendentesEmptySection), findsOneWidget);
-      expect(find.text('Nenhum plantão encontrado'), findsOneWidget);
-    });
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.byType(PendentesEmptySection), findsOneWidget);
+        expect(find.text('Nenhum plantão encontrado'), findsOneWidget);
+      },
+    );
 
-    testWidgets('4. Error: exibe PendentesErrorSection e permite retry com sucesso', (tester) async {
-      when(() => mockBuscarServicos(testUsuario.id))
-          .thenAnswer((_) => Future.error(Exception('Erro de conexão com o banco')));
+    testWidgets(
+      '4. Error: exibe PendentesErrorSection e permite retry com sucesso',
+      (tester) async {
+        when(() => mockBuscarServicos(testUsuario.id)).thenAnswer(
+          (_) => Future.error(Exception('Erro de conexão com o banco')),
+        );
 
-      await tester.pumpWidget(createWidgetUnderTest());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createWidgetUnderTest());
+        await tester.pumpAndSettle();
 
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byType(PendentesErrorSection), findsOneWidget);
-      expect(find.text('Erro ao carregar plantões'), findsOneWidget);
-      expect(find.text('Tentar novamente'), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.byType(PendentesErrorSection), findsOneWidget);
+        expect(find.text('Erro ao carregar plantões'), findsOneWidget);
+        expect(find.text('Tentar novamente'), findsOneWidget);
 
-      // Ao clicar em tentar novamente com resposta de sucesso
-      when(() => mockBuscarServicos(testUsuario.id))
-          .thenAnswer((_) async => [testServico]);
+        // Ao clicar em tentar novamente com resposta de sucesso
+        when(
+          () => mockBuscarServicos(testUsuario.id),
+        ).thenAnswer((_) async => [testServico]);
 
-      await tester.tap(find.text('Tentar novamente'));
-      await tester.pump();
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Tentar novamente'));
+        await tester.pump();
+        await tester.pumpAndSettle();
 
-      expect(find.byType(PendentesErrorSection), findsNothing);
-      expect(find.byType(PlantaoListItem), findsOneWidget);
-    });
+        expect(find.byType(PendentesErrorSection), findsNothing);
+        expect(find.byType(PlantaoListItem), findsOneWidget);
+      },
+    );
   });
 }

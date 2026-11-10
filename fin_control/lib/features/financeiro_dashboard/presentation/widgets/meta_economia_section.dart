@@ -10,13 +10,11 @@ import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/d
 class MetaEconomiaSection extends StatelessWidget {
   final MetaEconomia? meta;
   final double economiaAtual;
-  final Future<void> Function(double valorMeta, int percentualAlerta, String nome) onSalvarMeta;
 
   const MetaEconomiaSection({
     super.key,
     required this.meta,
     required this.economiaAtual,
-    required this.onSalvarMeta,
   });
 
   @override
@@ -110,7 +108,11 @@ class MetaEconomiaSection extends StatelessWidget {
         ),
         if (status == MetaStatus.atingida) ...[
           const SizedBox(height: 8),
-          const _AlertaRow(icon: '🎯', texto: 'Meta atingida! Parabéns!', color: AppColors.secondary),
+          const _AlertaRow(
+            icon: '🎯',
+            texto: 'Meta atingida! Parabéns!',
+            color: AppColors.secondary,
+          ),
         ] else if (status == MetaStatus.alerta) ...[
           const SizedBox(height: 8),
           _AlertaRow(
@@ -136,7 +138,6 @@ class MetaEconomiaSection extends StatelessWidget {
         valorMetaAtual: meta?.valorMeta,
         percentualAlertaAtual: meta?.percentualAlerta,
         nomeAtual: meta?.nome,
-        onSalvar: onSalvarMeta,
       ),
     );
   }

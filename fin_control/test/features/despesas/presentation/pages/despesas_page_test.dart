@@ -39,9 +39,7 @@ void main() {
     return ProviderScope(
       retry: semRetryAutomatico,
       overrides: overrides.cast(),
-      child: const MaterialApp(
-        home: DespesasPage(),
-      ),
+      child: const MaterialApp(home: DespesasPage()),
     );
   }
 
@@ -61,9 +59,7 @@ void main() {
                 ),
               ),
               categoriasDespesaProvider.overrideWith(
-                () => _MockCategoriasNotifier(
-                  const AsyncValue.data([]),
-                ),
+                () => _MockCategoriasNotifier(const AsyncValue.data([])),
               ),
             ],
           ),
@@ -84,37 +80,44 @@ void main() {
       },
     );
 
-    testWidgets(
-      '2. Error: exibe mensagem de erro e botão de retry operante',
-      (tester) async {
-        final notifier = _MockDespesasMesNotifier(
-          const AsyncValue.error(PostgrestException(message: 'relation "despesa" does not exist', code: '42P01'), StackTrace.empty),
-        );
-
-        await tester.pumpWidget(
-          createWidgetUnderTest(
-            overrides: [
-              despesasMesProvider.overrideWith(() => notifier),
-              categoriasDespesaProvider.overrideWith(
-                () => _MockCategoriasNotifier(const AsyncValue.data([])),
-              ),
-            ],
+    testWidgets('2. Error: exibe mensagem de erro e botão de retry operante', (
+      tester,
+    ) async {
+      final notifier = _MockDespesasMesNotifier(
+        const AsyncValue.error(
+          PostgrestException(
+            message: 'relation "despesa" does not exist',
+            code: '42P01',
           ),
-        );
-        await tester.pumpAndSettle();
+          StackTrace.empty,
+        ),
+      );
 
-        expect(find.byType(ClinicalAppBar), findsOneWidget);
-        expect(
-          find.text('Não foi possível concluir a operação no servidor. Tente novamente.'),
-          findsOneWidget,
-        );
-        expect(find.text('Tentar novamente'), findsOneWidget);
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          overrides: [
+            despesasMesProvider.overrideWith(() => notifier),
+            categoriasDespesaProvider.overrideWith(
+              () => _MockCategoriasNotifier(const AsyncValue.data([])),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Tentar novamente'));
-        await tester.pump();
-        expect(notifier.recarregarChamado, isTrue);
-      },
-    );
+      expect(find.byType(ClinicalAppBar), findsOneWidget);
+      expect(
+        find.text(
+          'Não foi possível concluir a operação no servidor. Tente novamente.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Tentar novamente'), findsOneWidget);
+
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pump();
+      expect(notifier.recarregarChamado, isTrue);
+    });
 
     testWidgets(
       '3. Data: renderiza lista de despesas, cards de resumo e seletor',
@@ -219,8 +222,7 @@ class _MockDespesasMesNotifier extends DespesasMesNotifier {
   @override
   Future<DespesasMesState> build() async {
     if (_initial is AsyncLoading) {
-      return loadingCompleter?.future ??
-          Completer<DespesasMesState>().future;
+      return loadingCompleter?.future ?? Completer<DespesasMesState>().future;
     }
     if (_initial is AsyncError) {
       throw (_initial as AsyncError).error;

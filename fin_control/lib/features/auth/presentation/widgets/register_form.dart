@@ -1,10 +1,7 @@
-import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/shadows.dart';
 import 'package:fin_control/core/validation/zod.dart';
-import 'package:fin_control/core/di/injection.dart';
-import 'package:fin_control/features/auth/domain/usecases/sign_up_usecase.dart';
 import 'auth_labeled_field.dart';
 import 'register_button.dart';
 
@@ -25,8 +22,16 @@ final _registerSchema = z
       path: 'confirma',
     );
 
+/// Formulario puro: valida localmente e delega o envio via [onSubmit].
 class RegisterForm extends StatefulWidget {
-  const RegisterForm({super.key});
+  final bool isLoading;
+  final void Function(String nome, String email, String senha) onSubmit;
+
+  const RegisterForm({
+    super.key,
+    required this.onSubmit,
+    this.isLoading = false,
+  });
   @override
   State<RegisterForm> createState() => _RegisterFormState();
 }
@@ -36,7 +41,7 @@ class _RegisterFormState extends State<RegisterForm> {
   final _emailCtrl = TextEditingController();
   final _senhaCtrl = TextEditingController();
   final _confirmaCtrl = TextEditingController();
-  bool _obscurePassword = true, _obscureConfirmPassword = true, _isLoading = false;
+  bool _obscurePassword = true, _obscureConfirmPassword = true;
   Map<String, String> _errors = {};
 
   @override
@@ -88,7 +93,7 @@ class _RegisterFormState extends State<RegisterForm> {
           const SizedBox(height: 24),
           _buildPasswordRow(),
           const SizedBox(height: 32),
-          RegisterButton(isLoading: _isLoading, onPressed: _submitForm),
+          RegisterButton(isLoading: widget.isLoading, onPressed: _submitForm),
         ],
       ),
     );
@@ -118,15 +123,24 @@ class _RegisterFormState extends State<RegisterForm> {
         onToggle: _toggleConfirmPassword,
       );
       return wide
-          ? Row(children: [Expanded(child: field1), const SizedBox(width: 24), Expanded(child: field2)])
+          ? Row(
+              children: [
+                Expanded(child: field1),
+                const SizedBox(width: 24),
+                Expanded(child: field2),
+              ],
+            )
           : Column(children: [field1, const SizedBox(height: 24), field2]);
     },
   );
 
-  void _togglePassword() => setState(() => _obscurePassword = !_obscurePassword);
-  void _toggleConfirmPassword() => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
+  void _togglePassword() =>
+      setState(() => _obscurePassword = !_obscurePassword);
+  void _toggleConfirmPassword() =>
+      setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
 
-  Future<void> _submitForm() async {
+  void _submitForm() {
+    if (widget.isLoading) return;
     final validation = _registerSchema.safeParse({
       'nome': _nomeCtrl.text,
       'email': _emailCtrl.text,
@@ -135,26 +149,13 @@ class _RegisterFormState extends State<RegisterForm> {
     });
 
     if (!validation.isValid) {
-      setState(() {
-        _errors = validation.errors;
-      });
+      setState(() => _errors = validation.errors);
       return;
     }
-
-    setState(() => _isLoading = true);
-    try {
-      await getIt<SignUpUseCase>()(
-        nome: _nomeCtrl.text.trim(),
-        email: _emailCtrl.text.trim(),
-        senha: _senhaCtrl.text,
-      );
-      if (mounted) Navigator.of(context).pop();
-    } catch (e) {
-      if (mounted) _showError(mensagemAmigavel(e));
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    widget.onSubmit(
+      _nomeCtrl.text.trim(),
+      _emailCtrl.text.trim(),
+      _senhaCtrl.text,
+    );
   }
-
-  void _showError(String msg) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 }

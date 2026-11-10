@@ -9,14 +9,14 @@ final _categoriaSchema = z.object({
   'nome': z.string().trim().min(1, 'Informe o nome da categoria.'),
 });
 
-class AddCategoriaForm extends ConsumerStatefulWidget {
-  const AddCategoriaForm({super.key});
+class AddCategoriaSheet extends ConsumerStatefulWidget {
+  const AddCategoriaSheet({super.key});
 
   @override
-  ConsumerState<AddCategoriaForm> createState() => _AddCategoriaFormState();
+  ConsumerState<AddCategoriaSheet> createState() => _AddCategoriaSheetState();
 }
 
-class _AddCategoriaFormState extends ConsumerState<AddCategoriaForm> {
+class _AddCategoriaSheetState extends ConsumerState<AddCategoriaSheet> {
   final _nomeCtrl = TextEditingController();
   Map<String, String> _errors = {};
 
@@ -35,18 +35,16 @@ class _AddCategoriaFormState extends ConsumerState<AddCategoriaForm> {
   }
 
   Future<void> _save() async {
-    final validation = _categoriaSchema.safeParse({
-      'nome': _nomeCtrl.text,
-    });
+    final validation = _categoriaSchema.safeParse({'nome': _nomeCtrl.text});
 
     if (!validation.isValid) {
       setState(() {
         _errors = validation.errors;
       });
       final firstMsg = validation.errors.values.first;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(firstMsg)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(firstMsg)));
       return;
     }
 
@@ -60,7 +58,9 @@ class _AddCategoriaFormState extends ConsumerState<AddCategoriaForm> {
       if (mounted) {
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('Não foi possível salvar a categoria. Tente novamente.'),
+            content: Text(
+              'Não foi possível salvar a categoria. Tente novamente.',
+            ),
           ),
         );
       }

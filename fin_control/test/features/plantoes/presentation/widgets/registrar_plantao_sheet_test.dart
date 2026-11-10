@@ -12,9 +12,14 @@ import 'package:fin_control/features/plantoes/presentation/widgets/registrar_pla
 import 'package:fin_control/features/auth/domain/entities/usuario.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 
-class MockRegistrarPlantaoUseCase extends Mock implements RegistrarPlantaoUseCase {}
-class MockGetTiposServicoUseCase extends Mock implements GetTiposServicoUseCase {}
-class MockGetUsuarioAtualUseCase extends Mock implements GetUsuarioAtualUseCase {}
+class MockRegistrarPlantaoUseCase extends Mock
+    implements RegistrarPlantaoUseCase {}
+
+class MockGetTiposServicoUseCase extends Mock
+    implements GetTiposServicoUseCase {}
+
+class MockGetUsuarioAtualUseCase extends Mock
+    implements GetUsuarioAtualUseCase {}
 
 void main() {
   late MockRegistrarPlantaoUseCase mockRegistrarPlantao;
@@ -49,9 +54,12 @@ void main() {
     getIt.registerSingleton<GetUsuarioAtualUseCase>(mockGetUsuarioAtual);
 
     when(() => mockGetUsuarioAtual()).thenAnswer(
-      (_) async => const Usuario(id: 'u1', email: 'test@med.com', nome: 'Dr. Teste'),
+      (_) async =>
+          const Usuario(id: 'u1', email: 'test@med.com', nome: 'Dr. Teste'),
     );
-    when(() => mockGetTiposServico(any())).thenAnswer((_) async => [tipoServico]);
+    when(
+      () => mockGetTiposServico(any()),
+    ).thenAnswer((_) async => [tipoServico]);
   });
 
   tearDown(() {
@@ -71,133 +79,172 @@ void main() {
     );
   }
 
-  testWidgets('deve calcular valorHora automaticamente ao digitar Valor Total', (tester) async {
-    await tester.pumpWidget(buildTestWidget(servico: tipoServico));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'deve calcular valorHora automaticamente ao digitar Valor Total',
+    (tester) async {
+      await tester.pumpWidget(buildTestWidget(servico: tipoServico));
+      await tester.pumpAndSettle();
 
-    // Duração inicial é 12
-    // Digita 1200 no Valor Total do Plantão
-    final totalField = find.widgetWithText(TextField, '1200.00');
-    expect(totalField, findsOneWidget);
+      // Duração inicial é 12
+      // Digita 1200 no Valor Total do Plantão
+      final totalField = find.widgetWithText(TextField, '1200.00');
+      expect(totalField, findsOneWidget);
 
-    // Altera o valor total para 2400
-    await tester.enterText(totalField, '2400');
-    await tester.pumpAndSettle();
+      // Altera o valor total para 2400
+      await tester.enterText(totalField, '2400');
+      await tester.pumpAndSettle();
 
-    // Valor/hora deve atualizar para 200.00 (2400 / 12)
-    final horaField = find.widgetWithText(TextField, '200.00');
-    expect(horaField, findsOneWidget);
-  });
+      // Valor/hora deve atualizar para 200.00 (2400 / 12)
+      final horaField = find.widgetWithText(TextField, '200.00');
+      expect(horaField, findsOneWidget);
+    },
+  );
 
-  testWidgets('deve calcular valorTotal automaticamente ao digitar Valor por Hora', (tester) async {
-    await tester.pumpWidget(buildTestWidget(servico: tipoServico));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'deve calcular valorTotal automaticamente ao digitar Valor por Hora',
+    (tester) async {
+      await tester.pumpWidget(buildTestWidget(servico: tipoServico));
+      await tester.pumpAndSettle();
 
-    final horaField = find.widgetWithText(TextField, '100.00');
-    expect(horaField, findsOneWidget);
+      final horaField = find.widgetWithText(TextField, '100.00');
+      expect(horaField, findsOneWidget);
 
-    // Altera valor/hora para 150
-    await tester.enterText(horaField, '150');
-    await tester.pumpAndSettle();
+      // Altera valor/hora para 150
+      await tester.enterText(horaField, '150');
+      await tester.pumpAndSettle();
 
-    // Valor Total deve atualizar para 1800.00 (150 * 12)
-    final totalField = find.widgetWithText(TextField, '1800.00');
-    expect(totalField, findsOneWidget);
-  });
+      // Valor Total deve atualizar para 1800.00 (150 * 12)
+      final totalField = find.widgetWithText(TextField, '1800.00');
+      expect(totalField, findsOneWidget);
+    },
+  );
 
-  testWidgets('deve exibir campo de colega apenas quando selecionado Cobertura / Troca', (tester) async {
-    await tester.pumpWidget(buildTestWidget(servico: tipoServico));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'deve exibir campo de colega apenas quando selecionado Cobertura / Troca',
+    (tester) async {
+      await tester.pumpWidget(buildTestWidget(servico: tipoServico));
+      await tester.pumpAndSettle();
 
-    // Inicialmente não tem o campo de colega
-    expect(find.text('Médico(a) Substituído(a) / Colega'), findsNothing);
+      // Inicialmente não tem o campo de colega
+      expect(find.text('Médico(a) Substituído(a) / Colega'), findsNothing);
 
-    // Clica no botão de "Cobertura / Troca"
-    await tester.tap(find.text('Cobertura / Troca'));
-    await tester.pumpAndSettle();
+      // Clica no botão de "Cobertura / Troca"
+      await tester.tap(find.text('Cobertura / Troca'));
+      await tester.pumpAndSettle();
 
-    // Agora o campo de colega deve estar visível
-    expect(find.text('Médico(a) Substituído(a) / Colega'), findsOneWidget);
+      // Agora o campo de colega deve estar visível
+      expect(find.text('Médico(a) Substituído(a) / Colega'), findsOneWidget);
 
-    // Clica de volta em "Fixo"
-    await tester.tap(find.text('Fixo'));
-    await tester.pumpAndSettle();
+      // Clica de volta em "Fixo"
+      await tester.tap(find.text('Fixo'));
+      await tester.pumpAndSettle();
 
-    // O campo de colega some novamente
-    expect(find.text('Médico(a) Substituído(a) / Colega'), findsNothing);
-  });
+      // O campo de colega some novamente
+      expect(find.text('Médico(a) Substituído(a) / Colega'), findsNothing);
+    },
+  );
 
   group('Anti-Loading Infinito de Hospitais', () {
-    testWidgets('desaparece "Carregando hospitais..." e renderiza Dropdown quando há tipos cadastrados', (tester) async {
-      when(() => mockGetTiposServico(any())).thenAnswer((_) async => [tipoServico]);
+    testWidgets(
+      'desaparece "Carregando hospitais..." e renderiza Dropdown quando há tipos cadastrados',
+      (tester) async {
+        when(
+          () => mockGetTiposServico(any()),
+        ).thenAnswer((_) async => [tipoServico]);
 
-      await tester.pumpWidget(buildTestWidget());
+        await tester.pumpWidget(buildTestWidget());
 
-      // Antes do pumpAndSettle está em loading
-      expect(find.text('Carregando hospitais...'), findsOneWidget);
+        // Antes do pumpAndSettle está em loading
+        expect(find.text('Carregando hospitais...'), findsOneWidget);
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Após resolução, loading desaparece e Dropdown é renderizado com o serviço
-      expect(find.text('Carregando hospitais...'), findsNothing);
-      expect(find.text('Hospital / Local de trabalho'), findsOneWidget);
-      expect(find.text('Selecione a unidade hospitalar'), findsOneWidget);
-    });
+        // Após resolução, loading desaparece e Dropdown é renderizado com o serviço
+        expect(find.text('Carregando hospitais...'), findsNothing);
+        expect(find.text('Hospital / Local de trabalho'), findsOneWidget);
+        expect(find.text('Selecione a unidade hospitalar'), findsOneWidget);
+      },
+    );
 
-    testWidgets('desaparece "Carregando hospitais..." e exibe aviso com botão de cadastrar quando lista é vazia', (tester) async {
-      when(() => mockGetTiposServico(any())).thenAnswer((_) async => []);
+    testWidgets(
+      'desaparece "Carregando hospitais..." e exibe aviso com botão de cadastrar quando lista é vazia',
+      (tester) async {
+        when(() => mockGetTiposServico(any())).thenAnswer((_) async => []);
 
-      await tester.pumpWidget(buildTestWidget());
+        await tester.pumpWidget(buildTestWidget());
 
-      expect(find.text('Carregando hospitais...'), findsOneWidget);
+        expect(find.text('Carregando hospitais...'), findsOneWidget);
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // NÃO fica travado em loading; exibe aviso claro e botão de cadastrar
-      expect(find.text('Carregando hospitais...'), findsNothing);
-      expect(find.text('Nenhum hospital/serviço cadastrado'), findsOneWidget);
-      expect(find.text('Cadastrar'), findsOneWidget);
-    });
+        // NÃO fica travado em loading; exibe aviso claro e botão de cadastrar
+        expect(find.text('Carregando hospitais...'), findsNothing);
+        expect(find.text('Nenhum hospital/serviço cadastrado'), findsOneWidget);
+        expect(find.text('Cadastrar'), findsOneWidget);
+      },
+    );
 
-    testWidgets('desaparece "Carregando hospitais..." e exibe mensagem de erro com retry se falhar', (tester) async {
-      when(() => mockGetTiposServico(any())).thenAnswer((_) => Future.error(Exception('Erro de rede')));
+    testWidgets(
+      'desaparece "Carregando hospitais..." e exibe mensagem de erro com retry se falhar',
+      (tester) async {
+        when(
+          () => mockGetTiposServico(any()),
+        ).thenAnswer((_) => Future.error(Exception('Erro de rede')));
 
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pump();
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pump();
+        await tester.pumpAndSettle();
 
-      expect(find.text('Carregando hospitais...'), findsNothing);
-      expect(find.text('Erro ao carregar hospitais.'), findsOneWidget);
-      expect(find.text('Tentar novamente'), findsOneWidget);
+        expect(find.text('Carregando hospitais...'), findsNothing);
+        expect(find.text('Erro ao carregar hospitais.'), findsOneWidget);
+        expect(find.text('Tentar novamente'), findsOneWidget);
 
-      when(() => mockGetTiposServico(any())).thenAnswer((_) async => [tipoServico]);
-      await tester.tap(find.text('Tentar novamente'));
-      await tester.pump();
-      await tester.pumpAndSettle();
+        when(
+          () => mockGetTiposServico(any()),
+        ).thenAnswer((_) async => [tipoServico]);
+        await tester.tap(find.text('Tentar novamente'));
+        await tester.pump();
+        await tester.pumpAndSettle();
 
-      expect(find.text('Erro ao carregar hospitais.'), findsNothing);
-      expect(find.text('Hospital / Local de trabalho'), findsOneWidget);
-    });
+        expect(find.text('Erro ao carregar hospitais.'), findsNothing);
+        expect(find.text('Hospital / Local de trabalho'), findsOneWidget);
+      },
+    );
 
-    testWidgets('exibe mensagens inline com Zod ao tentar salvar sem preencher campos obrigatórios', (tester) async {
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'exibe mensagens inline com Zod ao tentar salvar sem preencher campos obrigatórios',
+      (tester) async {
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
 
-      // Encontra o campo de duração do plantão e limpa o valor padrão '12'
-      final duracaoFinder = find.widgetWithText(ClinicalTextField, 'Duração do Plantão');
-      await tester.ensureVisible(duracaoFinder);
-      await tester.enterText(duracaoFinder, '');
-      await tester.pump();
+        // Encontra o campo de duração do plantão e limpa o valor padrão '12'
+        final duracaoFinder = find.widgetWithText(
+          ClinicalTextField,
+          'Duração do Plantão',
+        );
+        await tester.ensureVisible(duracaoFinder);
+        await tester.enterText(duracaoFinder, '');
+        await tester.pump();
 
-      // Rola até o botão e clica em Salvar Plantão
-      await tester.ensureVisible(find.text('Salvar Plantão'));
-      await tester.tap(find.text('Salvar Plantão'));
-      await tester.pump();
+        // Rola até o botão e clica em Salvar Plantão
+        await tester.ensureVisible(find.text('Salvar Plantão'));
+        await tester.tap(find.text('Salvar Plantão'));
+        await tester.pump();
 
-      // Deve exibir as mensagens de erro nos campos correspondentes
-      expect(find.text('Selecione um hospital ou local de trabalho'), findsWidgets);
-      expect(find.text('A duração do plantão deve ser maior que zero (ex: 12h)'), findsOneWidget);
-      expect(find.text('Preencha o valor do plantão (total ou por hora)'), findsWidgets);
-    });
+        // Deve exibir as mensagens de erro nos campos correspondentes
+        expect(
+          find.text('Selecione um hospital ou local de trabalho'),
+          findsWidgets,
+        );
+        expect(
+          find.text('A duração do plantão deve ser maior que zero (ex: 12h)'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Preencha o valor do plantão (total ou por hora)'),
+          findsWidgets,
+        );
+      },
+    );
   });
 }

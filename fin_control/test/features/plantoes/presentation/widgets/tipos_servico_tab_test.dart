@@ -12,9 +12,14 @@ import 'package:fin_control/features/plantoes/domain/usecases/delete_tipo_servic
 import 'package:fin_control/features/plantoes/presentation/widgets/tipos_servico_tab.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/service_card.dart';
 
-class MockGetTiposServicoUseCase extends Mock implements GetTiposServicoUseCase {}
-class MockDeleteTipoServicoUseCase extends Mock implements DeleteTipoServicoUseCase {}
-class MockGetUsuarioAtualUseCase extends Mock implements GetUsuarioAtualUseCase {}
+class MockGetTiposServicoUseCase extends Mock
+    implements GetTiposServicoUseCase {}
+
+class MockDeleteTipoServicoUseCase extends Mock
+    implements DeleteTipoServicoUseCase {}
+
+class MockGetUsuarioAtualUseCase extends Mock
+    implements GetUsuarioAtualUseCase {}
 
 void main() {
   late MockGetTiposServicoUseCase mockGetTiposServico;
@@ -64,32 +69,44 @@ void main() {
   }
 
   group('TiposServicoTab - Contrato dos 4 Estados (Riverpod)', () {
-    testWidgets('1. Loading: exibe CircularProgressIndicator durante carregamento', (tester) async {
-      when(() => mockGetTiposServico(testUsuario.id)).thenAnswer((_) async => [testTipo]);
+    testWidgets(
+      '1. Loading: exibe CircularProgressIndicator durante carregamento',
+      (tester) async {
+        when(
+          () => mockGetTiposServico(testUsuario.id),
+        ).thenAnswer((_) async => [testTipo]);
 
-      await tester.pumpWidget(createWidgetUnderTest());
+        await tester.pumpWidget(createWidgetUnderTest());
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-      await tester.pumpAndSettle();
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byType(ServiceCard), findsOneWidget);
-    });
+        await tester.pumpAndSettle();
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.byType(ServiceCard), findsOneWidget);
+      },
+    );
 
-    testWidgets('2. Data: renderiza lista de ServiceCard e FloatingActionButton', (tester) async {
-      when(() => mockGetTiposServico(testUsuario.id)).thenAnswer((_) async => [testTipo]);
+    testWidgets(
+      '2. Data: renderiza lista de ServiceCard e FloatingActionButton',
+      (tester) async {
+        when(
+          () => mockGetTiposServico(testUsuario.id),
+        ).thenAnswer((_) async => [testTipo]);
 
-      await tester.pumpWidget(createWidgetUnderTest());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createWidgetUnderTest());
+        await tester.pumpAndSettle();
 
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byType(ServiceCard), findsOneWidget);
-      expect(find.text('Plantão UTI Adulto'), findsOneWidget);
-      expect(find.byType(FloatingActionButton), findsOneWidget);
-    });
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.byType(ServiceCard), findsOneWidget);
+        expect(find.text('Plantão UTI Adulto'), findsOneWidget);
+        expect(find.byType(FloatingActionButton), findsOneWidget);
+      },
+    );
 
     testWidgets('3. Empty: exibe mensagem quando lista vazia', (tester) async {
-      when(() => mockGetTiposServico(testUsuario.id)).thenAnswer((_) async => []);
+      when(
+        () => mockGetTiposServico(testUsuario.id),
+      ).thenAnswer((_) async => []);
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
@@ -99,9 +116,12 @@ void main() {
       expect(find.byType(FloatingActionButton), findsOneWidget);
     });
 
-    testWidgets('4. Error: exibe mensagem de erro com retry e recupera', (tester) async {
-      when(() => mockGetTiposServico(testUsuario.id))
-          .thenAnswer((_) => Future.error(Exception('Falha de conexão')));
+    testWidgets('4. Error: exibe mensagem de erro com retry e recupera', (
+      tester,
+    ) async {
+      when(
+        () => mockGetTiposServico(testUsuario.id),
+      ).thenAnswer((_) => Future.error(Exception('Falha de conexão')));
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
@@ -110,7 +130,9 @@ void main() {
       expect(find.text('Erro ao carregar serviços'), findsOneWidget);
       expect(find.text('Tentar novamente'), findsOneWidget);
 
-      when(() => mockGetTiposServico(testUsuario.id)).thenAnswer((_) async => [testTipo]);
+      when(
+        () => mockGetTiposServico(testUsuario.id),
+      ).thenAnswer((_) async => [testTipo]);
 
       await tester.tap(find.text('Tentar novamente'));
       await tester.pump();

@@ -72,11 +72,7 @@ void main() {
   Widget createWidgetUnderTest() {
     return const ProviderScope(
       retry: semRetryAutomatico,
-      child: MaterialApp(
-        home: Scaffold(
-          body: DivergenciasTab(),
-        ),
-      ),
+      child: MaterialApp(home: Scaffold(body: DivergenciasTab())),
     );
   }
 
@@ -84,8 +80,9 @@ void main() {
     testWidgets(
       'a) Quando o UseCase retorna divergências, o loading desaparece e os cards são renderizados',
       (tester) async {
-        when(() => mockBuscarDivergencias(usuario.id))
-            .thenAnswer((_) async => [divergenciaExemplo]);
+        when(
+          () => mockBuscarDivergencias(usuario.id),
+        ).thenAnswer((_) async => [divergenciaExemplo]);
 
         await tester.pumpWidget(createWidgetUnderTest());
 
@@ -108,8 +105,9 @@ void main() {
     testWidgets(
       'b) Quando o UseCase retorna lista vazia, o loading desaparece e o Empty State é exibido',
       (tester) async {
-        when(() => mockBuscarDivergencias(usuario.id))
-            .thenAnswer((_) async => []);
+        when(
+          () => mockBuscarDivergencias(usuario.id),
+        ).thenAnswer((_) async => []);
 
         await tester.pumpWidget(createWidgetUnderTest());
         await tester.pumpAndSettle();
@@ -129,8 +127,9 @@ void main() {
     testWidgets(
       'c) Quando o UseCase lança exceção, o loading encerra e a mensagem de erro com retry é exibida',
       (tester) async {
-        when(() => mockBuscarDivergencias(usuario.id))
-            .thenThrow(Exception('Falha de rede Supabase'));
+        when(
+          () => mockBuscarDivergencias(usuario.id),
+        ).thenThrow(Exception('Falha de rede Supabase'));
 
         await tester.pumpWidget(createWidgetUnderTest());
         await tester.pumpAndSettle();
@@ -143,8 +142,9 @@ void main() {
         expect(find.text('Tentar novamente'), findsOneWidget);
 
         // Ao tentar novamente com sucesso, a view deve se recuperar
-        when(() => mockBuscarDivergencias(usuario.id))
-            .thenAnswer((_) async => [divergenciaExemplo]);
+        when(
+          () => mockBuscarDivergencias(usuario.id),
+        ).thenAnswer((_) async => [divergenciaExemplo]);
 
         await tester.tap(find.text('Tentar novamente'));
         await tester.pumpAndSettle();

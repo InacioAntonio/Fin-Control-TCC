@@ -13,17 +13,23 @@ import 'package:fin_control/shared/widgets/molecules/clinical_empty_state.dart';
 
 void main() {
   final categoriasMock = [
-    const CategoriaDespesa(id: 'cat-1', usuarioId: 'user-1', nome: 'Alimentação'),
-    const CategoriaDespesa(id: 'cat-2', usuarioId: 'user-1', nome: 'Transporte'),
+    const CategoriaDespesa(
+      id: 'cat-1',
+      usuarioId: 'user-1',
+      nome: 'Alimentação',
+    ),
+    const CategoriaDespesa(
+      id: 'cat-2',
+      usuarioId: 'user-1',
+      nome: 'Transporte',
+    ),
   ];
 
   Widget createWidgetUnderTest({List<dynamic> overrides = const []}) {
     return ProviderScope(
       retry: semRetryAutomatico,
       overrides: overrides.cast(),
-      child: const MaterialApp(
-        home: CategoriasPage(),
-      ),
+      child: const MaterialApp(home: CategoriasPage()),
     );
   }
 
@@ -60,14 +66,18 @@ void main() {
       '2. Error: exibe mensagem e botão retry que recarrega os dados',
       (tester) async {
         final notifier = _MockCategoriasNotifier(
-          const AsyncValue.error(PostgrestException(message: 'permission denied for table categoria', code: '42501'), StackTrace.empty),
+          const AsyncValue.error(
+            PostgrestException(
+              message: 'permission denied for table categoria',
+              code: '42501',
+            ),
+            StackTrace.empty,
+          ),
         );
 
         await tester.pumpWidget(
           createWidgetUnderTest(
-            overrides: [
-              categoriasDespesaProvider.overrideWith(() => notifier),
-            ],
+            overrides: [categoriasDespesaProvider.overrideWith(() => notifier)],
           ),
         );
         await tester.pumpAndSettle();
@@ -85,28 +95,27 @@ void main() {
       },
     );
 
-    testWidgets(
-      '3. Data: renderiza itens de categoria via CategoriaItemCard',
-      (tester) async {
-        await tester.pumpWidget(
-          createWidgetUnderTest(
-            overrides: [
-              categoriasDespesaProvider.overrideWith(
-                () => _MockCategoriasNotifier(AsyncValue.data(categoriasMock)),
-              ),
-            ],
-          ),
-        );
-        await tester.pumpAndSettle();
+    testWidgets('3. Data: renderiza itens de categoria via CategoriaItemCard', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          overrides: [
+            categoriasDespesaProvider.overrideWith(
+              () => _MockCategoriasNotifier(AsyncValue.data(categoriasMock)),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.byType(ClinicalAppBar), findsOneWidget);
-        expect(find.byType(CategoriaItemCard), findsNWidgets(2));
-        expect(find.text('Alimentação'), findsOneWidget);
-        expect(find.text('Transporte'), findsOneWidget);
-        expect(find.byType(FloatingActionButton), findsOneWidget);
-        expect(find.byType(ClinicalEmptyState), findsNothing);
-      },
-    );
+      expect(find.byType(ClinicalAppBar), findsOneWidget);
+      expect(find.byType(CategoriaItemCard), findsNWidgets(2));
+      expect(find.text('Alimentação'), findsOneWidget);
+      expect(find.text('Transporte'), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsOneWidget);
+      expect(find.byType(ClinicalEmptyState), findsNothing);
+    });
 
     testWidgets(
       '4. Empty: exibe ClinicalEmptyState quando a lista estiver vazia',

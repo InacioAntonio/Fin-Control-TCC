@@ -7,7 +7,7 @@ import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
 import 'package:fin_control/features/despesas/presentation/providers/despesas_providers.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_expense_card.dart';
-import 'package:fin_control/features/despesas/presentation/widgets/despesa_form_widget.dart';
+import 'package:fin_control/features/despesas/presentation/widgets/despesa_form_sheet.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_sections.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_summary_card.dart';
 import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
@@ -50,9 +50,9 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(mensagemAmigavel(e))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(e))));
       }
     }
   }
@@ -60,7 +60,7 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
   void _showFormModal({Despesa? despesa}) {
     context.showAppBottomSheet<void>(
       title: despesa != null ? 'Editar Despesa' : 'Nova Despesa',
-      child: DespesaFormWidget(
+      child: DespesaFormSheet(
         despesa: despesa,
         onSave: () => ref.read(despesasMesProvider.notifier).recarregar(),
         onDelete: despesa != null ? () => _confirmarDelete(despesa.id) : null,
@@ -182,7 +182,8 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
                 itemCount: listaExibicao.length,
                 isShowingAll: _mostrarTodas,
                 showToggleButton: uiState.despesasFiltradas.length > 5,
-                onVerTodas: () => setState(() => _mostrarTodas = !_mostrarTodas),
+                onVerTodas: () =>
+                    setState(() => _mostrarTodas = !_mostrarTodas),
                 itemBuilder: (i) => DespesaExpenseCard(
                   despesa: listaExibicao[i],
                   onEdit: () => _showFormModal(despesa: listaExibicao[i]),
