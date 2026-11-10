@@ -42,7 +42,7 @@ class NotificationService {
       'meta_alerta',
       'Alertas de Meta',
       channelDescription:
-          'Notificações quando os gastos atingem o limite de alerta',
+          'Notificações quando a economia atinge o limite de alerta da meta',
       importance: Importance.high,
       priority: Priority.high,
     );
@@ -54,8 +54,8 @@ class NotificationService {
 
     await _plugin.show(
       1,
-      'Alerta de gastos: $goalName',
-      'Você já gastou $percent% da sua meta "$goalName". Fique atento!',
+      'Meta de economia: $goalName',
+      'Você já economizou $percent% da meta "$goalName". Falta pouco!',
       details,
     );
   }
@@ -65,7 +65,7 @@ class NotificationService {
       'meta_atingida',
       'Meta Atingida',
       channelDescription:
-          'Notificações quando os gastos atingem o valor da meta',
+          'Notificações quando a economia atinge o valor da meta',
       importance: Importance.high,
       priority: Priority.high,
     );
@@ -78,7 +78,7 @@ class NotificationService {
     await _plugin.show(
       2,
       'Meta atingida: $goalName',
-      'Seus gastos atingiram o valor total da meta "$goalName".',
+      'Sua economia atingiu o valor da meta "$goalName". Parabéns!',
       details,
     );
   }

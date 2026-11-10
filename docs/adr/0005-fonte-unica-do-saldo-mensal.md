@@ -70,7 +70,7 @@ data, se não houver competência).**
 4. `ObterPlantoesMensaisUseCase` filtra por `pertenceAoMes`.
 5. **Relatórios** passam a excluir plantões `cancelado` e expõem `totalRecebido` ao lado do
    previsto (`total`); o saldo usa o recebido.
-6. **Metas:** progresso, alerta e notificação usam o mesmo `saldo`.
+6. **Metas:** progresso, alerta e notificação usam o mesmo `saldo`. Os textos das notificações falam de **economia** (antes diziam "gastos").
 7. O card "Plantões" da Home passa a incluir divergentes em "a receber", pela regra
    `Servico.aReceber`.
 
