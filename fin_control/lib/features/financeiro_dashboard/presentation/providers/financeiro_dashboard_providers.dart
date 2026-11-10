@@ -7,6 +7,7 @@ import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usec
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/dashboard_data.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/meta_economia.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/usecases/buscar_dashboard_usecase.dart';
+import 'package:fin_control/features/financeiro_dashboard/domain/usecases/excluir_meta_usecase.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/usecases/salvar_meta_usecase.dart';
 
 class FinanceiroDashboardUiState {
@@ -35,19 +36,20 @@ class FinanceiroDashboardNotifier
   BuscarDashboardUseCase get _buscarDashboard =>
       getIt<BuscarDashboardUseCase>();
   SalvarMetaUseCase get _salvarMetaUseCase => getIt<SalvarMetaUseCase>();
+  ExcluirMetaUseCase get _excluirMetaUseCase => getIt<ExcluirMetaUseCase>();
   GetUsuarioAtualUseCase get _getUsuarioAtual =>
       getIt<GetUsuarioAtualUseCase>();
   NotificationService get _notificationService => getIt<NotificationService>();
 
   late DateTime _mesAtual;
-  bool _alertDispatched = false;
-  bool _goalDispatched = false;
+  // Ids das metas já notificadas neste mês (cada meta notifica uma vez).
+  final Set<String> _alertasEnviados = {};
+  final Set<String> _atingidasEnviadas = {};
 
   @override
   Future<FinanceiroDashboardUiState> build() async {
     _mesAtual = DateTime(DateTime.now().year, DateTime.now().month, 1);
-    _alertDispatched = false;
-    _goalDispatched = false;
+    _resetarNotificacoes();
     return _carregarParaMes(_mesAtual);
   }
 
@@ -68,29 +70,35 @@ class FinanceiroDashboardNotifier
     return FinanceiroDashboardUiState(data: data, mesAtual: mesAno);
   }
 
+  void _resetarNotificacoes() {
+    _alertasEnviados.clear();
+    _atingidasEnviadas.clear();
+  }
+
   void _verificarNotificacoes(DashboardData data) {
-    final meta = data.meta;
-    if (meta == null) return;
-
     final totalSpent = data.totalDespesas;
-    final alertThreshold = meta.valorMeta * meta.percentualAlerta / 100;
 
-    if (!_goalDispatched && totalSpent >= meta.valorMeta) {
-      _goalDispatched = true;
-      _alertDispatched = true;
-      _notificationService.showGoalReachedNotification(meta.nome);
-    } else if (!_alertDispatched && totalSpent >= alertThreshold) {
-      _alertDispatched = true;
-      _notificationService.showAlertNotification(
-        meta.nome,
-        meta.percentualAlerta,
-      );
+    for (final meta in data.metas) {
+      final alertThreshold = meta.valorMeta * meta.percentualAlerta / 100;
+
+      if (!_atingidasEnviadas.contains(meta.id) &&
+          totalSpent >= meta.valorMeta) {
+        _atingidasEnviadas.add(meta.id);
+        _alertasEnviados.add(meta.id);
+        _notificationService.showGoalReachedNotification(meta.nome);
+      } else if (!_alertasEnviados.contains(meta.id) &&
+          totalSpent >= alertThreshold) {
+        _alertasEnviados.add(meta.id);
+        _notificationService.showAlertNotification(
+          meta.nome,
+          meta.percentualAlerta,
+        );
+      }
     }
   }
 
   Future<void> irParaMesAnterior() async {
-    _alertDispatched = false;
-    _goalDispatched = false;
+    _resetarNotificacoes();
     _mesAtual = DateTime(_mesAtual.year, _mesAtual.month - 1, 1);
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() => _carregarParaMes(_mesAtual));
@@ -99,14 +107,14 @@ class FinanceiroDashboardNotifier
   Future<void> irParaProximoMes() async {
     final current = state.hasValue ? state.value : null;
     if (current != null && !current.podeAvancarMes) return;
-    _alertDispatched = false;
-    _goalDispatched = false;
+    _resetarNotificacoes();
     _mesAtual = DateTime(_mesAtual.year, _mesAtual.month + 1, 1);
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() => _carregarParaMes(_mesAtual));
   }
 
   Future<void> salvarMeta({
+    String? id,
     required double valorMeta,
     required int percentualAlerta,
     required String nome,
@@ -115,6 +123,7 @@ class FinanceiroDashboardNotifier
     if (usuario == null) return;
 
     await _salvarMetaUseCase(
+      id: id,
       usuarioId: usuario.id,
       mes: _mesAtual.month,
       ano: _mesAtual.year,
@@ -122,6 +131,15 @@ class FinanceiroDashboardNotifier
       percentualAlerta: percentualAlerta,
       nome: nome,
     );
+
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() => _carregarParaMes(_mesAtual));
+  }
+
+  Future<void> excluirMeta(String id) async {
+    await _excluirMetaUseCase(id);
+    _atingidasEnviadas.remove(id);
+    _alertasEnviados.remove(id);
 
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() => _carregarParaMes(_mesAtual));
@@ -139,9 +157,9 @@ final financeiroDashboardProvider =
       FinanceiroDashboardUiState
     >(FinanceiroDashboardNotifier.new);
 
-final metaEconomiaProvider = Provider.autoDispose<MetaEconomia?>((ref) {
+final metasEconomiaProvider = Provider.autoDispose<List<MetaEconomia>>((ref) {
   final state = ref.watch(financeiroDashboardProvider);
-  return state.hasValue ? state.value?.data.meta : null;
+  return state.hasValue ? state.value!.data.metas : const [];
 });
 
 /// Salvar meta de economia. Delega ao dashboard (que recarrega) e expõe
@@ -151,6 +169,7 @@ class MetaSaveNotifier extends AsyncNotifier<void> {
   FutureOr<void> build() {}
 
   Future<void> salvar({
+    String? id,
     required double valorMeta,
     required int percentualAlerta,
     required String nome,
@@ -160,6 +179,7 @@ class MetaSaveNotifier extends AsyncNotifier<void> {
       () => ref
           .read(financeiroDashboardProvider.notifier)
           .salvarMeta(
+            id: id,
             valorMeta: valorMeta,
             percentualAlerta: percentualAlerta,
             nome: nome,
@@ -171,4 +191,23 @@ class MetaSaveNotifier extends AsyncNotifier<void> {
 final metaSaveProvider =
     AsyncNotifierProvider.autoDispose<MetaSaveNotifier, void>(
       MetaSaveNotifier.new,
+    );
+
+/// Excluir meta de economia. Delega ao dashboard (que recarrega) e expõe
+/// loading/erro via AsyncValue para a página.
+class MetaDeleteNotifier extends AsyncNotifier<void> {
+  @override
+  FutureOr<void> build() {}
+
+  Future<void> excluir(String id) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(
+      () => ref.read(financeiroDashboardProvider.notifier).excluirMeta(id),
+    );
+  }
+}
+
+final metaDeleteProvider =
+    AsyncNotifierProvider.autoDispose<MetaDeleteNotifier, void>(
+      MetaDeleteNotifier.new,
     );

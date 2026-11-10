@@ -14,7 +14,7 @@ class FinanceiroDashboardRepositoryImpl
   }
 
   @override
-  Future<void> salvarMeta({
+  Future<void> criarMeta({
     required String usuarioId,
     required int mes,
     required int ano,
@@ -22,7 +22,7 @@ class FinanceiroDashboardRepositoryImpl
     required int percentualAlerta,
     required String nome,
   }) {
-    return _datasource.salvarMeta(
+    return _datasource.criarMeta(
       usuarioId: usuarioId,
       mes: mes,
       ano: ano,
@@ -31,4 +31,22 @@ class FinanceiroDashboardRepositoryImpl
       nome: nome,
     );
   }
+
+  @override
+  Future<void> atualizarMeta({
+    required String id,
+    required double valorMeta,
+    required int percentualAlerta,
+    required String nome,
+  }) {
+    return _datasource.atualizarMeta(
+      id: id,
+      valorMeta: valorMeta,
+      percentualAlerta: percentualAlerta,
+      nome: nome,
+    );
+  }
+
+  @override
+  Future<void> excluirMeta(String id) => _datasource.excluirMeta(id);
 }

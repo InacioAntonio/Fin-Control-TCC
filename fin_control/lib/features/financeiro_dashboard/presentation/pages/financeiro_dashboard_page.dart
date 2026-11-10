@@ -10,7 +10,11 @@ import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/s
 import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/graficos_section.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/meta_economia_section.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/financeiro_error_view.dart';
+import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/molecules/clinical_app_bar.dart';
+import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
+import 'package:fin_control/features/financeiro_dashboard/domain/entities/meta_economia.dart';
+import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/definir_meta_sheet.dart';
 
 class FinanceiroDashboardPage extends ConsumerWidget {
   const FinanceiroDashboardPage({super.key});
@@ -75,11 +79,48 @@ class FinanceiroDashboardPage extends ConsumerWidget {
                 receitasPorHospital: data.receitasPorHospital,
               ),
             const SizedBox(height: 20),
-            MetaEconomiaSection(meta: data.meta, economiaAtual: data.saldo),
+            MetaEconomiaSection(
+              metas: data.metas,
+              economiaAtual: data.saldo,
+              onNova: () => _abrirSheetMeta(context),
+              onEditar: (meta) => _abrirSheetMeta(context, meta: meta),
+              onExcluir: (meta) => _confirmarExclusao(context, ref, meta),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  void _abrirSheetMeta(BuildContext context, {MetaEconomia? meta}) {
+    context.showAppBottomSheet<void>(
+      title: meta != null ? 'Editar Meta' : 'Nova Meta',
+      child: DefinirMetaSheet(
+        metaId: meta?.id,
+        valorMetaAtual: meta?.valorMeta,
+        percentualAlertaAtual: meta?.percentualAlerta,
+        nomeAtual: meta?.nome,
+      ),
+    );
+  }
+
+  Future<void> _confirmarExclusao(
+    BuildContext context,
+    WidgetRef ref,
+    MetaEconomia meta,
+  ) async {
+    final confirmado = await context.showDeleteConfirmationBottomSheet(
+      itemName: 'meta "${meta.nome}"',
+    );
+    if (!confirmado) return;
+
+    await ref.read(metaDeleteProvider.notifier).excluir(meta.id);
+    final resultado = ref.read(metaDeleteProvider);
+    if (resultado is AsyncError && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(mensagemAmigavel(resultado.error))),
+      );
+    }
   }
 
   Widget _buildGraficosEmptyState() {

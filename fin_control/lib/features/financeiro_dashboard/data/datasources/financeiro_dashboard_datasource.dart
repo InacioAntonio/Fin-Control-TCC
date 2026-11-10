@@ -28,12 +28,12 @@ class FinanceiroDashboardDatasource {
     final results = await Future.wait([
       _buscarReceitas(usuarioId, mes, ano),
       _buscarDespesas(usuarioId, mes, ano),
-      _buscarMeta(usuarioId, mes, ano),
+      _buscarMetas(usuarioId, mes, ano),
     ]);
 
-    final receitasRows = results[0] as List<Map<String, dynamic>>;
-    final despesasRows = results[1] as List<Map<String, dynamic>>;
-    final metaRow = results[2] as Map<String, dynamic>?;
+    final receitasRows = results[0];
+    final despesasRows = results[1];
+    final metasRows = results[2];
 
     final totalReceitas = receitasRows.fold<double>(
       0,
@@ -57,18 +57,18 @@ class FinanceiroDashboardDatasource {
       valorKey: (r) => (r['valor'] as num?)?.toDouble() ?? 0.0,
     );
 
-    final meta = metaRow != null ? _toMeta(metaRow, usuarioId) : null;
+    final metas = metasRows.map((row) => _toMeta(row, usuarioId)).toList();
 
     return DashboardData(
       totalReceitas: totalReceitas,
       totalDespesas: totalDespesas,
       despesasPorCategoria: despesasPorCategoria,
       receitasPorHospital: receitasPorHospital,
-      meta: meta,
+      metas: metas,
     );
   }
 
-  Future<void> salvarMeta({
+  Future<void> criarMeta({
     required String usuarioId,
     required int mes,
     required int ano,
@@ -76,14 +76,34 @@ class FinanceiroDashboardDatasource {
     required int percentualAlerta,
     required String nome,
   }) async {
-    await _client.from('meta_economia').upsert({
+    await _client.from('meta_economia').insert({
       'usuario_id': usuarioId,
       'mes': mes,
       'ano': ano,
       'valor_meta': valorMeta,
       'percentual_alerta': percentualAlerta,
       'nome': nome,
-    }, onConflict: 'usuario_id,mes,ano');
+    });
+  }
+
+  Future<void> atualizarMeta({
+    required String id,
+    required double valorMeta,
+    required int percentualAlerta,
+    required String nome,
+  }) async {
+    await _client
+        .from('meta_economia')
+        .update({
+          'valor_meta': valorMeta,
+          'percentual_alerta': percentualAlerta,
+          'nome': nome,
+        })
+        .eq('id', id);
+  }
+
+  Future<void> excluirMeta(String id) async {
+    await _client.from('meta_economia').delete().eq('id', id);
   }
 
   Future<List<Map<String, dynamic>>> _buscarReceitas(
@@ -119,7 +139,7 @@ class FinanceiroDashboardDatasource {
     return List<Map<String, dynamic>>.from(rows as List);
   }
 
-  Future<Map<String, dynamic>?> _buscarMeta(
+  Future<List<Map<String, dynamic>>> _buscarMetas(
     String usuarioId,
     int mes,
     int ano,
@@ -130,9 +150,8 @@ class FinanceiroDashboardDatasource {
         .eq('usuario_id', usuarioId)
         .eq('mes', mes)
         .eq('ano', ano)
-        .limit(1);
-    final list = List<Map<String, dynamic>>.from(rows as List);
-    return list.isEmpty ? null : list.first;
+        .order('created_at', ascending: true);
+    return List<Map<String, dynamic>>.from(rows as List);
   }
 
   List<CategoriaValor> _agrupar(

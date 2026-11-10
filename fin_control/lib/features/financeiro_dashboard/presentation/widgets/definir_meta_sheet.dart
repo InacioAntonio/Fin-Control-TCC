@@ -18,12 +18,15 @@ final _metaSchema = z.object({
 });
 
 class DefinirMetaSheet extends ConsumerStatefulWidget {
+  /// Id da meta em edição; nulo ao criar uma meta nova.
+  final String? metaId;
   final double? valorMetaAtual;
   final int? percentualAlertaAtual;
   final String? nomeAtual;
 
   const DefinirMetaSheet({
     super.key,
+    this.metaId,
     this.valorMetaAtual,
     this.percentualAlertaAtual,
     this.nomeAtual,
@@ -89,6 +92,7 @@ class _DefinirMetaSheetState extends ConsumerState<DefinirMetaSheet> {
     ref
         .read(metaSaveProvider.notifier)
         .salvar(
+          id: widget.metaId,
           valorMeta: valor,
           percentualAlerta: _percentualAlerta.round(),
           nome: nome,

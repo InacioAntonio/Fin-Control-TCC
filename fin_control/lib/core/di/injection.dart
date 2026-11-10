@@ -37,6 +37,7 @@ import 'package:fin_control/features/financeiro_dashboard/data/repositories/fina
 import 'package:fin_control/features/financeiro_dashboard/domain/repositories/i_financeiro_dashboard_repository.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/usecases/buscar_dashboard_usecase.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/usecases/salvar_meta_usecase.dart';
+import 'package:fin_control/features/financeiro_dashboard/domain/usecases/excluir_meta_usecase.dart';
 
 import 'package:fin_control/core/services/notification_service.dart';
 
@@ -218,6 +219,9 @@ void setupDependencies() {
   );
   getIt.registerLazySingleton(
     () => SalvarMetaUseCase(getIt<IFinanceiroDashboardRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ExcluirMetaUseCase(getIt<IFinanceiroDashboardRepository>()),
   );
 
   // Relatórios

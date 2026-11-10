@@ -17,14 +17,16 @@ class DashboardData {
   final double totalDespesas;
   final List<CategoriaValor> despesasPorCategoria;
   final List<CategoriaValor> receitasPorHospital;
-  final MetaEconomia? meta;
+  /// Metas do mês, na ordem de criação. Cada meta é independente das outras e
+  /// é comparada com a economia total do mês.
+  final List<MetaEconomia> metas;
 
   const DashboardData({
     required this.totalReceitas,
     required this.totalDespesas,
     required this.despesasPorCategoria,
     required this.receitasPorHospital,
-    this.meta,
+    this.metas = const [],
   });
 
   double get saldo => totalReceitas - totalDespesas;

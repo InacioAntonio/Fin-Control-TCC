@@ -146,15 +146,17 @@ void main() {
           totalDespesas: 0.0,
           despesasPorCategoria: [],
           receitasPorHospital: [],
-          meta: MetaEconomia(
-            id: 'm1',
-            usuarioId: 'u1',
-            mes: 10,
-            ano: 2026,
-            valorMeta: 3000.0,
-            percentualAlerta: 80,
-            nome: 'Meta Reserva',
-          ),
+          metas: [
+            MetaEconomia(
+              id: 'm1',
+              usuarioId: 'u1',
+              mes: 10,
+              ano: 2026,
+              valorMeta: 3000.0,
+              percentualAlerta: 80,
+              nome: 'Meta Reserva',
+            ),
+          ],
         );
 
         final uiStateZerado = FinanceiroDashboardUiState(
@@ -222,7 +224,6 @@ void main() {
               corHex: 0xFF43A047,
             ),
           ],
-          meta: null,
         );
 
         final uiStatePreenchido = FinanceiroDashboardUiState(
