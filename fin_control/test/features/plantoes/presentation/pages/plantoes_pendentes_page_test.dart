@@ -1,3 +1,4 @@
+import 'package:fin_control/core/reactive/retry_policy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,6 +74,7 @@ void main() {
 
   Widget createWidgetUnderTest({TipoServico? tipoServico}) {
     return ProviderScope(
+      retry: semRetryAutomatico,
       child: MaterialApp(
         home: PlantoesPendentesPage(tipoServico: tipoServico),
       ),

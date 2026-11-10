@@ -1,3 +1,4 @@
+import 'package:fin_control/core/reactive/retry_policy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +42,7 @@ Future<void> main() async {
 
   runApp(
     const ProviderScope(
+      retry: semRetryAutomatico,
       child: FinControlApp(),
     ),
   );

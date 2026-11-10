@@ -1,3 +1,4 @@
+import 'package:fin_control/core/reactive/retry_policy.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,6 +64,7 @@ void main() {
 
   Widget createWidgetUnderTest({List<dynamic> overrides = const []}) {
     return ProviderScope(
+      retry: semRetryAutomatico,
       overrides: overrides.cast(),
       child: const MaterialApp(
         home: FinanceiroDashboardPage(),
