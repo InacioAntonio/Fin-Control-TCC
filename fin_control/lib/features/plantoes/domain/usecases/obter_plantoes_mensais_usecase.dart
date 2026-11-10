@@ -1,6 +1,8 @@
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_servicos_usecase.dart';
 
+/// Plantões do mês, pela regra única de mês: competência quando informada, senão
+/// a data do plantão (`Servico.pertenceAoMes`). Um plantão pertence a um só mês.
 class ObterPlantoesMensaisUseCase {
   final BuscarServicosUseCase _buscarServicos;
 
@@ -13,20 +15,6 @@ class ObterPlantoesMensaisUseCase {
     final todosServicos = await _buscarServicos(usuarioId);
     final mes = mesReferencia ?? DateTime.now();
 
-    return todosServicos.where((servico) {
-      final dataLocal = servico.data.toLocal();
-      final dataMatch =
-          (dataLocal.year == mes.year && dataLocal.month == mes.month) ||
-          (servico.data.year == mes.year && servico.data.month == mes.month);
-
-      final competenciaMatch =
-          servico.mesCompetencia != null &&
-          ((servico.mesCompetencia!.toLocal().year == mes.year &&
-                  servico.mesCompetencia!.toLocal().month == mes.month) ||
-              (servico.mesCompetencia!.year == mes.year &&
-                  servico.mesCompetencia!.month == mes.month));
-
-      return dataMatch || competenciaMatch;
-    }).toList();
+    return todosServicos.where((servico) => servico.pertenceAoMes(mes)).toList();
   }
 }

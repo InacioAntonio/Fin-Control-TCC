@@ -21,7 +21,8 @@ class ResumoCardsSection extends StatelessWidget {
       locale: 'pt_BR',
       symbol: 'R\$',
     );
-    final saldo = relatorioPlantoes.total - relatorioDespesas.total;
+    // Regra única de saldo (ADR-0005): recebido − despesas.
+    final saldo = relatorioPlantoes.totalRecebido - relatorioDespesas.total;
 
     return Column(
       children: [
@@ -33,7 +34,7 @@ class ResumoCardsSection extends StatelessWidget {
               child: _buildInfoCard(
                 'Plantões',
                 currencyFormat.format(relatorioPlantoes.total),
-                '${relatorioPlantoes.quantidade} registros',
+                '${relatorioPlantoes.quantidade} registros · ${currencyFormat.format(relatorioPlantoes.totalRecebido)} recebidos',
                 Icons.work_outline,
                 AppColors.primary,
               ),

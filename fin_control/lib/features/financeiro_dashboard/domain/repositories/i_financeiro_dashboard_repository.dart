@@ -1,7 +1,9 @@
-import 'package:fin_control/features/financeiro_dashboard/domain/entities/dashboard_data.dart';
+import 'package:fin_control/features/financeiro_dashboard/domain/entities/meta_economia.dart';
 
 abstract interface class IFinanceiroDashboardRepository {
-  Future<DashboardData> buscarDashboard(String usuarioId, int mes, int ano);
+  /// Metas do mês, na ordem de criação. Receitas e despesas não passam por
+  /// aqui: vêm do `ResultadoMensal` (ADR-0005).
+  Future<List<MetaEconomia>> buscarMetas(String usuarioId, int mes, int ano);
 
   Future<void> criarMeta({
     required String usuarioId,

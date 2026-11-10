@@ -1,5 +1,6 @@
 import 'package:fin_control/features/dashboard/domain/entities/resumo_financeiro_entity.dart';
 import 'package:fin_control/features/despesas/domain/usecases/obter_despesas_mensais_usecase.dart';
+import 'package:fin_control/features/financeiro_dashboard/domain/entities/resultado_mensal.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repository.dart';
@@ -37,15 +38,12 @@ class ObterResumoFinanceiroUseCase {
         ? await repo.buscarPorUsuario(usuarioId)
         : plantoesMes;
 
-    final totalDespesas = despesas.fold<double>(0, (sum, d) => sum + d.valor);
-
-    double totalPlantoesRecebido = 0;
-    for (final p in plantoesMes) {
-      if (p.status == StatusServico.pago ||
-          p.status == StatusServico.pagoParcial) {
-        totalPlantoesRecebido += p.valorRecebidoReal;
-      }
-    }
+    // Regra única de saldo (ADR-0005): recebido − despesas, por competência.
+    final resultado = ResultadoMensal.calcular(
+      plantoesDoMes: plantoesMes,
+      despesasDoMes: despesas,
+    );
+    final totalDespesas = resultado.totalDespesas;
 
     // Saldo pendente: acumula todos os plantões pendentes (mesmo de meses anteriores)
     double totalPlantoesPendente = 0;
@@ -61,8 +59,7 @@ class ObterResumoFinanceiroUseCase {
       if (p.status == StatusServico.pago ||
           p.status == StatusServico.pagoParcial) {
         totalPlantoesMes += p.valorRecebidoReal;
-      } else if (p.status == StatusServico.pendente ||
-          p.status == StatusServico.atrasado) {
+      } else if (p.aReceber) {
         totalPlantoesMes += p.valorEsperado;
       }
     }
@@ -93,7 +90,7 @@ class ObterResumoFinanceiroUseCase {
         : plantoesMes.length;
 
     return ResumoFinanceiroEntity(
-      saldoMes: totalPlantoesRecebido - totalDespesas,
+      saldoMes: resultado.saldo,
       saldoPendente: totalPlantoesPendente,
       totalDespesasMes: totalDespesas,
       totalPlantoesMes: totalPlantoesMes,

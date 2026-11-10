@@ -180,6 +180,24 @@ class Servico {
   /// Perda financeira real: o que era esperado menos o que entrou na conta.
   /// A glosa explica parte da diferença, mas não a anula — o médico ainda
   /// precisa auditá-la.
+  /// Já entrou dinheiro: PAGO ou PAGO_PARCIAL. Fonte única da regra de "recebido"
+  /// usada por Home, Financeiro, Relatórios e metas (ver ADR-0005).
+  bool get foiRecebido =>
+      status == StatusServico.pago || status == StatusServico.pagoParcial;
+
+  /// Mês a que o plantão pertence: a competência, quando informada, ou a data
+  /// do plantão. Sempre um único mês (dia 1), em horário local.
+  DateTime get mesReferencia {
+    final base = mesCompetencia ?? data;
+    final local = base.isUtc ? base.toLocal() : base;
+    return DateTime(local.year, local.month);
+  }
+
+  bool pertenceAoMes(DateTime mes) {
+    final ref = mesReferencia;
+    return ref.year == mes.year && ref.month == mes.month;
+  }
+
   double get diferenca => valorLiquidoPrevisto - valorRecebidoReal;
 
   bool get possuiDivergencia => diferenca.abs() > 0.01 || glosa > 0;

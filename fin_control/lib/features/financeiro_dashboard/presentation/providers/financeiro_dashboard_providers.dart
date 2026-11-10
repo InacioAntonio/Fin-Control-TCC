@@ -76,18 +76,20 @@ class FinanceiroDashboardNotifier
   }
 
   void _verificarNotificacoes(DashboardData data) {
-    final totalSpent = data.totalDespesas;
+    // A meta é de economia: progresso, alerta e notificação usam o mesmo saldo
+    // (recebido − despesas) exibido nas telas (ADR-0005).
+    final economia = data.saldo;
 
     for (final meta in data.metas) {
       final alertThreshold = meta.valorMeta * meta.percentualAlerta / 100;
 
       if (!_atingidasEnviadas.contains(meta.id) &&
-          totalSpent >= meta.valorMeta) {
+          economia >= meta.valorMeta) {
         _atingidasEnviadas.add(meta.id);
         _alertasEnviados.add(meta.id);
         _notificationService.showGoalReachedNotification(meta.nome);
       } else if (!_alertasEnviados.contains(meta.id) &&
-          totalSpent >= alertThreshold) {
+          economia >= alertThreshold) {
         _alertasEnviados.add(meta.id);
         _notificationService.showAlertNotification(
           meta.nome,

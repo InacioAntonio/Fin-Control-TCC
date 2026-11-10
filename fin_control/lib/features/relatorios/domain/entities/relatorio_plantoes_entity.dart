@@ -1,6 +1,11 @@
 class RelatorioPlantoesEntity {
   final DateTime mes;
+  /// Valor **previsto** dos plantões do mês (exclui cancelados).
   final double total;
+
+  /// Valor efetivamente **recebido** (PAGO e PAGO_PARCIAL). Base do saldo
+  /// (ADR-0005).
+  final double totalRecebido;
   final int quantidade;
   final double horasTrabalhadas;
   final Map<String, double> porTipoServico;
@@ -9,6 +14,7 @@ class RelatorioPlantoesEntity {
   const RelatorioPlantoesEntity({
     required this.mes,
     required this.total,
+    required this.totalRecebido,
     required this.quantidade,
     required this.horasTrabalhadas,
     required this.porTipoServico,

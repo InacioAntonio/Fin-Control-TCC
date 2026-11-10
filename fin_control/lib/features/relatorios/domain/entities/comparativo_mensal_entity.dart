@@ -16,6 +16,7 @@ class MesComparativo {
   final DateTime mes;
   final double totalDespesas;
   final double totalPlantoes;
+  final double totalRecebido;
   final int quantidadeDespesas;
   final int quantidadePlantoes;
 
@@ -23,9 +24,11 @@ class MesComparativo {
     required this.mes,
     required this.totalDespesas,
     required this.totalPlantoes,
+    required this.totalRecebido,
     required this.quantidadeDespesas,
     required this.quantidadePlantoes,
   });
 
-  double get saldo => totalPlantoes - totalDespesas;
+  /// Mesma regra de saldo de Home e Financeiro (ADR-0005): recebido − despesas.
+  double get saldo => totalRecebido - totalDespesas;
 }

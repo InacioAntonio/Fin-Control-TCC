@@ -66,6 +66,7 @@ void main() {
             relatorioPlantoes: RelatorioPlantoesEntity(
               mes: DateTime.now(),
               total: 0,
+              totalRecebido: 0,
               quantidade: 0,
               horasTrabalhadas: 0,
               porTipoServico: {},
@@ -130,6 +131,7 @@ void main() {
           relatorioPlantoes: RelatorioPlantoesEntity(
             mes: mesTeste,
             total: 0.0,
+            totalRecebido: 0.0,
             quantidade: 0,
             horasTrabalhadas: 0.0,
             porTipoServico: {},
@@ -206,6 +208,7 @@ void main() {
           relatorioPlantoes: RelatorioPlantoesEntity(
             mes: mesTeste,
             total: 3500.0,
+            totalRecebido: 3500.0,
             quantidade: 2,
             horasTrabalhadas: 24.0,
             porTipoServico: {'Plantão UTI': 3500.0},

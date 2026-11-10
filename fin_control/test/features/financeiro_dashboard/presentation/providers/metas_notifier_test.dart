@@ -33,12 +33,13 @@ MetaEconomia _meta(String id, String nome, double valor) => MetaEconomia(
   nome: nome,
 );
 
+/// [economia] é o saldo do mês (recebido − despesas): receitas = economia.
 DashboardData _dados({
   required List<MetaEconomia> metas,
-  double despesas = 0,
+  double economia = 0,
 }) => DashboardData(
-  totalReceitas: 10000,
-  totalDespesas: despesas,
+  totalReceitas: economia,
+  totalDespesas: 0,
   despesasPorCategoria: const [],
   receitasPorHospital: const [],
   metas: metas,
@@ -184,7 +185,7 @@ void main() {
       final metas = [_meta('m1', 'Pequena', 1000), _meta('m2', 'Média', 2000)];
       when(
         () => buscar('u1', any(), any()),
-      ).thenAnswer((_) async => _dados(metas: metas, despesas: 2500));
+      ).thenAnswer((_) async => _dados(metas: metas, economia: 2500));
 
       await carregar();
       await container.read(financeiroDashboardProvider.notifier).recarregar();
@@ -196,12 +197,30 @@ void main() {
     },
   );
 
+  test('gastar muito NÃO atinge meta de economia (usa o saldo, não as despesas)',
+      () async {
+    when(() => buscar('u1', any(), any())).thenAnswer(
+      (_) async => DashboardData(
+        totalReceitas: 0,
+        totalDespesas: 5000, // saldo = -5000
+        despesasPorCategoria: const [],
+        receitasPorHospital: const [],
+        metas: [_meta('m1', 'Reserva', 1000)],
+      ),
+    );
+
+    await carregar();
+
+    verifyNever(() => notificacoes.showGoalReachedNotification(any()));
+    verifyNever(() => notificacoes.showAlertNotification(any(), any()));
+  });
+
   test('alerta e meta atingida são avaliados por meta, não pelo mês', () async {
     final metas = [_meta('m1', 'Perto', 1000), _meta('m2', 'Longe', 9000)];
-    // Despesas de 850: 85% de "Perto" (alerta) e longe do alerta de "Longe".
+    // Economia de 850: 85% de "Perto" (alerta) e longe do alerta de "Longe".
     when(
       () => buscar('u1', any(), any()),
-    ).thenAnswer((_) async => _dados(metas: metas, despesas: 850));
+    ).thenAnswer((_) async => _dados(metas: metas, economia: 850));
 
     await carregar();
 

@@ -210,7 +210,11 @@ void setupDependencies() {
     ),
   );
   getIt.registerLazySingleton(
-    () => BuscarDashboardUseCase(getIt<IFinanceiroDashboardRepository>()),
+    () => BuscarDashboardUseCase(
+      getIt<IFinanceiroDashboardRepository>(),
+      getIt<ObterPlantoesMensaisUseCase>(),
+      getIt<ObterDespesasMensaisUseCase>(),
+    ),
   );
   getIt.registerLazySingleton(
     () => SalvarMetaUseCase(getIt<IFinanceiroDashboardRepository>()),
