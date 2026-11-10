@@ -7,6 +7,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/core/router/app_router.dart';
+import 'package:fin_control/core/router/rota_inicial.dart';
+import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/core/services/notification_service.dart';
 import 'package:fin_control/core/theme/app_theme.dart';
 
@@ -40,16 +42,20 @@ Future<void> main() async {
 
   setupDependencies();
 
+  final rotaInicial = await resolverRotaInicial(getIt<GetUsuarioAtualUseCase>());
+
   runApp(
-    const ProviderScope(
+    ProviderScope(
       retry: semRetryAutomatico,
-      child: FinControlApp(),
+      child: FinControlApp(initialRoute: rotaInicial),
     ),
   );
 }
 
 class FinControlApp extends StatelessWidget {
-  const FinControlApp({super.key});
+  final String initialRoute;
+
+  const FinControlApp({super.key, this.initialRoute = AppRoutes.login});
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +69,7 @@ class FinControlApp extends StatelessWidget {
       ],
       supportedLocales: const [Locale('pt', 'BR'), Locale('en')],
       theme: AppTheme.lightTheme,
-      initialRoute: AppRoutes.login,
+      initialRoute: initialRoute,
       onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }
