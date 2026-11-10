@@ -1,3 +1,4 @@
+import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/router/app_router.dart';
@@ -50,7 +51,7 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao deletar despesa: $e')),
+          SnackBar(content: Text(mensagemAmigavel(e))),
         );
       }
     }
@@ -97,7 +98,7 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Erro ao carregar despesas: $error',
+                  mensagemAmigavel(error),
                   textAlign: TextAlign.center,
                   style: AppTypography.body.copyWith(color: AppColors.error),
                 ),

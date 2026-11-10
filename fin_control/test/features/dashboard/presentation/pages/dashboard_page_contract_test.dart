@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:fin_control/core/reactive/retry_policy.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -108,7 +109,7 @@ void main() {
             overrides: [
               resumoHomeProvider.overrideWith(
                 () => _MockResumoNotifier(
-                  const AsyncValue.error('Erro ao conectar', StackTrace.empty),
+                  const AsyncValue.error(SocketException('Failed host lookup'), StackTrace.empty),
                 ),
               ),
             ],
@@ -117,7 +118,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(ErrorView), findsOneWidget);
-        expect(find.text('Erro ao conectar'), findsOneWidget);
+        expect(find.text('Sem conexão com a internet. Verifique sua rede e tente novamente.'), findsOneWidget);
         expect(find.text('Tentar novamente'), findsOneWidget);
       },
     );

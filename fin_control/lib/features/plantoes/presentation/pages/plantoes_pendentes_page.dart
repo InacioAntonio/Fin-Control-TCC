@@ -1,3 +1,4 @@
+import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -89,7 +90,7 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
           child: CircularProgressIndicator(),
         ),
         error: (erro, _) => PendentesErrorSection(
-          erro: erro.toString(),
+          erro: mensagemAmigavel(erro),
           onRetry: () => ref
               .read(plantoesPendentesProvider(widget.tipoServico?.id).notifier)
               .recarregar(),

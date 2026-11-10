@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:fin_control/core/reactive/retry_policy.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -83,7 +84,7 @@ void main() {
       '2. Error: exibe ErrorView com mensagem e botão de retry',
       (tester) async {
         final notifier = _MockRelatoriosNotifier(
-          const AsyncValue.error('Erro de conexão ao carregar relatórios', StackTrace.empty),
+          const AsyncValue.error(SocketException('Failed host lookup'), StackTrace.empty),
         );
 
         await tester.pumpWidget(
@@ -96,7 +97,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(ErrorView), findsOneWidget);
-        expect(find.text('Erro de conexão ao carregar relatórios'), findsOneWidget);
+        expect(find.text('Sem conexão com a internet. Verifique sua rede e tente novamente.'), findsOneWidget);
         expect(find.text('Tentar novamente'), findsOneWidget);
 
         await tester.tap(find.text('Tentar novamente'));

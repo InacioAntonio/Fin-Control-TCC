@@ -1,3 +1,4 @@
+import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/theme/colors.dart';
@@ -133,13 +134,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
         children: [
           switch (resumoAsync) {
             AsyncError(:final error) => ErrorView(
-                message: error.toString(),
+                message: mensagemAmigavel(error),
                 onRetry: () =>
                     ref.read(resumoHomeProvider.notifier).recarregar(),
               ),
             AsyncData(:final value) => _buildDashboardContent(value),
             AsyncLoading(:final error?) => ErrorView(
-                message: error.toString(),
+                message: mensagemAmigavel(error),
                 onRetry: () =>
                     ref.read(resumoHomeProvider.notifier).recarregar(),
               ),

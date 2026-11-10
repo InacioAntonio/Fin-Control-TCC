@@ -1,3 +1,4 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fin_control/core/reactive/retry_policy.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -87,7 +88,7 @@ void main() {
       '2. Error: exibe mensagem de erro e botão de retry operante',
       (tester) async {
         final notifier = _MockDespesasMesNotifier(
-          const AsyncValue.error('Erro de conexão ao buscar despesas', StackTrace.empty),
+          const AsyncValue.error(PostgrestException(message: 'relation "despesa" does not exist', code: '42P01'), StackTrace.empty),
         );
 
         await tester.pumpWidget(
@@ -104,7 +105,7 @@ void main() {
 
         expect(find.byType(ClinicalAppBar), findsOneWidget);
         expect(
-          find.text('Erro ao carregar despesas: Erro de conexão ao buscar despesas'),
+          find.text('Não foi possível concluir a operação no servidor. Tente novamente.'),
           findsOneWidget,
         );
         expect(find.text('Tentar novamente'), findsOneWidget);

@@ -1,3 +1,4 @@
+import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/di/injection.dart';
@@ -110,7 +111,7 @@ class _RegistrarRecebimentoPageState
       if (mounted) {
         setState(() => _isSaving = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e')),
+          SnackBar(content: Text(mensagemAmigavel(e))),
         );
       }
     }

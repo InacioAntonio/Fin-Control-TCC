@@ -1,3 +1,4 @@
+import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/theme/colors.dart';
@@ -37,7 +38,7 @@ class CategoriasPage extends ConsumerWidget {
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Erro ao deletar categoria: $e')),
+            SnackBar(content: Text(mensagemAmigavel(e))),
           );
         }
       }
@@ -65,7 +66,7 @@ class CategoriasPage extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Erro ao carregar categorias: $error',
+                  mensagemAmigavel(error),
                   textAlign: TextAlign.center,
                   style: AppTypography.body.copyWith(color: AppColors.error),
                 ),

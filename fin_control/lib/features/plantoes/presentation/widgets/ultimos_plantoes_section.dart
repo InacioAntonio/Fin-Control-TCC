@@ -1,3 +1,4 @@
+import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
@@ -56,7 +57,7 @@ class _UltimosPlantoesSectionState extends State<UltimosPlantoesSection> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _erro = e.toString();
+          _erro = mensagemAmigavel(e);
           _isLoading = false;
         });
       }

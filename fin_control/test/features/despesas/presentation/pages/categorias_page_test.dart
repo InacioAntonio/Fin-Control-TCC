@@ -1,3 +1,4 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fin_control/core/reactive/retry_policy.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -59,7 +60,7 @@ void main() {
       '2. Error: exibe mensagem e botão retry que recarrega os dados',
       (tester) async {
         final notifier = _MockCategoriasNotifier(
-          const AsyncValue.error('Erro de servidor ao buscar categorias', StackTrace.empty),
+          const AsyncValue.error(PostgrestException(message: 'permission denied for table categoria', code: '42501'), StackTrace.empty),
         );
 
         await tester.pumpWidget(
@@ -73,7 +74,7 @@ void main() {
 
         expect(find.byType(ClinicalAppBar), findsOneWidget);
         expect(
-          find.text('Erro ao carregar categorias: Erro de servidor ao buscar categorias'),
+          find.text('Você não tem permissão para realizar esta ação.'),
           findsOneWidget,
         );
         expect(find.text('Tentar novamente'), findsOneWidget);

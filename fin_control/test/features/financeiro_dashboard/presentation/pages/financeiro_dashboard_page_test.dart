@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:fin_control/core/reactive/retry_policy.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -106,7 +107,7 @@ void main() {
             overrides: [
               financeiroDashboardProvider.overrideWith(
                 () => _MockFinanceiroNotifier(
-                  const AsyncValue.error('Erro de conexão ao carregar dados', StackTrace.empty),
+                  const AsyncValue.error(SocketException('Failed host lookup'), StackTrace.empty),
                 ),
               ),
             ],
@@ -115,7 +116,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(FinanceiroErrorView), findsOneWidget);
-        expect(find.text('Erro de conexão ao carregar dados'), findsOneWidget);
+        expect(find.text('Sem conexão com a internet. Verifique sua rede e tente novamente.'), findsOneWidget);
         expect(find.text('Tentar novamente'), findsOneWidget);
       },
     );

@@ -1,3 +1,4 @@
+import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/theme/colors.dart';
@@ -26,13 +27,13 @@ class FinanceiroDashboardPage extends ConsumerWidget {
       ),
       body: switch (dashboardAsync) {
         AsyncError(:final error) => FinanceiroErrorView(
-            message: error.toString(),
+            message: mensagemAmigavel(error),
             onRetry: () =>
                 ref.read(financeiroDashboardProvider.notifier).recarregar(),
           ),
         AsyncData(:final value) => _buildDashboardContent(context, ref, value),
         AsyncLoading(:final error?) => FinanceiroErrorView(
-            message: error.toString(),
+            message: mensagemAmigavel(error),
             onRetry: () =>
                 ref.read(financeiroDashboardProvider.notifier).recarregar(),
           ),
