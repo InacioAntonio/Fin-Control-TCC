@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/features/despesas/presentation/providers/despesas_providers.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
+
+final _categoriaSchema = z.object({
+  'nome': z.string().trim().min(1, 'Informe o nome da categoria.'),
+});
 
 class AddCategoriaForm extends ConsumerStatefulWidget {
   const AddCategoriaForm({super.key});
@@ -13,6 +18,7 @@ class AddCategoriaForm extends ConsumerStatefulWidget {
 
 class _AddCategoriaFormState extends ConsumerState<AddCategoriaForm> {
   final _nomeCtrl = TextEditingController();
+  Map<String, String> _errors = {};
 
   @override
   void dispose() {
@@ -20,14 +26,31 @@ class _AddCategoriaFormState extends ConsumerState<AddCategoriaForm> {
     super.dispose();
   }
 
+  void _clearError(String field) {
+    if (_errors.containsKey(field)) {
+      setState(() {
+        _errors = Map.from(_errors)..remove(field);
+      });
+    }
+  }
+
   Future<void> _save() async {
-    final nome = _nomeCtrl.text.trim();
-    if (nome.isEmpty) {
+    final validation = _categoriaSchema.safeParse({
+      'nome': _nomeCtrl.text,
+    });
+
+    if (!validation.isValid) {
+      setState(() {
+        _errors = validation.errors;
+      });
+      final firstMsg = validation.errors.values.first;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe o nome da categoria.')),
+        SnackBar(content: Text(firstMsg)),
       );
       return;
     }
+
+    final nome = validation.data['nome'] as String;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
@@ -56,6 +79,8 @@ class _AddCategoriaFormState extends ConsumerState<AddCategoriaForm> {
           controller: _nomeCtrl,
           hintText: 'Ex: Alimentação',
           icon: Icons.label_outline,
+          errorText: _errors['nome'],
+          onChanged: (_) => _clearError('nome'),
         ),
         const SizedBox(height: 24),
         FormSaveButton(isSaving: isSaving, onPressed: _save),

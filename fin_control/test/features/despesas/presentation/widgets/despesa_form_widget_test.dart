@@ -128,6 +128,59 @@ void main() {
       expect(onSaveDisparado, isFalse);
     });
 
+    testWidgets(
+      'validação Zod: submeter vazio mostra erro em cada campo e não salva',
+      (tester) async {
+        final notifier = _MockDespesasMesNotifier();
+
+        await tester.pumpWidget(
+          createWidgetUnderTest(onSave: () {}, despesasNotifier: notifier),
+        );
+        await tester.pumpAndSettle();
+
+        // Sem descrição a categoria não é resolvida automaticamente.
+        await tester.tap(find.text('Adicionar'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Informe a descrição da despesa'), findsOneWidget);
+        expect(find.text('Informe o valor da despesa'), findsOneWidget);
+        expect(notifier.despesaCriada, isNull);
+        expect(find.byType(SnackBar), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'validação Zod: erro do campo some ao digitar e valor zero é rejeitado',
+      (tester) async {
+        final notifier = _MockDespesasMesNotifier();
+        final descricao = find.byWidgetPredicate(
+          (w) => w is TextField && w.decoration?.hintText == 'Ex: Uber para o hospital',
+        );
+        final valor = find.byWidgetPredicate(
+          (w) => w is TextField && w.decoration?.hintText == 'Valor (R\$)',
+        );
+
+        await tester.pumpWidget(
+          createWidgetUnderTest(onSave: () {}, despesasNotifier: notifier),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Adicionar'));
+        await tester.pumpAndSettle();
+        expect(find.text('Informe a descrição da despesa'), findsOneWidget);
+
+        await tester.enterText(descricao, 'Uber hospital');
+        await tester.enterText(valor, '0');
+        await tester.pumpAndSettle();
+        expect(find.text('Informe a descrição da despesa'), findsNothing);
+
+        await tester.tap(find.text('Adicionar'));
+        await tester.pumpAndSettle();
+        expect(find.text('Informe um valor maior que zero'), findsOneWidget);
+        expect(notifier.despesaCriada, isNull);
+      },
+    );
+
     testWidgets('exibe botão excluir em modo de edição e executa onDelete ao clicar', (tester) async {
       bool onDeleteDisparado = false;
       final notifier = _MockDespesasMesNotifier();

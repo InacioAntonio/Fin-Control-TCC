@@ -9,6 +9,7 @@ class CampoValorWidget extends StatelessWidget {
   final String label;
   final String? hint;
   final String? helperText;
+  final String? errorText;
   final ValueChanged<String>? onChanged;
 
   const CampoValorWidget({
@@ -17,6 +18,7 @@ class CampoValorWidget extends StatelessWidget {
     required this.label,
     this.hint,
     this.helperText,
+    this.errorText,
     this.onChanged,
   });
 
@@ -27,13 +29,15 @@ class CampoValorWidget extends StatelessWidget {
       onChanged: onChanged,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-      style: AppTypography.headlineSm,
+      style: AppTypography.title,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
         helperText: helperText,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        errorText: errorText,
         prefixText: 'R\$ ',
-        prefixStyle: AppTypography.headlineSm.copyWith(
+        prefixStyle: AppTypography.title.copyWith(
           color: AppColors.onSurfaceVariant,
         ),
       ),

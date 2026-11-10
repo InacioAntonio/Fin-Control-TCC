@@ -83,18 +83,17 @@ class ServiceFooter extends StatelessWidget {
         child: InkWell(
           onTap: onVerPendentes,
           borderRadius: BorderRadius.circular(8),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
-                Icon(Icons.schedule, color: AppColors.pendenteText, size: 18),
-                SizedBox(width: 6),
+                const Icon(Icons.schedule, color: AppColors.pendenteText, size: 18),
+                const SizedBox(width: 6),
                 Text(
                   'Pendentes',
-                  style: TextStyle(
+                  style: AppTypography.bodySm.copyWith(
                     color: AppColors.onSurface,
                     fontWeight: FontWeight.w600,
-                    fontSize: 13,
                   ),
                 ),
               ],
@@ -121,22 +120,21 @@ class ServiceFooter extends StatelessWidget {
         child: InkWell(
           onTap: callback,
           borderRadius: BorderRadius.circular(8),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.add_circle_outline,
                   color: AppColors.onPrimary,
                   size: 18,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Text(
                   'Plantão',
-                  style: TextStyle(
+                  style: AppTypography.bodySm.copyWith(
                     color: AppColors.onPrimary,
                     fontWeight: FontWeight.w600,
-                    fontSize: 13,
                   ),
                 ),
               ],

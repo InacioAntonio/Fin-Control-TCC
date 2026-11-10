@@ -54,9 +54,7 @@ class ClinicalAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: titleWidget ??
           Text(
             title,
-            style: AppTypography.headline.copyWith(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+            style: AppTypography.headlineXs.copyWith(
               color: AppColors.onSurface,
             ),
           ),

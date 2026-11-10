@@ -85,7 +85,6 @@ class ConfirmationModal extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(description,
                       style: AppTypography.body.copyWith(
-                        fontSize: 14,
                         color: AppColors.onSurfaceVariant,
                         height: 1.5,
                       ),
@@ -115,9 +114,8 @@ class ConfirmationModal extends StatelessWidget {
                           size: 18,
                         ),
                         label: Text(confirmText,
-                          style: AppTypography.label.copyWith(
+                          style: AppTypography.body.copyWith(
                             color: confirmTextColor,
-                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -139,8 +137,7 @@ class ConfirmationModal extends StatelessWidget {
                           ),
                         ),
                         child: Text(cancelText,
-                          style: AppTypography.label.copyWith(
-                            fontSize: 14,
+                          style: AppTypography.body.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                         ),
