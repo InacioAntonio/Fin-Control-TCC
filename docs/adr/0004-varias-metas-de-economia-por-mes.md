@@ -78,6 +78,8 @@ especialização), além de **editar** e **excluir** cada uma.
   - **Inconsistência pré-existente, não alterada aqui:** a barra de progresso compara a *economia*
     (saldo = receitas − despesas) com a meta, mas as notificações comparam o total de *despesas*
     com a meta. Decidir qual é a semântica correta de "meta de economia" e alinhar os dois.
+    > ✅ **Resolvida em 2026-11-10 pelo [ADR-0005](0005-fonte-unica-do-saldo-mensal.md):** a meta
+    > mede o saldo (recebido − despesas) e as notificações passaram a usar o mesmo saldo.
   - Se o uso pedir, evoluir para a Opção B ou C com novo ADR.
 
 ## Conformidade
