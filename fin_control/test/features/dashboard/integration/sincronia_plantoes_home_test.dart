@@ -13,9 +13,15 @@ import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 
 class MockServicoRepository extends Mock implements IServicoRepository {}
-class MockObterDespesasMensaisUseCase extends Mock implements ObterDespesasMensaisUseCase {}
-class MockObterPlantoesMensaisUseCase extends Mock implements ObterPlantoesMensaisUseCase {}
-class MockGetUsuarioAtualUseCase extends Mock implements GetUsuarioAtualUseCase {}
+
+class MockObterDespesasMensaisUseCase extends Mock
+    implements ObterDespesasMensaisUseCase {}
+
+class MockObterPlantoesMensaisUseCase extends Mock
+    implements ObterPlantoesMensaisUseCase {}
+
+class MockGetUsuarioAtualUseCase extends Mock
+    implements GetUsuarioAtualUseCase {}
 
 void main() {
   late MockServicoRepository mockServicoRepository;
@@ -25,7 +31,11 @@ void main() {
   late ObterResumoFinanceiroUseCase obterResumoUseCase;
 
   const usuarioId = 'user-test-123';
-  const testUsuario = Usuario(id: usuarioId, email: 'dr@test.com', nome: 'Dr. Teste');
+  const testUsuario = Usuario(
+    id: usuarioId,
+    email: 'dr@test.com',
+    nome: 'Dr. Teste',
+  );
 
   setUp(() async {
     await getIt.reset();
@@ -52,73 +62,93 @@ void main() {
   });
 
   group('Sincronia Plantões ↔ Home (Dashboard Riverpod)', () {
-    test('Home reflete os dados do repositório compartilhado de plantões (saldo pendente e lista)', () async {
-      const tipo = TipoServico(
-        id: 'tipo-1',
-        usuarioId: usuarioId,
-        nome: 'Plantão Geral',
-        valorServico: 1200.0,
-      );
-
-      final plantoesMock = [
-        Servico(
-          id: 's1',
+    test(
+      'Home reflete os dados do repositório compartilhado de plantões (saldo pendente e lista)',
+      () async {
+        const tipo = TipoServico(
+          id: 'tipo-1',
           usuarioId: usuarioId,
-          tipo: tipo,
-          data: DateTime(2026, 8, 10),
-          valorHora: 100.0,
-          quantidade: 12.0,
-          valorRecebidoReal: 0.0,
-          status: StatusServico.pendente,
-        ),
-        Servico(
-          id: 's2',
-          usuarioId: usuarioId,
-          tipo: tipo,
-          data: DateTime(2026, 9, 15),
-          valorHora: 100.0,
-          quantidade: 12.0,
-          valorRecebidoReal: 0.0,
-          status: StatusServico.pendente,
-        ),
-        Servico(
-          id: 's3',
-          usuarioId: usuarioId,
-          tipo: tipo,
-          data: DateTime(2026, 10, 5),
-          valorHora: 100.0,
-          quantidade: 12.0,
-          valorRecebidoReal: 0.0,
-          status: StatusServico.pendente,
-        ),
-      ];
+          nome: 'Plantão Geral',
+          valorServico: 1200.0,
+        );
 
-      when(() => mockServicoRepository.buscarPorUsuario(usuarioId))
-          .thenAnswer((_) async => plantoesMock);
-      when(() => mockServicoRepository.buscarPendentes(usuarioId))
-          .thenAnswer((_) async => plantoesMock);
-      when(() => mockServicoRepository.buscarUltimos(usuarioId, limite: any(named: 'limite')))
-          .thenAnswer((_) async => plantoesMock);
+        final plantoesMock = [
+          Servico(
+            id: 's1',
+            usuarioId: usuarioId,
+            tipo: tipo,
+            data: DateTime(2026, 8, 10),
+            valorHora: 100.0,
+            quantidade: 12.0,
+            valorRecebidoReal: 0.0,
+            status: StatusServico.pendente,
+          ),
+          Servico(
+            id: 's2',
+            usuarioId: usuarioId,
+            tipo: tipo,
+            data: DateTime(2026, 9, 15),
+            valorHora: 100.0,
+            quantidade: 12.0,
+            valorRecebidoReal: 0.0,
+            status: StatusServico.pendente,
+          ),
+          Servico(
+            id: 's3',
+            usuarioId: usuarioId,
+            tipo: tipo,
+            data: DateTime(2026, 10, 5),
+            valorHora: 100.0,
+            quantidade: 12.0,
+            valorRecebidoReal: 0.0,
+            status: StatusServico.pendente,
+          ),
+        ];
 
-      when(() => mockDespesasUseCase(usuarioId, mesReferencia: any(named: 'mesReferencia')))
-          .thenAnswer((_) async => []);
-      when(() => mockPlantoesUseCase(usuarioId, mesReferencia: any(named: 'mesReferencia')))
-          .thenAnswer((_) async => [plantoesMock.last]);
+        when(
+          () => mockServicoRepository.buscarPorUsuario(usuarioId),
+        ).thenAnswer((_) async => plantoesMock);
+        when(
+          () => mockServicoRepository.buscarPendentes(usuarioId),
+        ).thenAnswer((_) async => plantoesMock);
+        when(
+          () => mockServicoRepository.buscarUltimos(
+            usuarioId,
+            limite: any(named: 'limite'),
+          ),
+        ).thenAnswer((_) async => plantoesMock);
 
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+        when(
+          () => mockDespesasUseCase(
+            usuarioId,
+            mesReferencia: any(named: 'mesReferencia'),
+          ),
+        ).thenAnswer((_) async => []);
+        when(
+          () => mockPlantoesUseCase(
+            usuarioId,
+            mesReferencia: any(named: 'mesReferencia'),
+          ),
+        ).thenAnswer((_) async => [plantoesMock.last]);
 
-      // 1. Executa o carregamento na Home via Riverpod
-      final resumo = await container.read(resumoHomeProvider.future);
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
 
-      // 2. Valida o estado da Dashboard
-      expect(resumo.saldoPendente, 3600.0);
+        // 1. Executa o carregamento na Home via Riverpod
+        final resumo = await container.read(resumoHomeProvider.future);
 
-      // Consulta direta pelo componente de últimos plantões no mesmo repositório
-      final ultimosPlantoes = await mockServicoRepository.buscarUltimos(usuarioId, limite: 5);
-      expect(ultimosPlantoes.length, 3);
-      expect(ultimosPlantoes.first.id, 's1');
-      expect(ultimosPlantoes.last.id, 's3');
-    });
+        // 2. Valida o estado da Dashboard
+        expect(resumo.saldoPendente, 3600.0);
+
+        // Consulta direta pelo componente de últimos plantões no mesmo repositório
+        final ultimosPlantoes = await mockServicoRepository.buscarUltimos(
+          usuarioId,
+          limite: 5,
+        );
+        expect(ultimosPlantoes.length, 3);
+        expect(ultimosPlantoes.first.id, 's1');
+        expect(ultimosPlantoes.last.id, 's3');
+      },
+    );
   });
 }

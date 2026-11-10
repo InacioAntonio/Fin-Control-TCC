@@ -47,30 +47,32 @@ void main() {
   tearDown(() async => getIt.reset());
 
   Widget app() => ProviderScope(
-        retry: semRetryAutomatico,
-        child: MaterialApp(
-          home: RegistrarRecebimentoPage(servico: servico),
-        ),
+    retry: semRetryAutomatico,
+    child: MaterialApp(home: RegistrarRecebimentoPage(servico: servico)),
+  );
+
+  testWidgets(
+    'valor vazio: erro no proprio campo, sem snackbar e sem chamada',
+    (t) async {
+      await t.pumpWidget(app());
+      await t.ensureVisible(find.text('Confirmar Recebimento'));
+      await t.tap(find.text('Confirmar Recebimento'));
+      await t.pump();
+
+      expect(
+        find.text('Informe um valor recebido válido maior que zero'),
+        findsOneWidget,
       );
-
-  testWidgets('valor vazio: erro no proprio campo, sem snackbar e sem chamada',
-      (t) async {
-    await t.pumpWidget(app());
-    await t.ensureVisible(find.text('Confirmar Recebimento'));
-    await t.tap(find.text('Confirmar Recebimento'));
-    await t.pump();
-
-    expect(
-      find.text('Informe um valor recebido válido maior que zero'),
-      findsOneWidget,
-    );
-    expect(find.byType(SnackBar), findsNothing);
-    verifyNever(() => confirmar(
+      expect(find.byType(SnackBar), findsNothing);
+      verifyNever(
+        () => confirmar(
           servico: any(named: 'servico'),
           valorRecebido: any(named: 'valorRecebido'),
           glosa: any(named: 'glosa'),
-        ));
-  });
+        ),
+      );
+    },
+  );
 
   testWidgets('digitar o valor limpa o erro do campo', (t) async {
     await t.pumpWidget(app());

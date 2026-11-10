@@ -29,16 +29,17 @@ class _FakeDashboard extends FinanceiroDashboardNotifier {
   final excluidas = <String>[];
 
   @override
-  Future<FinanceiroDashboardUiState> build() async => FinanceiroDashboardUiState(
-    mesAtual: DateTime(2026, 10, 1),
-    data: DashboardData(
-      totalReceitas: 0,
-      totalDespesas: 0,
-      despesasPorCategoria: const [],
-      receitasPorHospital: const [],
-      metas: _metas,
-    ),
-  );
+  Future<FinanceiroDashboardUiState> build() async =>
+      FinanceiroDashboardUiState(
+        mesAtual: DateTime(2026, 10, 1),
+        data: DashboardData(
+          totalReceitas: 0,
+          totalDespesas: 0,
+          despesasPorCategoria: const [],
+          receitasPorHospital: const [],
+          metas: _metas,
+        ),
+      );
 
   @override
   Future<void> excluirMeta(String id) async => excluidas.add(id);
@@ -49,10 +50,7 @@ void main() {
     await initializeDateFormatting('pt_BR', null);
   });
 
-  Future<_FakeDashboard> abrir(
-    WidgetTester t,
-    List<MetaEconomia> metas,
-  ) async {
+  Future<_FakeDashboard> abrir(WidgetTester t, List<MetaEconomia> metas) async {
     t.view.physicalSize = const Size(800, 3000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);

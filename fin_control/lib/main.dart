@@ -24,7 +24,8 @@ Future<void> main() async {
   await initializeDateFormatting('pt_BR', null);
 
   final supabaseUrl = dotenv.env['SUPABASE_URL'];
-  final supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'] ?? dotenv.env['SUPABASE_PUBLISHABLE_KEY'];
+  final supabaseAnonKey =
+      dotenv.env['SUPABASE_ANON_KEY'] ?? dotenv.env['SUPABASE_PUBLISHABLE_KEY'];
 
   if (supabaseUrl == null || supabaseAnonKey == null) {
     throw Exception(
@@ -32,17 +33,16 @@ Future<void> main() async {
     );
   }
 
-  await Supabase.initialize(
-    url: supabaseUrl,
-    anonKey: supabaseAnonKey,
-  );
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
 
   await NotificationService().initialize();
   await NotificationService().requestAndroidPermission();
 
   setupDependencies();
 
-  final rotaInicial = await resolverRotaInicial(getIt<GetUsuarioAtualUseCase>());
+  final rotaInicial = await resolverRotaInicial(
+    getIt<GetUsuarioAtualUseCase>(),
+  );
 
   runApp(
     ProviderScope(

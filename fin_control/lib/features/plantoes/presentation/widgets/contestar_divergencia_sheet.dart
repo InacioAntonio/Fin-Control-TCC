@@ -1,21 +1,29 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fin_control/core/errors/mensagem_erro.dart';
+import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
 import 'package:intl/intl.dart';
 
-class ContestarDivergenciaSheet extends StatefulWidget {
+class ContestarDivergenciaSheet extends ConsumerStatefulWidget {
   final Servico servico;
   const ContestarDivergenciaSheet({super.key, required this.servico});
 
   @override
-  State<ContestarDivergenciaSheet> createState() =>
+  ConsumerState<ContestarDivergenciaSheet> createState() =>
       _ContestarDivergenciaSheetState();
 }
 
-class _ContestarDivergenciaSheetState extends State<ContestarDivergenciaSheet> {
-  final _textCtrl = TextEditingController();
+class _ContestarDivergenciaSheetState
+    extends ConsumerState<ContestarDivergenciaSheet> {
+  late final _textCtrl = TextEditingController(
+    text: widget.servico.motivoContestacao ?? '',
+  );
   final _dateFmt = DateFormat("dd 'de' MMM, yyyy", 'pt_BR');
 
   @override
@@ -34,26 +42,39 @@ class _ContestarDivergenciaSheetState extends State<ContestarDivergenciaSheet> {
       );
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
-    final servicoNome = widget.servico.tipo.nome;
-    Navigator.pop(context);
-    messenger.showSnackBar(
-      SnackBar(
-        backgroundColor: AppColors.secondaryContainer,
-        content: Text(
-          'Contestação registrada para $servicoNome',
-          style: const TextStyle(
-            color: AppColors.onSecondaryContainer,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
+    unawaited(
+      ref
+          .read(contestarDivergenciaProvider.notifier)
+          .contestar(servico: widget.servico, motivo: motivo),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.servico;
+    final isSaving = ref.watch(contestarDivergenciaProvider).isLoading;
+    ref.listen(contestarDivergenciaProvider, (prev, next) {
+      final messenger = ScaffoldMessenger.of(context);
+      if (next is AsyncError) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(mensagemAmigavel(next.error))),
+        );
+      } else if (prev is AsyncLoading && next is AsyncData) {
+        Navigator.of(context).pop();
+        messenger.showSnackBar(
+          SnackBar(
+            backgroundColor: AppColors.secondaryContainer,
+            content: Text(
+              'Contestação registrada para ${s.tipo.nome}',
+              style: const TextStyle(
+                color: AppColors.onSecondaryContainer,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        );
+      }
+    });
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -107,7 +128,7 @@ class _ContestarDivergenciaSheetState extends State<ContestarDivergenciaSheet> {
           ),
           const SizedBox(height: 20),
           FormSaveButton(
-            isSaving: false,
+            isSaving: isSaving,
             onPressed: _enviar,
             label: 'Enviar Contestação',
           ),

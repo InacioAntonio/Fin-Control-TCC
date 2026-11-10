@@ -89,18 +89,21 @@ void main() {
       },
     );
 
-    test('deve retornar PAGO quando glosa + valor == esperado', () async {
-      mockAtualizarRecebimento();
+    test(
+      'deve retornar PAGO_PARCIAL quando há glosa, mesmo com glosa + valor == esperado',
+      () async {
+        mockAtualizarRecebimento();
 
-      // valorLiquidoPrevisto=1200, glosa=200, valorRecebido=1000 → diferença=0 → PAGO
-      final resultado = await useCase(
-        servico: servico,
-        valorRecebido: 1000.0,
-        glosa: 200.0,
-      );
+        // valorLiquidoPrevisto=1200, glosa=200, valorRecebido=1000 → perda de 200 → PAGO_PARCIAL
+        final resultado = await useCase(
+          servico: servico,
+          valorRecebido: 1000.0,
+          glosa: 200.0,
+        );
 
-      expect(resultado, StatusServico.pago);
-    });
+        expect(resultado, StatusServico.pagoParcial);
+      },
+    );
 
     test('deve propagar erro do repository', () async {
       when(

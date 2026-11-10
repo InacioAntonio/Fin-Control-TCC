@@ -20,10 +20,7 @@ class RelatoriosPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const ClinicalAppBar(
-        title: 'Relatórios',
-        showBackButton: true,
-      ),
+      appBar: const ClinicalAppBar(title: 'Relatórios', showBackButton: true),
       body: relatoriosAsync.when(
         loading: () => const LoadingView(),
         error: (error, _) => ErrorView(

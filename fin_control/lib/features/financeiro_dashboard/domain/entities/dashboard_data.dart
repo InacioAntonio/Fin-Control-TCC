@@ -17,6 +17,7 @@ class DashboardData {
   final double totalDespesas;
   final List<CategoriaValor> despesasPorCategoria;
   final List<CategoriaValor> receitasPorHospital;
+
   /// Metas do mês, na ordem de criação. Cada meta é independente das outras e
   /// é comparada com a economia total do mês.
   final List<MetaEconomia> metas;

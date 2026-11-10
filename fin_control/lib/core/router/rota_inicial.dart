@@ -6,7 +6,9 @@ import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usec
 ///
 /// Qualquer falha ao consultar a sessão cai no login — nunca bloqueia a
 /// abertura do app.
-Future<String> resolverRotaInicial(GetUsuarioAtualUseCase getUsuarioAtual) async {
+Future<String> resolverRotaInicial(
+  GetUsuarioAtualUseCase getUsuarioAtual,
+) async {
   try {
     final usuario = await getUsuarioAtual();
     return usuario == null ? AppRoutes.login : AppRoutes.dashboard;

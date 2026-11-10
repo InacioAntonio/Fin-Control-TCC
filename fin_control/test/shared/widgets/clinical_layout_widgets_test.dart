@@ -5,14 +5,13 @@ import 'package:fin_control/shared/widgets/organisms/clinical_page_scaffold.dart
 
 void main() {
   group('ClinicalAppBar', () {
-    testWidgets('deve renderizar o título corretamente com elevation 0', (tester) async {
+    testWidgets('deve renderizar o título corretamente com elevation 0', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            appBar: ClinicalAppBar(
-              title: 'Tela Teste',
-              showBackButton: false,
-            ),
+            appBar: ClinicalAppBar(title: 'Tela Teste', showBackButton: false),
           ),
         ),
       );
@@ -46,12 +45,12 @@ void main() {
   });
 
   group('ClinicalPageScaffold', () {
-    testWidgets('deve renderizar corpo com padding padrão de 16 e SafeArea', (tester) async {
+    testWidgets('deve renderizar corpo com padding padrão de 16 e SafeArea', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: ClinicalPageScaffold(
-            body: Text('Conteúdo Teste'),
-          ),
+          home: ClinicalPageScaffold(body: Text('Conteúdo Teste')),
         ),
       );
 
@@ -66,27 +65,34 @@ void main() {
       expect(paddingFinder, findsOneWidget);
     });
 
-    testWidgets('deve incluir RefreshIndicator quando onRefresh for fornecido', (tester) async {
-      var refreshed = false;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ClinicalPageScaffold(
-            onRefresh: () async {
-              refreshed = true;
-            },
-            body: const Text('Com Refresh'),
+    testWidgets(
+      'deve incluir RefreshIndicator quando onRefresh for fornecido',
+      (tester) async {
+        var refreshed = false;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ClinicalPageScaffold(
+              onRefresh: () async {
+                refreshed = true;
+              },
+              body: const Text('Com Refresh'),
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.byType(RefreshIndicator), findsOneWidget);
-      expect(find.text('Com Refresh'), findsOneWidget);
+        expect(find.byType(RefreshIndicator), findsOneWidget);
+        expect(find.text('Com Refresh'), findsOneWidget);
 
-      // Simular drag refresh
-      await tester.fling(find.text('Com Refresh'), const Offset(0.0, 300.0), 1000.0);
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(refreshed, isTrue);
-    });
+        // Simular drag refresh
+        await tester.fling(
+          find.text('Com Refresh'),
+          const Offset(0.0, 300.0),
+          1000.0,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(refreshed, isTrue);
+      },
+    );
   });
 }

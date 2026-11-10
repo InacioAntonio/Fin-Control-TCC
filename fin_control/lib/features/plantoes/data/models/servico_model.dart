@@ -36,6 +36,8 @@ class ServicoModel extends Servico {
     super.retencaoOutras,
     super.retencaoTotal,
     super.confirmado,
+    super.motivoContestacao,
+    super.contestadoEm,
   });
 
   factory ServicoModel.fromJson(Map<String, dynamic> json) {
@@ -52,18 +54,23 @@ class ServicoModel extends Servico {
       );
     }
 
+    final dataServico = DateTime.parse(json['data'] as String);
+
     return ServicoModel(
       id: json['id'] as String,
       usuarioId: json['usuario_id'] as String,
       tipo: tipo,
-      data: DateTime.parse(json['data'] as String),
+      data: dataServico,
       valorHora: (json['valor_hora'] as num).toDouble(),
       quantidade: (json['quantidade'] as num).toDouble(),
       percentualDesconto: (json['percentual_desconto'] as num?)?.toInt() ?? 0,
       valorRecebidoReal:
           (json['valor_recebido_real'] as num?)?.toDouble() ?? 0.0,
       glosa: (json['glosa'] as num?)?.toDouble() ?? 0.0,
-      status: _parseStatus(json['status'] as String?),
+      status: Servico.calcularStatusEfetivo(
+        _parseStatus(json['status'] as String?),
+        dataServico,
+      ),
       tipoPlantao: TipoPlantaoLabel.fromDb(json['tipo_plantao'] as String?),
       origemPlantao: OrigemPlantaoLabel.fromDb(
         json['origem_plantao'] as String?,
@@ -101,6 +108,10 @@ class ServicoModel extends Servico {
       retencaoOutras: (json['retencao_outras'] as num?)?.toDouble() ?? 0.0,
       retencaoTotal: (json['retencao_total'] as num?)?.toDouble() ?? 0.0,
       confirmado: (json['confirmado'] as bool?) ?? true,
+      motivoContestacao: json['motivo_contestacao'] as String?,
+      contestadoEm: json['contestado_em'] != null
+          ? DateTime.tryParse(json['contestado_em'] as String)
+          : null,
     );
   }
 
@@ -163,6 +174,9 @@ class ServicoModel extends Servico {
       'retencao_outras': retencaoOutras,
       'retencao_total': retencaoTotal,
       'confirmado': confirmado,
+      if (motivoContestacao != null) 'motivo_contestacao': motivoContestacao,
+      if (contestadoEm != null)
+        'contestado_em': contestadoEm!.toIso8601String(),
     };
     if (id.isNotEmpty) {
       json['id'] = id;

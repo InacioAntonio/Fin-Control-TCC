@@ -48,6 +48,10 @@ class DivergenciaItemCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             _buildValoresCard(fmt, servico),
+            if (servico.foiContestado) ...[
+              const SizedBox(height: 12),
+              _buildContestacao(servico, dateFmt),
+            ],
             const SizedBox(height: 16),
             _buildActions(),
           ],
@@ -163,12 +167,56 @@ class DivergenciaItemCard extends StatelessWidget {
     );
   }
 
+  Widget _buildContestacao(Servico s, DateFormat dateFmt) {
+    final quando = s.contestadoEm != null
+        ? ' em ${dateFmt.format(s.contestadoEm!.toLocal())}'
+        : '';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.gavel_rounded,
+                size: 16,
+                color: AppColors.onSecondaryContainer,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Contestação enviada$quando',
+                style: AppTypography.label.copyWith(
+                  color: AppColors.onSecondaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            s.motivoContestacao!,
+            style: AppTypography.body.copyWith(
+              color: AppColors.onSecondaryContainer,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildActions() {
     return Row(
       children: [
         Expanded(
           child: PrimaryGradientButton(
-            label: 'Contestar',
+            label: servico.foiContestado ? 'Editar contestação' : 'Contestar',
             onPressed: onContestar,
           ),
         ),

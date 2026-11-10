@@ -30,8 +30,7 @@ class RelatoriosNotifier extends AsyncNotifier<RelatoriosUiState> {
       getIt<GerarRelatorioDespesasUseCase>();
   GerarRelatorioPlantoesUseCase get _gerarRelatorioPlantoes =>
       getIt<GerarRelatorioPlantoesUseCase>();
-  CompararMesesUseCase get _compararMeses =>
-      getIt<CompararMesesUseCase>();
+  CompararMesesUseCase get _compararMeses => getIt<CompararMesesUseCase>();
   GetUsuarioAtualUseCase get _getUsuarioAtual =>
       getIt<GetUsuarioAtualUseCase>();
 
@@ -79,5 +78,5 @@ class RelatoriosNotifier extends AsyncNotifier<RelatoriosUiState> {
 
 final relatoriosProvider =
     AsyncNotifierProvider.autoDispose<RelatoriosNotifier, RelatoriosUiState>(
-  RelatoriosNotifier.new,
-);
+      RelatoriosNotifier.new,
+    );

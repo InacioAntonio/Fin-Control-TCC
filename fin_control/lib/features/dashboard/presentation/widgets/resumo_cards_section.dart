@@ -57,8 +57,11 @@ class ResumoCardsSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.account_balance_wallet_outlined,
-                  color: Colors.white70, size: 18),
+              const Icon(
+                Icons.account_balance_wallet_outlined,
+                color: Colors.white70,
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Saldo do Mês',
@@ -111,8 +114,11 @@ class ResumoCardsSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.hourglass_empty,
-                  color: AppColors.tertiary, size: 18),
+              const Icon(
+                Icons.hourglass_empty,
+                color: AppColors.tertiary,
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Saldo Pendente (a receber)',

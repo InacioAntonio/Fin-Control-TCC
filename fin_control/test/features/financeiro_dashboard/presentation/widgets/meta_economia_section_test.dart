@@ -78,9 +78,7 @@ void main() {
     ) async {
       // Economia de R$ 1.000: atinge a meta de R$ 1.000 (100%) e 25% da de R$ 4.000.
       await t.pumpWidget(
-        app(
-          metas: [_meta('a', 'Pequena', 1000), _meta('b', 'Grande', 4000)],
-        ),
+        app(metas: [_meta('a', 'Pequena', 1000), _meta('b', 'Grande', 4000)]),
       );
 
       expect(find.text('100%'), findsOneWidget);

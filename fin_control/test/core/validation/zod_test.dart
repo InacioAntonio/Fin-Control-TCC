@@ -21,7 +21,8 @@ void main() {
       });
 
       test('valida min e max de caracteres', () {
-        final schema = z.string()
+        final schema = z
+            .string()
             .min(3, 'Mínimo de 3 letras')
             .max(10, 'Máximo de 10 letras');
 
@@ -59,7 +60,9 @@ void main() {
 
     group('z.number()', () {
       test('valida número positivo', () {
-        final schema = z.number('Valor obrigatório').positive('Informe um valor maior que zero');
+        final schema = z
+            .number('Valor obrigatório')
+            .positive('Informe um valor maior que zero');
 
         expect(schema.safeParse(null).error, 'Valor obrigatório');
         expect(schema.safeParse('').error, 'Valor obrigatório');
@@ -77,9 +80,7 @@ void main() {
       });
 
       test('valida range min e max', () {
-        final schema = z.number()
-            .min(10, 'Mínimo 10')
-            .max(100, 'Máximo 100');
+        final schema = z.number().min(10, 'Mínimo 10').max(100, 'Máximo 100');
 
         expect(schema.safeParse(5).error, 'Mínimo 10');
         expect(schema.safeParse(150).error, 'Máximo 100');
@@ -96,7 +97,10 @@ void main() {
       });
 
       test('valida predicado customizado', () {
-        final schema = z.custom<int>((val) => val != null && val % 2 == 0, 'Deve ser par');
+        final schema = z.custom<int>(
+          (val) => val != null && val % 2 == 0,
+          'Deve ser par',
+        );
 
         expect(schema.safeParse(3).error, 'Deve ser par');
         expect(schema.safeParse(4).isSuccess, isTrue);
@@ -104,61 +108,84 @@ void main() {
     });
 
     group('z.object() - Schemas de formulários complexos', () {
-      test('valida múltiplos campos com mensagens direcionadas para cada campo', () {
-        final plantaoSchema = z.object({
-          'hospital': z.string('Selecione um hospital'),
-          'quantidade': z.number('Informe a quantidade de horas').positive('Duração deve ser maior que zero'),
-          'valor': z.number('Informe o valor').positive('Valor deve ser maior que zero'),
-        });
+      test(
+        'valida múltiplos campos com mensagens direcionadas para cada campo',
+        () {
+          final plantaoSchema = z.object({
+            'hospital': z.string('Selecione um hospital'),
+            'quantidade': z
+                .number('Informe a quantidade de horas')
+                .positive('Duração deve ser maior que zero'),
+            'valor': z
+                .number('Informe o valor')
+                .positive('Valor deve ser maior que zero'),
+          });
 
-        final resultInvalido = plantaoSchema.safeParse({
-          'hospital': '',
-          'quantidade': 0,
-          'valor': 'R\$ 0,00',
-        });
+          final resultInvalido = plantaoSchema.safeParse({
+            'hospital': '',
+            'quantidade': 0,
+            'valor': 'R\$ 0,00',
+          });
 
-        expect(resultInvalido.isValid, isFalse);
-        expect(resultInvalido.hasErrors, isTrue);
-        expect(resultInvalido.errorFor('hospital'), 'Selecione um hospital');
-        expect(resultInvalido.errorFor('quantidade'), 'Duração deve ser maior que zero');
-        expect(resultInvalido.errorFor('valor'), 'Valor deve ser maior que zero');
-        expect(resultInvalido.firstErrorMessage, isNotNull);
+          expect(resultInvalido.isValid, isFalse);
+          expect(resultInvalido.hasErrors, isTrue);
+          expect(resultInvalido.errorFor('hospital'), 'Selecione um hospital');
+          expect(
+            resultInvalido.errorFor('quantidade'),
+            'Duração deve ser maior que zero',
+          );
+          expect(
+            resultInvalido.errorFor('valor'),
+            'Valor deve ser maior que zero',
+          );
+          expect(resultInvalido.firstErrorMessage, isNotNull);
 
-        final resultValido = plantaoSchema.safeParse({
-          'hospital': 'Hospital Samaritano',
-          'quantidade': 12,
-          'valor': 'R\$ 2.400,00',
-        });
+          final resultValido = plantaoSchema.safeParse({
+            'hospital': 'Hospital Samaritano',
+            'quantidade': 12,
+            'valor': 'R\$ 2.400,00',
+          });
 
-        expect(resultValido.isValid, isTrue);
-        expect(resultValido.errors, isEmpty);
-      });
+          expect(resultValido.isValid, isTrue);
+          expect(resultValido.errors, isEmpty);
+        },
+      );
 
-      test('refine permite validações cruzadas entre múltiplos campos (ex: confirmação de senha)', () {
-        final registerSchema = z.object({
-          'senha': z.string('Informe a senha').min(6, 'Mínimo 6 caracteres'),
-          'confirmaSenha': z.string('Confirme sua senha'),
-        }).refine(
-          (data) => data['senha'] == data['confirmaSenha'],
-          message: 'As senhas não coincidem',
-          path: 'confirmaSenha',
-        );
+      test(
+        'refine permite validações cruzadas entre múltiplos campos (ex: confirmação de senha)',
+        () {
+          final registerSchema = z
+              .object({
+                'senha': z
+                    .string('Informe a senha')
+                    .min(6, 'Mínimo 6 caracteres'),
+                'confirmaSenha': z.string('Confirme sua senha'),
+              })
+              .refine(
+                (data) => data['senha'] == data['confirmaSenha'],
+                message: 'As senhas não coincidem',
+                path: 'confirmaSenha',
+              );
 
-        final resultSenhasDiferentes = registerSchema.safeParse({
-          'senha': 'senha123',
-          'confirmaSenha': 'senha456',
-        });
+          final resultSenhasDiferentes = registerSchema.safeParse({
+            'senha': 'senha123',
+            'confirmaSenha': 'senha456',
+          });
 
-        expect(resultSenhasDiferentes.isValid, isFalse);
-        expect(resultSenhasDiferentes.errorFor('confirmaSenha'), 'As senhas não coincidem');
+          expect(resultSenhasDiferentes.isValid, isFalse);
+          expect(
+            resultSenhasDiferentes.errorFor('confirmaSenha'),
+            'As senhas não coincidem',
+          );
 
-        final resultSenhasIguais = registerSchema.safeParse({
-          'senha': 'senha123',
-          'confirmaSenha': 'senha123',
-        });
+          final resultSenhasIguais = registerSchema.safeParse({
+            'senha': 'senha123',
+            'confirmaSenha': 'senha123',
+          });
 
-        expect(resultSenhasIguais.isValid, isTrue);
-      });
+          expect(resultSenhasIguais.isValid, isTrue);
+        },
+      );
     });
   });
 }

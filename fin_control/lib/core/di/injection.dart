@@ -28,7 +28,7 @@ import 'package:fin_control/features/plantoes/data/repositories/servico_reposito
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_servicos_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_ultimos_plantoes_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/registrar_servico_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/contestar_divergencia_usecase.dart';
 
 import 'package:fin_control/features/dashboard/domain/usecases/obter_resumo_financeiro_usecase.dart';
 
@@ -53,7 +53,6 @@ import 'package:fin_control/features/plantoes/domain/usecases/update_tipo_servic
 import 'package:fin_control/features/plantoes/domain/usecases/delete_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_pendentes_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_pendentes_por_tipo_usecase.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/registrar_recebimento_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
@@ -162,7 +161,7 @@ void setupDependencies() {
     () => ObterPlantoesMensaisUseCase(getIt<BuscarServicosUseCase>()),
   );
   getIt.registerLazySingleton(
-    () => RegistrarServicoUseCase(getIt<IServicoRepository>()),
+    () => ContestarDivergenciaUseCase(getIt<IServicoRepository>()),
   );
   getIt.registerLazySingleton(
     () => BuscarPendentesUseCase(getIt<IServicoRepository>()),
@@ -171,10 +170,6 @@ void setupDependencies() {
     () => BuscarPendentesPorTipoUseCase(getIt<IServicoRepository>()),
   );
   getIt.registerLazySingleton(() => const CalcularStatusRecebimentoUseCase());
-  getIt.registerLazySingleton(
-    () =>
-        RegistrarRecebimentoUseCase(getIt<CalcularStatusRecebimentoUseCase>()),
-  );
   getIt.registerLazySingleton(
     () => ConfirmarRecebimentoUseCase(
       getIt<IServicoRepository>(),

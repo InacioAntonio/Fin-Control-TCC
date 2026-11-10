@@ -125,6 +125,20 @@ class ServicoRepositoryImpl implements IServicoRepository {
     await _client.from('servico').update(data).eq('id', servicoId);
   }
 
+  @override
+  Future<void> registrarContestacao({
+    required String servicoId,
+    required String motivo,
+  }) async {
+    await _client
+        .from('servico')
+        .update({
+          'motivo_contestacao': motivo,
+          'contestado_em': DateTime.now().toUtc().toIso8601String(),
+        })
+        .eq('id', servicoId);
+  }
+
   List<Servico> _converter(List<dynamic> data) {
     return data
         .map((json) => ServicoModel.fromJson(json as Map<String, dynamic>))

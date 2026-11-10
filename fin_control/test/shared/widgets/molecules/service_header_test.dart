@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('local longo em tela estreita nao estoura (ellipsis)',
-      (tester) async {
+  testWidgets('local longo em tela estreita nao estoura (ellipsis)', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -16,7 +17,8 @@ void main() {
             padding: const EdgeInsets.all(16),
             child: ServiceHeader(
               nome: 'UTI',
-              local: 'Hospital do Coração de Jesus e Santa Casa de Misericórdia',
+              local:
+                  'Hospital do Coração de Jesus e Santa Casa de Misericórdia',
               onEdit: () {},
               onDelete: () {},
             ),

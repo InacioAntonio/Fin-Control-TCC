@@ -15,7 +15,10 @@ class FiltrosSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mesFormatado = DateFormat('MMMM yyyy', 'pt_BR').format(mesSelecionado);
+    final mesFormatado = DateFormat(
+      'MMMM yyyy',
+      'pt_BR',
+    ).format(mesSelecionado);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -31,12 +34,16 @@ class FiltrosSection extends StatelessWidget {
               children: [
                 Text(
                   'Período',
-                  style: AppTypography.label.copyWith(color: AppColors.onSurfaceVariant),
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   mesFormatado.toUpperCase(),
-                  style: AppTypography.title.copyWith(color: AppColors.onSurface),
+                  style: AppTypography.title.copyWith(
+                    color: AppColors.onSurface,
+                  ),
                 ),
               ],
             ),
@@ -55,7 +62,10 @@ class FiltrosSection extends StatelessWidget {
     );
   }
 
-  Widget _buildNavButton({required IconData icon, required VoidCallback onPressed}) {
+  Widget _buildNavButton({
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) {
     return IconButton(
       onPressed: onPressed,
       icon: Icon(icon, color: AppColors.primary),

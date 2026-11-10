@@ -50,16 +50,16 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
   }
 
   void _abrirRegistrarPlantao() => context.showAppBottomSheet<void>(
-        title: 'Registrar Plantão',
-        child: RegistrarPlantaoSheet(
-          onSalvo: () {
-            ref.invalidate(resumoHomeProvider);
-            ref.invalidate(financeiroDashboardProvider);
-            ref.invalidate(plantoesPendentesProvider);
-            ref.invalidate(ultimosPlantoesProvider);
-          },
-        ),
-      );
+    title: 'Registrar Plantão',
+    child: RegistrarPlantaoSheet(
+      onSalvo: () {
+        ref.invalidate(resumoHomeProvider);
+        ref.invalidate(financeiroDashboardProvider);
+        ref.invalidate(plantoesPendentesProvider);
+        ref.invalidate(ultimosPlantoesProvider);
+      },
+    ),
+  );
 
   Widget _buildDashboardContent(ResumoFinanceiroEntity resumo) {
     return SingleChildScrollView(
@@ -107,8 +107,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
     final usuario = ref.watch(usuarioAtualProvider);
     ref.listen(usuarioAtualProvider, (_, next) {
       if (next is AsyncData<Usuario?> && next.value == null) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
+        Navigator.of(
+          context,
+        ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
       }
     });
     final resumoAsync = ref.watch(resumoHomeProvider);
@@ -119,16 +120,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
         children: [
           switch (resumoAsync) {
             AsyncError(:final error) => ErrorView(
-                message: mensagemAmigavel(error),
-                onRetry: () =>
-                    ref.read(resumoHomeProvider.notifier).recarregar(),
-              ),
+              message: mensagemAmigavel(error),
+              onRetry: () => ref.read(resumoHomeProvider.notifier).recarregar(),
+            ),
             AsyncData(:final value) => _buildDashboardContent(value),
             AsyncLoading(:final error?) => ErrorView(
-                message: mensagemAmigavel(error),
-                onRetry: () =>
-                    ref.read(resumoHomeProvider.notifier).recarregar(),
-              ),
+              message: mensagemAmigavel(error),
+              onRetry: () => ref.read(resumoHomeProvider.notifier).recarregar(),
+            ),
             _ => const LoadingView(),
           },
           Positioned(

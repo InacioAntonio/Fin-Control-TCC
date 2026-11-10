@@ -47,16 +47,16 @@ class ProfilePage extends ConsumerWidget {
       ),
       body: switch (usuarioAsync) {
         AsyncData(:final value) => ProfileForm(
-            usuario: value,
-            isSaving: salvando,
-            onSave: (nome, avatarPath) => ref
-                .read(profileSaveProvider.notifier)
-                .salvar(nome: nome, avatarPath: avatarPath),
-          ),
+          usuario: value,
+          isSaving: salvando,
+          onSave: (nome, avatarPath) => ref
+              .read(profileSaveProvider.notifier)
+              .salvar(nome: nome, avatarPath: avatarPath),
+        ),
         AsyncError(:final error) => ErrorView(
-            message: mensagemAmigavel(error),
-            onRetry: () => ref.read(usuarioAtualProvider.notifier).recarregar(),
-          ),
+          message: mensagemAmigavel(error),
+          onRetry: () => ref.read(usuarioAtualProvider.notifier).recarregar(),
+        ),
         _ => const Center(child: CircularProgressIndicator()),
       },
     );

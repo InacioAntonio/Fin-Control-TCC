@@ -7,34 +7,66 @@ import 'package:fin_control/shared/widgets/molecules/delete_confirmation_bottom_
 class ConfirmationModal extends StatelessWidget {
   final String title, description, confirmText, cancelText;
   final IconData icon;
-  final Color iconBackgroundColor, iconColor, confirmButtonColor, confirmTextColor;
+  final Color iconBackgroundColor,
+      iconColor,
+      confirmButtonColor,
+      confirmTextColor;
   final VoidCallback onConfirm, onCancel;
 
-  const ConfirmationModal({super.key,
-    required this.title, required this.description, required this.confirmText,
-    this.cancelText = 'Cancelar', required this.icon,
-    required this.iconBackgroundColor, required this.iconColor,
-    required this.confirmButtonColor, required this.confirmTextColor,
-    required this.onConfirm, required this.onCancel,
+  const ConfirmationModal({
+    super.key,
+    required this.title,
+    required this.description,
+    required this.confirmText,
+    this.cancelText = 'Cancelar',
+    required this.icon,
+    required this.iconBackgroundColor,
+    required this.iconColor,
+    required this.confirmButtonColor,
+    required this.confirmTextColor,
+    required this.onConfirm,
+    required this.onCancel,
   });
 
-  factory ConfirmationModal.delete({required String itemName, required VoidCallback onConfirm, required VoidCallback onCancel}) {
+  factory ConfirmationModal.delete({
+    required String itemName,
+    required VoidCallback onConfirm,
+    required VoidCallback onCancel,
+  }) {
     return ConfirmationModal(
       title: 'Excluir $itemName?',
-      description: 'Tem certeza que deseja remover esta $itemName? Esta ação não poderá ser desfeita e os dados serão removidos permanentemente.',
-      confirmText: 'Excluir', icon: Icons.delete_forever,
-      iconBackgroundColor: AppColors.errorContainer, iconColor: AppColors.error,
-      confirmButtonColor: AppColors.error, confirmTextColor: AppColors.onError,
-      onConfirm: onConfirm, onCancel: onCancel);
+      description:
+          'Tem certeza que deseja remover esta $itemName? Esta ação não poderá ser desfeita e os dados serão removidos permanentemente.',
+      confirmText: 'Excluir',
+      icon: Icons.delete_forever,
+      iconBackgroundColor: AppColors.errorContainer,
+      iconColor: AppColors.error,
+      confirmButtonColor: AppColors.error,
+      confirmTextColor: AppColors.onError,
+      onConfirm: onConfirm,
+      onCancel: onCancel,
+    );
   }
 
-  factory ConfirmationModal.confirm({required String title, required String description,
-    String confirmText = 'Confirmar', required VoidCallback onConfirm, required VoidCallback onCancel}) {
+  factory ConfirmationModal.confirm({
+    required String title,
+    required String description,
+    String confirmText = 'Confirmar',
+    required VoidCallback onConfirm,
+    required VoidCallback onCancel,
+  }) {
     return ConfirmationModal(
-      title: title, description: description, confirmText: confirmText,
-      icon: Icons.help_outline, iconBackgroundColor: AppColors.primaryContainer, iconColor: AppColors.primary,
-      confirmButtonColor: AppColors.primary, confirmTextColor: AppColors.onPrimary,
-      onConfirm: onConfirm, onCancel: onCancel);
+      title: title,
+      description: description,
+      confirmText: confirmText,
+      icon: Icons.help_outline,
+      iconBackgroundColor: AppColors.primaryContainer,
+      iconColor: AppColors.primary,
+      confirmButtonColor: AppColors.primary,
+      confirmTextColor: AppColors.onPrimary,
+      onConfirm: onConfirm,
+      onCancel: onCancel,
+    );
   }
 
   @override
@@ -65,85 +97,96 @@ class ConfirmationModal extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Column(children: [
-                    Container(
-                      width: 48, height: 48,
-                      decoration: BoxDecoration(
-                        color: iconBackgroundColor.withValues(alpha: 0.5),
-                        shape: BoxShape.circle,
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: iconBackgroundColor.withValues(alpha: 0.5),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(icon, color: iconColor, size: 24),
                       ),
-                      child: Icon(icon, color: iconColor, size: 24),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(title,
-                      style: AppTypography.headlineSm.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.onSurface,
+                      const SizedBox(height: 16),
+                      Text(
+                        title,
+                        style: AppTypography.headlineSm.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.onSurface,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(description,
-                      style: AppTypography.body.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                        height: 1.5,
+                      const SizedBox(height: 8),
+                      Text(
+                        description,
+                        style: AppTypography.body.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                          height: 1.5,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ]),
+                    ],
+                  ),
                 ),
                 Container(
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                  child: Column(children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: onConfirm,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: confirmButtonColor,
-                          foregroundColor: confirmTextColor,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: onConfirm,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: confirmButtonColor,
+                            foregroundColor: confirmTextColor,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
-                        ),
-                        icon: Icon(
-                          icon == Icons.delete_forever
-                              ? Icons.delete
-                              : Icons.check,
-                          size: 18,
-                        ),
-                        label: Text(confirmText,
-                          style: AppTypography.body.copyWith(
-                            color: confirmTextColor,
-                            fontWeight: FontWeight.w600,
+                          icon: Icon(
+                            icon == Icons.delete_forever
+                                ? Icons.delete
+                                : Icons.check,
+                            size: 18,
                           ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: onCancel,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          side: BorderSide(
-                            color: AppColors.outlineVariant.withValues(alpha: 0.5),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: Text(cancelText,
-                          style: AppTypography.body.copyWith(
-                            fontWeight: FontWeight.w600,
+                          label: Text(
+                            confirmText,
+                            style: AppTypography.body.copyWith(
+                              color: confirmTextColor,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ]),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: onCancel,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: BorderSide(
+                              color: AppColors.outlineVariant.withValues(
+                                alpha: 0.5,
+                              ),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            cancelText,
+                            style: AppTypography.body.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 Container(
                   height: 3,
@@ -171,22 +214,48 @@ class ConfirmationModal extends StatelessWidget {
 
 extension ConfirmationModalExtension on BuildContext {
   Future<bool> showDeleteConfirmation({required String itemName}) async {
-    return (await showDialog<bool>(context: this, barrierDismissible: false,
-        builder: (context) => ConfirmationModal.delete(itemName: itemName,
+    return (await showDialog<bool>(
+          context: this,
+          barrierDismissible: false,
+          builder: (context) => ConfirmationModal.delete(
+            itemName: itemName,
             onConfirm: () => Navigator.of(context).pop(true),
-            onCancel: () => Navigator.of(context).pop(false)))) ?? false;
+            onCancel: () => Navigator.of(context).pop(false),
+          ),
+        )) ??
+        false;
   }
 
-  Future<bool> showDeleteConfirmationBottomSheet({required String itemName}) async {
-    return (await showModalBottomSheet<bool>(context: this, isScrollControlled: true, isDismissible: false,
-        backgroundColor: Colors.transparent,
-        builder: (context) => DeleteConfirmationBottomSheet(itemName: itemName))) ?? false;
+  Future<bool> showDeleteConfirmationBottomSheet({
+    required String itemName,
+  }) async {
+    return (await showModalBottomSheet<bool>(
+          context: this,
+          isScrollControlled: true,
+          isDismissible: false,
+          backgroundColor: Colors.transparent,
+          builder: (context) =>
+              DeleteConfirmationBottomSheet(itemName: itemName),
+        )) ??
+        false;
   }
 
-  Future<bool> showConfirmation({required String title, required String description, String confirmText = 'Confirmar'}) async {
-    return (await showDialog<bool>(context: this, barrierDismissible: false,
-        builder: (context) => ConfirmationModal.confirm(title: title, description: description, confirmText: confirmText,
+  Future<bool> showConfirmation({
+    required String title,
+    required String description,
+    String confirmText = 'Confirmar',
+  }) async {
+    return (await showDialog<bool>(
+          context: this,
+          barrierDismissible: false,
+          builder: (context) => ConfirmationModal.confirm(
+            title: title,
+            description: description,
+            confirmText: confirmText,
             onConfirm: () => Navigator.of(context).pop(true),
-            onCancel: () => Navigator.of(context).pop(false)))) ?? false;
+            onCancel: () => Navigator.of(context).pop(false),
+          ),
+        )) ??
+        false;
   }
 }

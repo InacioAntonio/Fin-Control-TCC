@@ -17,7 +17,10 @@ class ResumoCardsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currencyFormat = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
+    final currencyFormat = NumberFormat.currency(
+      locale: 'pt_BR',
+      symbol: 'R\$',
+    );
     final saldo = relatorioPlantoes.total - relatorioDespesas.total;
 
     return Column(
@@ -110,7 +113,12 @@ class ResumoCardsSection extends StatelessWidget {
             children: [
               Icon(icon, size: 20, color: color),
               const SizedBox(width: 8),
-              Text(title, style: AppTypography.label.copyWith(color: AppColors.onSurfaceVariant)),
+              Text(
+                title,
+                style: AppTypography.label.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -123,7 +131,9 @@ class ResumoCardsSection extends StatelessWidget {
           ),
           Text(
             subtitle,
-            style: AppTypography.label.copyWith(color: AppColors.onSurfaceVariant),
+            style: AppTypography.label.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
           ),
         ],
       ),

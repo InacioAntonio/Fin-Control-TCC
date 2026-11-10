@@ -85,5 +85,5 @@ class ProfileSaveNotifier extends AsyncNotifier<void> {
 
 final profileSaveProvider =
     AsyncNotifierProvider.autoDispose<ProfileSaveNotifier, void>(
-  ProfileSaveNotifier.new,
-);
+      ProfileSaveNotifier.new,
+    );

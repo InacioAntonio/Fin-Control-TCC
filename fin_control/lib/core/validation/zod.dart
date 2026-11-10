@@ -6,13 +6,9 @@ class ZodResult<T> {
   final T? data;
   final String? error;
 
-  const ZodResult.success(this.data)
-      : isSuccess = true,
-        error = null;
+  const ZodResult.success(this.data) : isSuccess = true, error = null;
 
-  const ZodResult.failure(this.error)
-      : isSuccess = false,
-        data = null;
+  const ZodResult.failure(this.error) : isSuccess = false, data = null;
 
   bool get hasError => !isSuccess;
 }
@@ -122,7 +118,9 @@ class ZodString extends ZodType<String> {
         return const ZodResult.success('');
       }
       final minOrRequiredRule = _rules.isNotEmpty ? _rules.first('') : null;
-      return ZodResult.failure(minOrRequiredRule ?? _requiredMessage ?? 'Campo obrigatório');
+      return ZodResult.failure(
+        minOrRequiredRule ?? _requiredMessage ?? 'Campo obrigatório',
+      );
     }
 
     var str = value.toString();
@@ -242,7 +240,7 @@ class ZodCustom<T> extends ZodType<T> {
   final bool _isOptional;
 
   const ZodCustom(this._predicate, this._message, {bool optional = false})
-      : _isOptional = optional;
+    : _isOptional = optional;
 
   ZodCustom<T> optional() => ZodCustom<T>(_predicate, _message, optional: true);
 
@@ -287,11 +285,7 @@ class _Refinement {
   final String message;
   final String? path;
 
-  _Refinement({
-    required this.predicate,
-    required this.message,
-    this.path,
-  });
+  _Refinement({required this.predicate, required this.message, this.path});
 }
 
 /// Schema de objeto (formulário) inspirado no Zod (`z.object({...})`).
@@ -308,11 +302,7 @@ class ZodSchema {
     String? path,
   }) {
     _refinements.add(
-      _Refinement(
-        predicate: predicate,
-        message: message,
-        path: path,
-      ),
+      _Refinement(predicate: predicate, message: message, path: path),
     );
     return this;
   }
@@ -364,8 +354,7 @@ class z {
   static ZodCustom<T> custom<T>(
     bool Function(T? value) predicate,
     String message,
-  ) =>
-      ZodCustom<T>(predicate, message);
+  ) => ZodCustom<T>(predicate, message);
 
   /// Cria um validador obrigatório para objetos não-nulos.
   static ZodCustom<T> required<T>(String message) =>

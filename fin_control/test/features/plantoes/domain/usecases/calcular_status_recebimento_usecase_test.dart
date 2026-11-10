@@ -55,12 +55,47 @@ void main() {
       expect(resultado.diferenca, 200); // 1200 - 0 - 1000
     });
 
-    test('retorna PAGO quando glosa + valor == esperado', () {
+    test('glosa indevida (1200 esperado, glosa 200, recebido 1000) '
+        'vira PAGO_PARCIAL com diferença = perda real', () {
       final s = criarServico();
       final resultado = useCase(servico: s, valorRecebido: 1000, glosa: 200);
+      expect(resultado.status, StatusServico.pagoParcial);
+      expect(resultado.diferenca, 200);
+    });
+
+    test('glosa > 0 mesmo com valor recebido integral vai para auditoria', () {
+      final s = criarServico();
+      final resultado = useCase(servico: s, valorRecebido: 1200, glosa: 50);
+      expect(resultado.status, StatusServico.pagoParcial);
+    });
+
+    test('sobrepagamento sem glosa → PAGO', () {
+      final s = criarServico();
+      final resultado = useCase(servico: s, valorRecebido: 1300, glosa: 0);
       expect(resultado.status, StatusServico.pago);
       expect(resultado.diferenca, 0);
     });
+
+    test(
+      'Servico.statusEfetivo: PENDENTE com mais de 30 dias vira ATRASADO',
+      () {
+        final s = criarServico(); // data = 2024-10-14, status pendente
+        expect(
+          s.statusEfetivo(hoje: DateTime(2024, 11, 10)),
+          StatusServico.pendente,
+        );
+        expect(
+          s.statusEfetivo(hoje: DateTime(2024, 11, 14)),
+          StatusServico.atrasado,
+        );
+        expect(
+          s
+              .copyWith(status: StatusServico.pago)
+              .statusEfetivo(hoje: DateTime(2025, 1, 1)),
+          StatusServico.pago,
+        );
+      },
+    );
 
     test('retorna PENDENTE quando valorRecebido == 0 e data futura', () {
       final s = criarServico();

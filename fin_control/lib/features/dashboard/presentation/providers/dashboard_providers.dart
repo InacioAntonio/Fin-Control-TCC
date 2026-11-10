@@ -30,6 +30,7 @@ class ResumoHomeNotifier extends AsyncNotifier<ResumoFinanceiroEntity> {
 }
 
 final resumoHomeProvider =
-    AsyncNotifierProvider.autoDispose<ResumoHomeNotifier, ResumoFinanceiroEntity>(
-  ResumoHomeNotifier.new,
-);
+    AsyncNotifierProvider.autoDispose<
+      ResumoHomeNotifier,
+      ResumoFinanceiroEntity
+    >(ResumoHomeNotifier.new);

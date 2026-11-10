@@ -87,7 +87,11 @@ class ServiceFooter extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
-                const Icon(Icons.schedule, color: AppColors.pendenteText, size: 18),
+                const Icon(
+                  Icons.schedule,
+                  color: AppColors.pendenteText,
+                  size: 18,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   'Pendentes',

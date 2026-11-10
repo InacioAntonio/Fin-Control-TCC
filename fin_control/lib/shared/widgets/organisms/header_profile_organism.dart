@@ -9,11 +9,7 @@ class HeaderProfileOrganism extends StatelessWidget {
   final Usuario? usuario;
   final VoidCallback? onLogout;
 
-  const HeaderProfileOrganism({
-    super.key,
-    this.usuario,
-    this.onLogout,
-  });
+  const HeaderProfileOrganism({super.key, this.usuario, this.onLogout});
 
   String _getPrimeiroNome(String nome) {
     final partes = nome.trim().split(' ');
@@ -40,7 +36,8 @@ class HeaderProfileOrganism extends StatelessWidget {
                 Row(
                   children: [
                     GestureDetector(
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.profile),
+                      onTap: () =>
+                          Navigator.pushNamed(context, AppRoutes.profile),
                       child: Row(
                         children: [
                           _buildAvatar(avatarUrl, nome),

@@ -96,6 +96,8 @@ class Servico {
   final double retencaoOutras;
   final double retencaoTotal;
   final bool confirmado;
+  final String? motivoContestacao;
+  final DateTime? contestadoEm;
 
   const Servico({
     required this.id,
@@ -129,7 +131,33 @@ class Servico {
     this.retencaoOutras = 0.0,
     this.retencaoTotal = 0.0,
     this.confirmado = true,
+    this.motivoContestacao,
+    this.contestadoEm,
   });
+
+  /// Dias após a data do plantão em que um pagamento pendente é considerado atrasado.
+  static const prazoAtrasoDias = 30;
+
+  /// Já foi contestado pelo médico (motivo persistido no banco).
+  bool get foiContestado =>
+      motivoContestacao != null && motivoContestacao!.trim().isNotEmpty;
+
+  /// PENDENTE vira ATRASADO por decurso de prazo: a transição é temporal e não
+  /// depende de o médico abrir a tela de recebimento.
+  StatusServico statusEfetivo({DateTime? hoje}) =>
+      calcularStatusEfetivo(status, data, hoje: hoje);
+
+  static StatusServico calcularStatusEfetivo(
+    StatusServico status,
+    DateTime data, {
+    DateTime? hoje,
+  }) {
+    if (status != StatusServico.pendente) return status;
+    final vencimento = data.add(const Duration(days: prazoAtrasoDias));
+    return vencimento.isBefore(hoje ?? DateTime.now())
+        ? StatusServico.atrasado
+        : StatusServico.pendente;
+  }
 
   double get valorBrutoPrevisto => valorHora * quantidade;
 
@@ -149,9 +177,12 @@ class Servico {
       status == StatusServico.atrasado ||
       status == StatusServico.divergente;
 
-  double get diferenca => valorLiquidoPrevisto - glosa - valorRecebidoReal;
+  /// Perda financeira real: o que era esperado menos o que entrou na conta.
+  /// A glosa explica parte da diferença, mas não a anula — o médico ainda
+  /// precisa auditá-la.
+  double get diferenca => valorLiquidoPrevisto - valorRecebidoReal;
 
-  bool get possuiDivergencia => diferenca.abs() > 0.01;
+  bool get possuiDivergencia => diferenca.abs() > 0.01 || glosa > 0;
 
   Servico copyWith({
     String? id,
@@ -185,6 +216,8 @@ class Servico {
     double? retencaoOutras,
     double? retencaoTotal,
     bool? confirmado,
+    String? motivoContestacao,
+    DateTime? contestadoEm,
   }) {
     return Servico(
       id: id ?? this.id,
@@ -218,6 +251,8 @@ class Servico {
       retencaoOutras: retencaoOutras ?? this.retencaoOutras,
       retencaoTotal: retencaoTotal ?? this.retencaoTotal,
       confirmado: confirmado ?? this.confirmado,
+      motivoContestacao: motivoContestacao ?? this.motivoContestacao,
+      contestadoEm: contestadoEm ?? this.contestadoEm,
     );
   }
 }

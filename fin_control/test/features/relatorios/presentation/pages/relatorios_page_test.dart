@@ -27,9 +27,7 @@ void main() {
     return ProviderScope(
       retry: semRetryAutomatico,
       overrides: overrides.cast(),
-      child: const MaterialApp(
-        home: RelatoriosPage(),
-      ),
+      child: const MaterialApp(home: RelatoriosPage()),
     );
   }
 
@@ -80,38 +78,46 @@ void main() {
       },
     );
 
-    testWidgets(
-      '2. Error: exibe ErrorView com mensagem e botão de retry',
-      (tester) async {
-        final notifier = _MockRelatoriosNotifier(
-          const AsyncValue.error(SocketException('Failed host lookup'), StackTrace.empty),
-        );
+    testWidgets('2. Error: exibe ErrorView com mensagem e botão de retry', (
+      tester,
+    ) async {
+      final notifier = _MockRelatoriosNotifier(
+        const AsyncValue.error(
+          SocketException('Failed host lookup'),
+          StackTrace.empty,
+        ),
+      );
 
-        await tester.pumpWidget(
-          createWidgetUnderTest(
-            overrides: [
-              relatoriosProvider.overrideWith(() => notifier),
-            ],
-          ),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          overrides: [relatoriosProvider.overrideWith(() => notifier)],
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.byType(ErrorView), findsOneWidget);
-        expect(find.text('Sem conexão com a internet. Verifique sua rede e tente novamente.'), findsOneWidget);
-        expect(find.text('Tentar novamente'), findsOneWidget);
+      expect(find.byType(ErrorView), findsOneWidget);
+      expect(
+        find.text(
+          'Sem conexão com a internet. Verifique sua rede e tente novamente.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Tentar novamente'), findsOneWidget);
 
-        await tester.tap(find.text('Tentar novamente'));
-        await tester.pump();
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pump();
 
-        expect(notifier.recarregarChamado, isTrue);
-      },
-    );
+      expect(notifier.recarregarChamado, isTrue);
+    });
 
     testWidgets(
       '3. Empty: em mês sem dados, Cabeçalho e FiltrosSection CONTINUAM VISÍVEIS e exibe ClinicalEmptyState',
       (tester) async {
         final mesTeste = DateTime(2026, 10, 1);
-        final nomeMesEsperado = DateFormat('MMMM yyyy', 'pt_BR').format(mesTeste).toUpperCase();
+        final nomeMesEsperado = DateFormat(
+          'MMMM yyyy',
+          'pt_BR',
+        ).format(mesTeste).toUpperCase();
 
         final emptyState = RelatoriosUiState(
           relatorioDespesas: RelatorioDespesasEntity(
@@ -137,9 +143,7 @@ void main() {
 
         await tester.pumpWidget(
           createWidgetUnderTest(
-            overrides: [
-              relatoriosProvider.overrideWith(() => notifier),
-            ],
+            overrides: [relatoriosProvider.overrideWith(() => notifier)],
           ),
         );
         await tester.pumpAndSettle();
@@ -152,7 +156,10 @@ void main() {
 
         // Empty State visível
         expect(find.byType(ClinicalEmptyState), findsOneWidget);
-        expect(find.text('Nenhum registro encontrado para este período.'), findsOneWidget);
+        expect(
+          find.text('Nenhum registro encontrado para este período.'),
+          findsOneWidget,
+        );
 
         // Cards de resumo e tabela ausentes
         expect(find.byType(ResumoCardsSection), findsNothing);
@@ -227,9 +234,7 @@ void main() {
 
         await tester.pumpWidget(
           createWidgetUnderTest(
-            overrides: [
-              relatoriosProvider.overrideWith(() => notifier),
-            ],
+            overrides: [relatoriosProvider.overrideWith(() => notifier)],
           ),
         );
         await tester.pumpAndSettle();
@@ -264,8 +269,7 @@ class _MockRelatoriosNotifier extends RelatoriosNotifier {
   @override
   Future<RelatoriosUiState> build() async {
     if (_initial is AsyncLoading) {
-      return loadingCompleter?.future ??
-          Completer<RelatoriosUiState>().future;
+      return loadingCompleter?.future ?? Completer<RelatoriosUiState>().future;
     }
     if (_initial is AsyncError) {
       throw (_initial as AsyncError).error;

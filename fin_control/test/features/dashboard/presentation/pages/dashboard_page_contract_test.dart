@@ -21,11 +21,18 @@ import 'package:fin_control/features/plantoes/domain/usecases/buscar_ultimos_pla
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_usecase.dart';
 
-class MockGetUsuarioAtualUseCase extends Mock implements GetUsuarioAtualUseCase {}
+class MockGetUsuarioAtualUseCase extends Mock
+    implements GetUsuarioAtualUseCase {}
+
 class MockSignOutUseCase extends Mock implements SignOutUseCase {}
+
 class MockBuscarUltimos extends Mock implements BuscarUltimosPlantoesUseCase {}
-class MockRegistrarPlantaoUseCase extends Mock implements RegistrarPlantaoUseCase {}
-class MockGetTiposServicoUseCase extends Mock implements GetTiposServicoUseCase {}
+
+class MockRegistrarPlantaoUseCase extends Mock
+    implements RegistrarPlantaoUseCase {}
+
+class MockGetTiposServicoUseCase extends Mock
+    implements GetTiposServicoUseCase {}
 
 void main() {
   late MockGetUsuarioAtualUseCase mockGetUsuarioAtual;
@@ -55,8 +62,9 @@ void main() {
     getIt.registerSingleton<GetTiposServicoUseCase>(mockGetTiposServico);
 
     when(() => mockGetUsuarioAtual()).thenAnswer((_) async => testUsuario);
-    when(() => mockBuscarUltimos(any(), limite: any(named: 'limite')))
-        .thenAnswer((_) async => []);
+    when(
+      () => mockBuscarUltimos(any(), limite: any(named: 'limite')),
+    ).thenAnswer((_) async => []);
     when(() => mockGetTiposServico(any())).thenAnswer((_) async => []);
   });
 
@@ -68,60 +76,64 @@ void main() {
     return ProviderScope(
       retry: semRetryAutomatico,
       overrides: overrides.cast(),
-      child: const MaterialApp(
-        home: DashboardPage(),
-      ),
+      child: const MaterialApp(home: DashboardPage()),
     );
   }
 
   group('DashboardPage Contract & Visual Persistence (Riverpod)', () {
-    testWidgets(
-      '1. Loading: exibe LoadingView durante carregamento do resumo',
-      (tester) async {
-        final completer = Completer<ResumoFinanceiroEntity>();
+    testWidgets('1. Loading: exibe LoadingView durante carregamento do resumo', (
+      tester,
+    ) async {
+      final completer = Completer<ResumoFinanceiroEntity>();
 
-        await tester.pumpWidget(
-          createWidgetUnderTest(
-            overrides: [
-              resumoHomeProvider.overrideWith(
-                () => _MockResumoNotifier(
-                  const AsyncValue.loading(),
-                  loadingCompleter: completer,
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          overrides: [
+            resumoHomeProvider.overrideWith(
+              () => _MockResumoNotifier(
+                const AsyncValue.loading(),
+                loadingCompleter: completer,
+              ),
+            ),
+          ],
+        ),
+      );
+
+      expect(find.byType(LoadingView), findsOneWidget);
+
+      // Conclui o completer e drena os timers antes de encerrar o teste de loading
+      completer.complete(const ResumoFinanceiroEntity.empty());
+      await tester.pump();
+    });
+
+    testWidgets('2. Error: exibe ErrorView com mensagem e botão de retry', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          overrides: [
+            resumoHomeProvider.overrideWith(
+              () => _MockResumoNotifier(
+                const AsyncValue.error(
+                  SocketException('Failed host lookup'),
+                  StackTrace.empty,
                 ),
               ),
-            ],
-          ),
-        );
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.byType(LoadingView), findsOneWidget);
-
-        // Conclui o completer e drena os timers antes de encerrar o teste de loading
-        completer.complete(const ResumoFinanceiroEntity.empty());
-        await tester.pump();
-      },
-    );
-
-    testWidgets(
-      '2. Error: exibe ErrorView com mensagem e botão de retry',
-      (tester) async {
-        await tester.pumpWidget(
-          createWidgetUnderTest(
-            overrides: [
-              resumoHomeProvider.overrideWith(
-                () => _MockResumoNotifier(
-                  const AsyncValue.error(SocketException('Failed host lookup'), StackTrace.empty),
-                ),
-              ),
-            ],
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.byType(ErrorView), findsOneWidget);
-        expect(find.text('Sem conexão com a internet. Verifique sua rede e tente novamente.'), findsOneWidget);
-        expect(find.text('Tentar novamente'), findsOneWidget);
-      },
-    );
+      expect(find.byType(ErrorView), findsOneWidget);
+      expect(
+        find.text(
+          'Sem conexão com a internet. Verifique sua rede e tente novamente.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Tentar novamente'), findsOneWidget);
+    });
 
     testWidgets(
       '3. Empty: Mesmo com resumo zerado (Empty), exibe ResumoCards, AcoesRapidas (+ Registrar Plantão) e UltimosPlantoes',
@@ -152,36 +164,34 @@ void main() {
       },
     );
 
-    testWidgets(
-      '4. Data: exibe dados preenchidos nos cards e seções',
-      (tester) async {
-        const resumoPreenchido = ResumoFinanceiroEntity(
-          saldoMes: 4000.0,
-          saldoPendente: 1500.0,
-          totalDespesasMes: 1000.0,
-          totalPlantoesMes: 5000.0,
-          quantidadeDespesas: 2,
-          quantidadePlantoes: 3,
-        );
+    testWidgets('4. Data: exibe dados preenchidos nos cards e seções', (
+      tester,
+    ) async {
+      const resumoPreenchido = ResumoFinanceiroEntity(
+        saldoMes: 4000.0,
+        saldoPendente: 1500.0,
+        totalDespesasMes: 1000.0,
+        totalPlantoesMes: 5000.0,
+        quantidadeDespesas: 2,
+        quantidadePlantoes: 3,
+      );
 
-        await tester.pumpWidget(
-          createWidgetUnderTest(
-            overrides: [
-              resumoHomeProvider.overrideWith(
-                () => _MockResumoNotifier(
-                  const AsyncValue.data(resumoPreenchido),
-                ),
-              ),
-            ],
-          ),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          overrides: [
+            resumoHomeProvider.overrideWith(
+              () =>
+                  _MockResumoNotifier(const AsyncValue.data(resumoPreenchido)),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.byType(ResumoCardsSection), findsOneWidget);
-        expect(find.byType(AcoesRapidasSection), findsOneWidget);
-        expect(find.byType(UltimosPlantoesSection), findsOneWidget);
-      },
-    );
+      expect(find.byType(ResumoCardsSection), findsOneWidget);
+      expect(find.byType(AcoesRapidasSection), findsOneWidget);
+      expect(find.byType(UltimosPlantoesSection), findsOneWidget);
+    });
   });
 }
 

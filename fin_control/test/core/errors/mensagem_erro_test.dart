@@ -7,28 +7,41 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
   group('mensagemAmigavel', () {
-    test('PostgrestException de unique violation não vaza detalhes do banco', () {
-      const e = PostgrestException(
-        message: 'duplicate key value violates unique constraint "servico_pkey"',
-        code: '23505',
-      );
-      final msg = mensagemAmigavel(e);
-      expect(msg, 'Já existe um registro com esses dados.');
-      expect(msg, isNot(contains('constraint')));
-    });
+    test(
+      'PostgrestException de unique violation não vaza detalhes do banco',
+      () {
+        const e = PostgrestException(
+          message:
+              'duplicate key value violates unique constraint "servico_pkey"',
+          code: '23505',
+        );
+        final msg = mensagemAmigavel(e);
+        expect(msg, 'Já existe um registro com esses dados.');
+        expect(msg, isNot(contains('constraint')));
+      },
+    );
 
     test('PostgrestException de FK informa vínculo', () {
       const e = PostgrestException(message: 'fk', code: '23503');
       expect(mensagemAmigavel(e), contains('vinculado'));
     });
 
-    test('PostgrestException com código desconhecido usa mensagem genérica', () {
-      const e = PostgrestException(message: 'relation "x" does not exist', code: '42P01');
-      expect(mensagemAmigavel(e), isNot(contains('relation')));
-    });
+    test(
+      'PostgrestException com código desconhecido usa mensagem genérica',
+      () {
+        const e = PostgrestException(
+          message: 'relation "x" does not exist',
+          code: '42P01',
+        );
+        expect(mensagemAmigavel(e), isNot(contains('relation')));
+      },
+    );
 
     test('AuthException de credenciais inválidas', () {
-      const e = AuthException('Invalid login credentials', code: 'invalid_credentials');
+      const e = AuthException(
+        'Invalid login credentials',
+        code: 'invalid_credentials',
+      );
       expect(mensagemAmigavel(e), 'E-mail ou senha incorretos.');
     });
 
@@ -63,7 +76,9 @@ void main() {
     });
 
     test('erro desconhecido usa mensagem genérica, sem stacktrace', () {
-      final msg = mensagemAmigavel(const FormatException('Unexpected character'));
+      final msg = mensagemAmigavel(
+        const FormatException('Unexpected character'),
+      );
       expect(msg, 'Ocorreu um erro inesperado. Tente novamente.');
     });
   });

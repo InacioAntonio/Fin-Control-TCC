@@ -65,9 +65,9 @@ void main() {
     getIt.registerSingleton<GetUsuarioAtualUseCase>(usuario);
     getIt.registerSingleton<NotificationService>(notificacoes);
 
-    when(
-      () => usuario(),
-    ).thenAnswer((_) async => const Usuario(id: 'u1', email: 'a@a.com', nome: 'A'));
+    when(() => usuario()).thenAnswer(
+      (_) async => const Usuario(id: 'u1', email: 'a@a.com', nome: 'A'),
+    );
     when(
       () => salvar(
         id: any(named: 'id'),
@@ -80,10 +80,12 @@ void main() {
       ),
     ).thenAnswer((_) async {});
     when(() => excluir(any())).thenAnswer((_) async {});
-    when(() => notificacoes.showGoalReachedNotification(any()))
-        .thenAnswer((_) async {});
-    when(() => notificacoes.showAlertNotification(any(), any()))
-        .thenAnswer((_) async {});
+    when(
+      () => notificacoes.showGoalReachedNotification(any()),
+    ).thenAnswer((_) async {});
+    when(
+      () => notificacoes.showAlertNotification(any(), any()),
+    ).thenAnswer((_) async {});
 
     container = ProviderContainer(retry: semRetryAutomatico);
     addTearDown(container.dispose);
@@ -98,8 +100,9 @@ void main() {
   }
 
   test('salvarMeta sem id cria meta nova no mês exibido', () async {
-    when(() => buscar('u1', any(), any()))
-        .thenAnswer((_) async => _dados(metas: const []));
+    when(
+      () => buscar('u1', any(), any()),
+    ).thenAnswer((_) async => _dados(metas: const []));
     await carregar();
 
     await container
@@ -121,8 +124,9 @@ void main() {
   });
 
   test('salvarMeta com id edita a meta e recarrega a lista', () async {
-    when(() => buscar('u1', any(), any()))
-        .thenAnswer((_) async => _dados(metas: [_meta('m1', 'A', 1000)]));
+    when(
+      () => buscar('u1', any(), any()),
+    ).thenAnswer((_) async => _dados(metas: [_meta('m1', 'A', 1000)]));
     await carregar();
 
     await container
@@ -149,19 +153,23 @@ void main() {
   });
 
   test('excluirMeta chama o use case com o id e recarrega', () async {
-    when(() => buscar('u1', any(), any()))
-        .thenAnswer((_) async => _dados(metas: [_meta('m1', 'A', 1000)]));
+    when(
+      () => buscar('u1', any(), any()),
+    ).thenAnswer((_) async => _dados(metas: [_meta('m1', 'A', 1000)]));
     await carregar();
 
-    await container.read(financeiroDashboardProvider.notifier).excluirMeta('m1');
+    await container
+        .read(financeiroDashboardProvider.notifier)
+        .excluirMeta('m1');
 
     verify(() => excluir('m1')).called(1);
     verify(() => buscar('u1', any(), any())).called(2);
   });
 
   test('metaDeleteProvider expõe o erro quando a exclusão falha', () async {
-    when(() => buscar('u1', any(), any()))
-        .thenAnswer((_) async => _dados(metas: [_meta('m1', 'A', 1000)]));
+    when(
+      () => buscar('u1', any(), any()),
+    ).thenAnswer((_) async => _dados(metas: [_meta('m1', 'A', 1000)]));
     await carregar();
     when(() => excluir(any())).thenThrow(Exception('falhou'));
 
@@ -170,24 +178,30 @@ void main() {
     expect(container.read(metaDeleteProvider).hasError, isTrue);
   });
 
-  test('notifica cada meta atingida uma única vez, sem repetir ao recarregar',
-      () async {
-    final metas = [_meta('m1', 'Pequena', 1000), _meta('m2', 'Média', 2000)];
-    when(() => buscar('u1', any(), any()))
-        .thenAnswer((_) async => _dados(metas: metas, despesas: 2500));
+  test(
+    'notifica cada meta atingida uma única vez, sem repetir ao recarregar',
+    () async {
+      final metas = [_meta('m1', 'Pequena', 1000), _meta('m2', 'Média', 2000)];
+      when(
+        () => buscar('u1', any(), any()),
+      ).thenAnswer((_) async => _dados(metas: metas, despesas: 2500));
 
-    await carregar();
-    await container.read(financeiroDashboardProvider.notifier).recarregar();
+      await carregar();
+      await container.read(financeiroDashboardProvider.notifier).recarregar();
 
-    verify(() => notificacoes.showGoalReachedNotification('Pequena')).called(1);
-    verify(() => notificacoes.showGoalReachedNotification('Média')).called(1);
-  });
+      verify(
+        () => notificacoes.showGoalReachedNotification('Pequena'),
+      ).called(1);
+      verify(() => notificacoes.showGoalReachedNotification('Média')).called(1);
+    },
+  );
 
   test('alerta e meta atingida são avaliados por meta, não pelo mês', () async {
     final metas = [_meta('m1', 'Perto', 1000), _meta('m2', 'Longe', 9000)];
     // Despesas de 850: 85% de "Perto" (alerta) e longe do alerta de "Longe".
-    when(() => buscar('u1', any(), any()))
-        .thenAnswer((_) async => _dados(metas: metas, despesas: 850));
+    when(
+      () => buscar('u1', any(), any()),
+    ).thenAnswer((_) async => _dados(metas: metas, despesas: 850));
 
     await carregar();
 

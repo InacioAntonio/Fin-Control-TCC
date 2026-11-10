@@ -6,9 +6,15 @@ class GerarRelatorioPlantoesUseCase {
 
   GerarRelatorioPlantoesUseCase(this._obterPlantoes);
 
-  Future<RelatorioPlantoesEntity> call(String usuarioId, {DateTime? mes}) async {
+  Future<RelatorioPlantoesEntity> call(
+    String usuarioId, {
+    DateTime? mes,
+  }) async {
     final mesReferencia = mes ?? DateTime.now();
-    final plantoes = await _obterPlantoes(usuarioId, mesReferencia: mesReferencia);
+    final plantoes = await _obterPlantoes(
+      usuarioId,
+      mesReferencia: mesReferencia,
+    );
 
     final porTipoServico = <String, double>{};
     final itens = <ItemPlantaoRelatorio>[];
@@ -16,17 +22,20 @@ class GerarRelatorioPlantoesUseCase {
 
     for (final plantao in plantoes) {
       final tipoNome = plantao.tipo.nome;
-      porTipoServico[tipoNome] = (porTipoServico[tipoNome] ?? 0) + plantao.valorEsperado;
+      porTipoServico[tipoNome] =
+          (porTipoServico[tipoNome] ?? 0) + plantao.valorEsperado;
 
       horasTrabalhadas += plantao.quantidade;
 
-      itens.add(ItemPlantaoRelatorio(
-        id: plantao.id,
-        tipoServico: tipoNome,
-        data: plantao.data,
-        valor: plantao.valorEsperado,
-        quantidade: plantao.quantidade,
-      ));
+      itens.add(
+        ItemPlantaoRelatorio(
+          id: plantao.id,
+          tipoServico: tipoNome,
+          data: plantao.data,
+          valor: plantao.valorEsperado,
+          quantidade: plantao.quantidade,
+        ),
+      );
     }
 
     final total = plantoes.fold<double>(0, (sum, p) => sum + p.valorEsperado);

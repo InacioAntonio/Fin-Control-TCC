@@ -27,9 +27,8 @@ class ClinicalAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => Size.fromHeight(
-        toolbarHeight + (bottom?.preferredSize.height ?? 0.0),
-      );
+  Size get preferredSize =>
+      Size.fromHeight(toolbarHeight + (bottom?.preferredSize.height ?? 0.0));
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +50,8 @@ class ClinicalAppBar extends StatelessWidget implements PreferredSizeWidget {
               onPressed: onBack ?? () => Navigator.of(context).maybePop(),
             )
           : null,
-      title: titleWidget ??
+      title:
+          titleWidget ??
           Text(
             title,
             style: AppTypography.headlineXs.copyWith(
@@ -62,10 +62,7 @@ class ClinicalAppBar extends StatelessWidget implements PreferredSizeWidget {
           ? [
               Padding(
                 padding: const EdgeInsets.only(right: 8.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: actions!,
-                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: actions!),
               ),
             ]
           : null,

@@ -5,7 +5,8 @@ import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usec
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockGetUsuarioAtualUseCase extends Mock implements GetUsuarioAtualUseCase {}
+class MockGetUsuarioAtualUseCase extends Mock
+    implements GetUsuarioAtualUseCase {}
 
 void main() {
   late MockGetUsuarioAtualUseCase mockGetUsuarioAtual;
@@ -18,7 +19,10 @@ void main() {
         (_) async => const Usuario(id: '1', email: 'a@test.com', nome: 'Ana'),
       );
 
-      expect(await resolverRotaInicial(mockGetUsuarioAtual), AppRoutes.dashboard);
+      expect(
+        await resolverRotaInicial(mockGetUsuarioAtual),
+        AppRoutes.dashboard,
+      );
     });
 
     test('sem sessão abre o login', () async {

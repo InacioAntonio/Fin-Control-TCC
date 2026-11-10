@@ -12,6 +12,7 @@ import 'package:fin_control/features/plantoes/domain/usecases/buscar_servicos_us
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_ultimos_plantoes_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/delete_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/contestar_divergencia_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/create_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/update_tipo_servico_usecase.dart';
@@ -380,6 +381,31 @@ final confirmarRecebimentoProvider =
       ConfirmarRecebimentoNotifier,
       StatusServico?
     >(ConfirmarRecebimentoNotifier.new);
+
+/// Contestar divergência: grava o motivo no Supabase e invalida os providers.
+class ContestarDivergenciaNotifier extends AsyncNotifier<void> {
+  @override
+  FutureOr<void> build() {}
+
+  Future<void> contestar({
+    required Servico servico,
+    required String motivo,
+  }) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(
+      () => getIt<ContestarDivergenciaUseCase>()(
+        servicoId: servico.id,
+        motivo: motivo,
+      ),
+    );
+    if (!state.hasError) notificarMutacaoFinanceiraRef(ref);
+  }
+}
+
+final contestarDivergenciaProvider =
+    AsyncNotifierProvider.autoDispose<ContestarDivergenciaNotifier, void>(
+      ContestarDivergenciaNotifier.new,
+    );
 
 /// Criar/editar tipo de serviço (hospital/vínculo).
 class TipoServicoSaveNotifier extends AsyncNotifier<void> {

@@ -24,4 +24,8 @@ abstract class IServicoRepository {
     String? notaFiscal,
     DateTime? mesCompetencia,
   });
+  Future<void> registrarContestacao({
+    required String servicoId,
+    required String motivo,
+  });
 }

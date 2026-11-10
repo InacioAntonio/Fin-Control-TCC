@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fin_control/shared/widgets/atoms/service_tag.dart';
 
 void main() {
-  testWidgets('deve renderizar ServiceTag com texto correto', (WidgetTester tester) async {
+  testWidgets('deve renderizar ServiceTag com texto correto', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(
-          body: ServiceTag(text: 'Cobrança Padrão'),
-        ),
+        home: Scaffold(body: ServiceTag(text: 'Cobrança Padrão')),
       ),
     );
 
@@ -19,15 +19,13 @@ void main() {
   testWidgets('deve ter border radius circular', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(
-          body: ServiceTag(text: 'Teste'),
-        ),
+        home: Scaffold(body: ServiceTag(text: 'Teste')),
       ),
     );
 
     final container = tester.widget<Container>(find.byType(Container));
     final decoration = container.decoration as BoxDecoration;
-    
+
     expect(decoration.borderRadius, BorderRadius.circular(100));
   });
 }

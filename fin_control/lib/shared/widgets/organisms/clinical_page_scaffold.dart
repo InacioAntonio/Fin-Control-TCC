@@ -29,10 +29,7 @@ class ClinicalPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget content = Padding(
-      padding: padding,
-      child: body,
-    );
+    Widget content = Padding(padding: padding, child: body);
 
     if (scrollable) {
       content = SingleChildScrollView(
@@ -50,10 +47,7 @@ class ClinicalPageScaffold extends StatelessWidget {
             : CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: content,
-                  ),
+                  SliverFillRemaining(hasScrollBody: false, child: content),
                 ],
               ),
       );
