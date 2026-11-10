@@ -38,7 +38,9 @@ class _ServicosPageState extends State<ServicosPage>
         title: ListenableBuilder(
           listenable: _tabController,
           builder: (context, _) {
-            final titulo = _tabController.index == 0 ? 'Serviços' : 'Divergências';
+            final titulo = _tabController.index == 0
+                ? 'Serviços'
+                : 'Divergências';
             return Text(
               titulo,
               style: AppTypography.headline.copyWith(
@@ -64,10 +66,7 @@ class _ServicosPageState extends State<ServicosPage>
       ),
       body: TabBarView(
         controller: _tabController,
-        children: const [
-          TiposServicoTab(),
-          DivergenciasTab(),
-        ],
+        children: const [TiposServicoTab(), DivergenciasTab()],
       ),
       bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 3),
     );

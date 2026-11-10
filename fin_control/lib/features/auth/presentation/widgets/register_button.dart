@@ -7,7 +7,11 @@ class RegisterButton extends StatelessWidget {
   final bool isLoading;
   final VoidCallback? onPressed;
 
-  const RegisterButton({super.key, required this.isLoading, required this.onPressed});
+  const RegisterButton({
+    super.key,
+    required this.isLoading,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -32,11 +36,28 @@ class RegisterButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (isLoading)
-                  const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.onPrimary, strokeWidth: 2))
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      color: AppColors.onPrimary,
+                      strokeWidth: 2,
+                    ),
+                  )
                 else ...[
-                  Text('Cadastrar', style: AppTypography.label.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Cadastrar',
+                    style: AppTypography.label.copyWith(
+                      color: AppColors.onPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward, color: AppColors.onPrimary, size: 16),
+                  const Icon(
+                    Icons.arrow_forward,
+                    color: AppColors.onPrimary,
+                    size: 16,
+                  ),
                 ],
               ],
             ),

@@ -101,10 +101,19 @@ class SaldoMesSection extends StatelessWidget {
     );
   }
 
-  Widget _buildRow(IconData icon, String label, double valor, NumberFormat fmt) {
+  Widget _buildRow(
+    IconData icon,
+    String label,
+    double valor,
+    NumberFormat fmt,
+  ) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: AppColors.onPrimary.withValues(alpha: 0.85)),
+        Icon(
+          icon,
+          size: 16,
+          color: AppColors.onPrimary.withValues(alpha: 0.85),
+        ),
         const SizedBox(width: 6),
         Text(
           label,

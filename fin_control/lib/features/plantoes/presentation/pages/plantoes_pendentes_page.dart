@@ -74,8 +74,9 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final plantoesAsync =
-        ref.watch(plantoesPendentesProvider(widget.tipoServico?.id));
+    final plantoesAsync = ref.watch(
+      plantoesPendentesProvider(widget.tipoServico?.id),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -86,9 +87,7 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
             : 'Histórico de Plantões',
       ),
       body: plantoesAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (erro, _) => PendentesErrorSection(
           erro: mensagemAmigavel(erro),
           onRetry: () => ref
@@ -205,7 +204,8 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
             selected: filtroAtual == null,
             onTap: () => ref
                 .read(
-                    plantoesPendentesProvider(widget.tipoServico?.id).notifier)
+                  plantoesPendentesProvider(widget.tipoServico?.id).notifier,
+                )
                 .setFiltroStatus(null),
           ),
           for (final status in allStatuses)
@@ -215,8 +215,9 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
               selectedColor: status.textColor,
               selected: filtroAtual == status,
               onTap: () => ref
-                  .read(plantoesPendentesProvider(widget.tipoServico?.id)
-                      .notifier)
+                  .read(
+                    plantoesPendentesProvider(widget.tipoServico?.id).notifier,
+                  )
                   .setFiltroStatus(status),
             ),
         ],

@@ -29,10 +29,13 @@ void main() {
       expect(categoria, 'Alimentação');
     });
 
-    test('deve classificar como Alimentação quando descrição contem RESTAURANTE', () {
-      final categoria = service.classificar('Almoço restaurante por quilo');
-      expect(categoria, 'Alimentação');
-    });
+    test(
+      'deve classificar como Alimentação quando descrição contem RESTAURANTE',
+      () {
+        final categoria = service.classificar('Almoço restaurante por quilo');
+        expect(categoria, 'Alimentação');
+      },
+    );
 
     test('deve classificar como Saúde quando descrição contem FARMÁCIA', () {
       final categoria = service.classificar('Compras farmácia pague menos');
@@ -63,7 +66,7 @@ void main() {
       final categoria1 = service.classificar('UBER para o hospital');
       final categoria2 = service.classificar('uber para o hospital');
       final categoria3 = service.classificar('Uber Para O Hospital');
-      
+
       expect(categoria1, 'Transporte');
       expect(categoria2, 'Transporte');
       expect(categoria3, 'Transporte');

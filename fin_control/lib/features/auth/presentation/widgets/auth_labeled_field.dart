@@ -30,11 +30,14 @@ class AuthLabeledField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTypography.label.copyWith(
-          color: AppColors.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 1.2,
-        )),
+        Text(
+          label,
+          style: AppTypography.label.copyWith(
+            color: AppColors.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.2,
+          ),
+        ),
         const SizedBox(height: 6),
         ClinicalTextField(
           controller: controller,

@@ -6,7 +6,11 @@ class SignUpUseCase {
 
   const SignUpUseCase(this._repository);
 
-  Future<Usuario> call({required String email, required String senha, required String nome}) {
+  Future<Usuario> call({
+    required String email,
+    required String senha,
+    required String nome,
+  }) {
     return _repository.signUp(email: email, senha: senha, nome: nome);
   }
 }

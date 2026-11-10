@@ -8,7 +8,17 @@ class ForgotPasswordButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton(
     onPressed: () {},
-    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-    child: Text('Esqueci minha senha', style: AppTypography.label.copyWith(color: AppColors.primary, fontWeight: FontWeight.w500)),
+    style: TextButton.styleFrom(
+      padding: EdgeInsets.zero,
+      minimumSize: Size.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    child: Text(
+      'Esqueci minha senha',
+      style: AppTypography.label.copyWith(
+        color: AppColors.primary,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
   );
 }

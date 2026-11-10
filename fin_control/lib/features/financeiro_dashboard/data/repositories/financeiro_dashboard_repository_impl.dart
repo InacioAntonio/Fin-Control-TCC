@@ -9,11 +9,7 @@ class FinanceiroDashboardRepositoryImpl
   const FinanceiroDashboardRepositoryImpl(this._datasource);
 
   @override
-  Future<DashboardData> buscarDashboard(
-    String usuarioId,
-    int mes,
-    int ano,
-  ) {
+  Future<DashboardData> buscarDashboard(String usuarioId, int mes, int ano) {
     return _datasource.buscarDashboard(usuarioId, mes, ano);
   }
 

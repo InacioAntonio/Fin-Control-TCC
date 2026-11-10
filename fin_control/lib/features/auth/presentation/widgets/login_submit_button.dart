@@ -7,12 +7,20 @@ class LoginSubmitButton extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onPressed;
 
-  const LoginSubmitButton({super.key, required this.isLoading, required this.onPressed});
+  const LoginSubmitButton({
+    super.key,
+    required this.isLoading,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      gradient: const LinearGradient(colors: [AppColors.gradStart, AppColors.gradEnd], begin: Alignment.topLeft, end: Alignment.bottomRight),
+      gradient: const LinearGradient(
+        colors: [AppColors.gradStart, AppColors.gradEnd],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
       borderRadius: BorderRadius.circular(8),
       boxShadow: AppShadows.ambient,
     ),
@@ -23,15 +31,35 @@ class LoginSubmitButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            if (isLoading)
-              const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.onPrimary, strokeWidth: 2))
-            else ...[
-              Text('Entrar', style: AppTypography.label.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.w600)),
-              const SizedBox(width: 8),
-              const Icon(Icons.arrow_forward, color: AppColors.onPrimary, size: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (isLoading)
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    color: AppColors.onPrimary,
+                    strokeWidth: 2,
+                  ),
+                )
+              else ...[
+                Text(
+                  'Entrar',
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.onPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.arrow_forward,
+                  color: AppColors.onPrimary,
+                  size: 16,
+                ),
+              ],
             ],
-          ]),
+          ),
         ),
       ),
     ),

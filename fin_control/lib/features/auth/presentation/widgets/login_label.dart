@@ -27,23 +27,36 @@ class LoginLabel extends StatelessWidget {
     this.onChanged,
   });
 
-  TextStyle get _style => AppTypography.label.copyWith(color: AppColors.onSurfaceVariant, fontWeight: FontWeight.w600, letterSpacing: 1.2);
+  TextStyle get _style => AppTypography.label.copyWith(
+    color: AppColors.onSurfaceVariant,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.2,
+  );
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    trailing != null
-      ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(label, style: _style), trailing!])
-      : Text(label, style: _style),
-    const SizedBox(height: 6),
-    ClinicalTextField(
-      controller: controller,
-      hintText: hint,
-      icon: icon,
-      isPassword: isPassword,
-      obscureText: obscureText,
-      onTogglePassword: onTogglePassword,
-      errorText: errorText,
-      onChanged: onChanged,
-    ),
-  ]);
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      trailing != null
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(label, style: _style),
+                trailing!,
+              ],
+            )
+          : Text(label, style: _style),
+      const SizedBox(height: 6),
+      ClinicalTextField(
+        controller: controller,
+        hintText: hint,
+        icon: icon,
+        isPassword: isPassword,
+        obscureText: obscureText,
+        onTogglePassword: onTogglePassword,
+        errorText: errorText,
+        onChanged: onChanged,
+      ),
+    ],
+  );
 }

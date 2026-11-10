@@ -33,12 +33,23 @@ class FeedbackCorretoWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: AppColors.pagoBg, borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
-        const Icon(Icons.check_circle, color: AppColors.pagoText, size: 20), const SizedBox(width: 12),
-        Text('Valor correto — sem divergências', style: AppTypography.title.copyWith(color: AppColors.pagoText)),
-      ]));
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.pagoBg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.check_circle, color: AppColors.pagoText, size: 20),
+          const SizedBox(width: 12),
+          Text(
+            'Valor correto — sem divergências',
+            style: AppTypography.title.copyWith(color: AppColors.pagoText),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -50,17 +61,44 @@ class FeedbackDivergenteWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final fmt = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
     final sinal = diferenca > 0 ? '+' : '';
-    return Container(padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: AppColors.divergenteBg, borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
-        const Icon(Icons.warning_amber_rounded, color: AppColors.divergenteText, size: 20), const SizedBox(width: 12),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Divergência detectada', style: AppTypography.title.copyWith(color: AppColors.divergenteText)),
-          const SizedBox(height: 2),
-          Text('Diferença: $sinal${fmt.format(diferenca)}', style: AppTypography.body.copyWith(
-              color: AppColors.divergenteText, fontWeight: FontWeight.w600)),
-        ])),
-      ]));
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.divergenteBg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.warning_amber_rounded,
+            color: AppColors.divergenteText,
+            size: 20,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Divergência detectada',
+                  style: AppTypography.title.copyWith(
+                    color: AppColors.divergenteText,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Diferença: $sinal${fmt.format(diferenca)}',
+                  style: AppTypography.body.copyWith(
+                    color: AppColors.divergenteText,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -69,16 +107,34 @@ class FeedbackPreviewStatusWidget extends StatelessWidget {
   final Color bg;
   final Color textColor;
   final IconData icon;
-  const FeedbackPreviewStatusWidget({super.key,
-    required this.mensagem, required this.bg, required this.textColor, required this.icon});
+  const FeedbackPreviewStatusWidget({
+    super.key,
+    required this.mensagem,
+    required this.bg,
+    required this.textColor,
+    required this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
-        Icon(icon, color: textColor, size: 20), const SizedBox(width: 12),
-        Expanded(child: Text(mensagem, style: AppTypography.title.copyWith(color: textColor))),
-      ]));
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: textColor, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              mensagem,
+              style: AppTypography.title.copyWith(color: textColor),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

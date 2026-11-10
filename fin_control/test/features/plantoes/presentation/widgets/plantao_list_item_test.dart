@@ -8,7 +8,9 @@ import 'package:fin_control/features/plantoes/presentation/widgets/plantao_list_
 void main() {
   final currencyFmt = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
 
-  testWidgets('PlantaoListItem deve exibir o nome do Hospital no subtítulo', (tester) async {
+  testWidgets('PlantaoListItem deve exibir o nome do Hospital no subtítulo', (
+    tester,
+  ) async {
     const tipo = TipoServico(
       id: 't1',
       usuarioId: 'u1',
@@ -52,40 +54,43 @@ void main() {
     );
   });
 
-  testWidgets('PlantaoListItem sem hospital informado exibe subtítulo sem prefixo de local', (tester) async {
-    const tipo = TipoServico(
-      id: 't2',
-      usuarioId: 'u1',
-      nome: 'Sobreaviso',
-      local: null,
-      valorServico: 50.0,
-    );
+  testWidgets(
+    'PlantaoListItem sem hospital informado exibe subtítulo sem prefixo de local',
+    (tester) async {
+      const tipo = TipoServico(
+        id: 't2',
+        usuarioId: 'u1',
+        nome: 'Sobreaviso',
+        local: null,
+        valorServico: 50.0,
+      );
 
-    final servico = Servico(
-      id: 's2',
-      usuarioId: 'u1',
-      tipo: tipo,
-      data: DateTime(2026, 9, 21),
-      valorHora: 50.0,
-      quantidade: 6.0,
-      valorRecebidoReal: 0,
-      status: StatusServico.pendente,
-      tipoPlantao: TipoPlantao.sobreaviso,
-    );
+      final servico = Servico(
+        id: 's2',
+        usuarioId: 'u1',
+        tipo: tipo,
+        data: DateTime(2026, 9, 21),
+        valorHora: 50.0,
+        quantidade: 6.0,
+        valorRecebidoReal: 0,
+        status: StatusServico.pendente,
+        tipoPlantao: TipoPlantao.sobreaviso,
+      );
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: PlantaoListItem(
-            servico: servico,
-            currencyFmt: currencyFmt,
-            onTap: () {},
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PlantaoListItem(
+              servico: servico,
+              currencyFmt: currencyFmt,
+              onTap: () {},
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('Sobreaviso'), findsOneWidget);
-    expect(find.text('21/09/2026 • 6h • Sobreaviso'), findsOneWidget);
-  });
+      expect(find.text('Sobreaviso'), findsOneWidget);
+      expect(find.text('21/09/2026 • 6h • Sobreaviso'), findsOneWidget);
+    },
+  );
 }

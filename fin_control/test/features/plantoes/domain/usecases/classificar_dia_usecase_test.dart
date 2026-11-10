@@ -49,11 +49,14 @@ void main() {
       expect(useCase(DateTime(2024, 12, 25)), DiaTipo.feriado);
     });
 
-    test('classifica feriados móveis calculados (Ex: Sexta-Feira Santa em 2024)', () {
-      // Em 2024, a Páscoa foi em 31/03/2024, Sexta-Feira Santa foi em 29/03/2024
-      expect(useCase(DateTime(2024, 3, 29)), DiaTipo.feriado);
-      // Corpus Christi em 2024 foi em 30/05/2024
-      expect(useCase(DateTime(2024, 5, 30)), DiaTipo.feriado);
-    });
+    test(
+      'classifica feriados móveis calculados (Ex: Sexta-Feira Santa em 2024)',
+      () {
+        // Em 2024, a Páscoa foi em 31/03/2024, Sexta-Feira Santa foi em 29/03/2024
+        expect(useCase(DateTime(2024, 3, 29)), DiaTipo.feriado);
+        // Corpus Christi em 2024 foi em 30/05/2024
+        expect(useCase(DateTime(2024, 5, 30)), DiaTipo.feriado);
+      },
+    );
   });
 }

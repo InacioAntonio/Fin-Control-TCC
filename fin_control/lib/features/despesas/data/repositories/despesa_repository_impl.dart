@@ -53,10 +53,7 @@ class DespesaRepositoryImpl implements IDespesaRepository {
       payload['usuario_id'] = usuarioId;
     }
 
-    await _client
-        .from('despesa')
-        .update(payload)
-        .eq('id', despesa.id);
+    await _client.from('despesa').update(payload).eq('id', despesa.id);
   }
 
   @override

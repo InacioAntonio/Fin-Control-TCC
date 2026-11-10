@@ -62,9 +62,7 @@ class _DivergenciasTabState extends ConsumerState<DivergenciasTab> {
     final divergenciasAsync = ref.watch(divergenciasProvider);
 
     return divergenciasAsync.when(
-      loading: () => const Center(
-        child: CircularProgressIndicator(),
-      ),
+      loading: () => const Center(child: CircularProgressIndicator()),
       error: (erro, _) => DivergenciaErrorView(
         onRetry: () => ref.read(divergenciasProvider.notifier).recarregar(),
       ),

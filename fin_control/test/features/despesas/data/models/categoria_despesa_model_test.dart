@@ -8,11 +8,7 @@ void main() {
     nome: 'Alimentação',
   );
 
-  final tJson = {
-    'id': '123',
-    'usuario_id': 'user-456',
-    'nome': 'Alimentação',
-  };
+  final tJson = {'id': '123', 'usuario_id': 'user-456', 'nome': 'Alimentação'};
 
   test('deve ser uma subclasse da entidade CategoriaDespesa', () {
     expect(tModel, isA<CategoriaDespesaModel>());

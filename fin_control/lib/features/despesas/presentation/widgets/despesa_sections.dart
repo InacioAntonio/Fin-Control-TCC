@@ -16,8 +16,10 @@ class DespesaPeriodoSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mesFormatado =
-        DateFormat('MMMM yyyy', 'pt_BR').format(mesSelecionado);
+    final mesFormatado = DateFormat(
+      'MMMM yyyy',
+      'pt_BR',
+    ).format(mesSelecionado);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -223,8 +225,7 @@ class DespesaSmartHint extends StatelessWidget {
                 ),
                 children: const [
                   TextSpan(
-                    text:
-                        'Categorização inteligente ativa. Despesas contendo ',
+                    text: 'Categorização inteligente ativa. Despesas contendo ',
                   ),
                   TextSpan(
                     text: 'UBER',

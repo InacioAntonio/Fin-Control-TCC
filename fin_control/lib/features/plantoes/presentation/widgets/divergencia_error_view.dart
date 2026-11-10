@@ -13,8 +13,10 @@ class DivergenciaErrorView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Erro ao carregar',
-              style: AppTypography.body.copyWith(color: AppColors.error)),
+          Text(
+            'Erro ao carregar',
+            style: AppTypography.body.copyWith(color: AppColors.error),
+          ),
           const SizedBox(height: 12),
           ElevatedButton.icon(
             onPressed: onRetry,

@@ -2,20 +2,21 @@ enum TipoVinculo { pj, clt, cooperativa, rpa }
 
 extension TipoVinculoLabel on TipoVinculo {
   String get label => const {
-        TipoVinculo.pj: 'Pessoa Jurídica (PJ)',
-        TipoVinculo.clt: 'CLT',
-        TipoVinculo.cooperativa: 'Cooperativa',
-        TipoVinculo.rpa: 'RPA / Autônomo',
-      }[this]!;
+    TipoVinculo.pj: 'Pessoa Jurídica (PJ)',
+    TipoVinculo.clt: 'CLT',
+    TipoVinculo.cooperativa: 'Cooperativa',
+    TipoVinculo.rpa: 'RPA / Autônomo',
+  }[this]!;
 
   String get dbValue => const {
-        TipoVinculo.pj: 'PJ',
-        TipoVinculo.clt: 'CLT',
-        TipoVinculo.cooperativa: 'COOPERATIVA',
-        TipoVinculo.rpa: 'RPA',
-      }[this]!;
+    TipoVinculo.pj: 'PJ',
+    TipoVinculo.clt: 'CLT',
+    TipoVinculo.cooperativa: 'COOPERATIVA',
+    TipoVinculo.rpa: 'RPA',
+  }[this]!;
 
-  static TipoVinculo fromDb(String? value) => const {
+  static TipoVinculo fromDb(String? value) =>
+      const {
         'PJ': TipoVinculo.pj,
         'CLT': TipoVinculo.clt,
         'COOPERATIVA': TipoVinculo.cooperativa,

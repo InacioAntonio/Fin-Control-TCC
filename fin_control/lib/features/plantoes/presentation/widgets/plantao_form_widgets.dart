@@ -9,25 +9,50 @@ class PlantaoDataPicker extends StatelessWidget {
   final DateTime dataSelecionada;
   final VoidCallback onTap;
 
-  const PlantaoDataPicker({super.key, required this.dataSelecionada, required this.onTap});
+  const PlantaoDataPicker({
+    super.key,
+    required this.dataSelecionada,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final dataFormatada = DateFormat('dd/MM/yyyy').format(dataSelecionada);
-    return InkWell(onTap: onTap, borderRadius: BorderRadius.circular(12),
-      child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: Colors.white,
           border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(children: [
-          const Icon(Icons.calendar_today, color: AppColors.primary, size: 20), const SizedBox(width: 12),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Data do Plantão', style: AppTypography.label.copyWith(color: AppColors.onSurfaceVariant, fontSize: 11)),
-            Text(dataFormatada, style: AppTypography.title),
-          ]),
-        ])));
+        child: Row(
+          children: [
+            const Icon(
+              Icons.calendar_today,
+              color: AppColors.primary,
+              size: 20,
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Data do Plantão',
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
+                ),
+                Text(dataFormatada, style: AppTypography.title),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -35,7 +60,11 @@ class PlantaoTipoDropdown extends StatelessWidget {
   final TipoPlantao? value;
   final ValueChanged<TipoPlantao?> onChanged;
 
-  const PlantaoTipoDropdown({super.key, required this.value, required this.onChanged});
+  const PlantaoTipoDropdown({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +75,9 @@ class PlantaoTipoDropdown extends StatelessWidget {
         helperText: 'Turno ou regime de escala médica',
       ),
       hint: const Text('Selecione o turno'),
-      items: TipoPlantao.values.map((t) => DropdownMenuItem(value: t, child: Text(t.label))).toList(),
+      items: TipoPlantao.values
+          .map((t) => DropdownMenuItem(value: t, child: Text(t.label)))
+          .toList(),
       onChanged: onChanged,
     );
   }
@@ -135,7 +166,9 @@ class PlantaoOrigemSelector extends StatelessWidget {
             Icon(
               icon,
               size: 20,
-              color: isSelected ? AppColors.primary : AppColors.onSurfaceVariant,
+              color: isSelected
+                  ? AppColors.primary
+                  : AppColors.onSurfaceVariant,
             ),
             const SizedBox(height: 6),
             Text(
@@ -146,8 +179,9 @@ class PlantaoOrigemSelector extends StatelessWidget {
               style: AppTypography.label.copyWith(
                 fontSize: 11,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color:
-                    isSelected ? AppColors.primary : AppColors.onSurfaceVariant,
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.onSurfaceVariant,
               ),
             ),
           ],
@@ -160,18 +194,44 @@ class PlantaoOrigemSelector extends StatelessWidget {
 class PlantaoSalvarButton extends StatelessWidget {
   final bool isSaving;
   final VoidCallback? onPressed;
-  const PlantaoSalvarButton({super.key, required this.isSaving, this.onPressed});
+  const PlantaoSalvarButton({
+    super.key,
+    required this.isSaving,
+    this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(width: double.infinity, child: ElevatedButton(
-      onPressed: isSaving ? null : onPressed,
-      style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary,
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: isSaving ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-      child: isSaving
-          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.onPrimary, strokeWidth: 2))
-          : Text('Salvar Plantão', style: AppTypography.title.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.bold))));
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        child: isSaving
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  color: AppColors.onPrimary,
+                  strokeWidth: 2,
+                ),
+              )
+            : Text(
+                'Salvar Plantão',
+                style: AppTypography.title.copyWith(
+                  color: AppColors.onPrimary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+      ),
+    );
   }
 }
 
@@ -267,7 +327,11 @@ class PlantaoTipoServicoDropdown extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.info_outline, color: AppColors.onSurfaceVariant, size: 20),
+            const Icon(
+              Icons.info_outline,
+              color: AppColors.onSurfaceVariant,
+              size: 20,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -297,11 +361,12 @@ class PlantaoTipoServicoDropdown extends StatelessWidget {
       ),
       hint: const Text('Selecione a unidade hospitalar'),
       items: tiposDisponiveis
-          .map((t) => DropdownMenuItem(
-                value: t,
-                child: Text(
-                    '${t.nome}${t.local != null ? ' - ${t.local}' : ''}'),
-              ))
+          .map(
+            (t) => DropdownMenuItem(
+              value: t,
+              child: Text('${t.nome}${t.local != null ? ' - ${t.local}' : ''}'),
+            ),
+          )
           .toList(),
       onChanged: onChanged,
     );

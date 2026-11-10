@@ -65,14 +65,17 @@ class ServicoModel extends Servico {
       glosa: (json['glosa'] as num?)?.toDouble() ?? 0.0,
       status: _parseStatus(json['status'] as String?),
       tipoPlantao: TipoPlantaoLabel.fromDb(json['tipo_plantao'] as String?),
-      origemPlantao: OrigemPlantaoLabel.fromDb(json['origem_plantao'] as String?),
+      origemPlantao: OrigemPlantaoLabel.fromDb(
+        json['origem_plantao'] as String?,
+      ),
       observacoes: json['observacoes'] as String?,
       notaFiscal: json['nota_fiscal'] as String?,
       mesCompetencia: json['mes_competencia'] != null
           ? DateTime.tryParse(json['mes_competencia'] as String)
           : null,
-      statusRelatorio:
-          _parseStatusRelatorio(json['status_relatorio'] as String?),
+      statusRelatorio: _parseStatusRelatorio(
+        json['status_relatorio'] as String?,
+      ),
       hospitalId: json['hospital_id'] as String?,
       vinculoId: json['vinculo_id'] as String?,
       horaEntrada: json['hora_entrada'] != null

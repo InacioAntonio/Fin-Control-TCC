@@ -4,22 +4,23 @@ enum StatusConciliacao { aberta, conferida, faturada, paga, divergente }
 
 extension StatusConciliacaoExt on StatusConciliacao {
   String get label => const {
-        StatusConciliacao.aberta: 'Aberta',
-        StatusConciliacao.conferida: 'Conferida',
-        StatusConciliacao.faturada: 'Faturada (NF Emitida)',
-        StatusConciliacao.paga: 'Paga',
-        StatusConciliacao.divergente: 'Com Divergência',
-      }[this]!;
+    StatusConciliacao.aberta: 'Aberta',
+    StatusConciliacao.conferida: 'Conferida',
+    StatusConciliacao.faturada: 'Faturada (NF Emitida)',
+    StatusConciliacao.paga: 'Paga',
+    StatusConciliacao.divergente: 'Com Divergência',
+  }[this]!;
 
   String get dbValue => const {
-        StatusConciliacao.aberta: 'ABERTA',
-        StatusConciliacao.conferida: 'CONFERIDA',
-        StatusConciliacao.faturada: 'FATURADA',
-        StatusConciliacao.paga: 'PAGA',
-        StatusConciliacao.divergente: 'DIVERGENTE',
-      }[this]!;
+    StatusConciliacao.aberta: 'ABERTA',
+    StatusConciliacao.conferida: 'CONFERIDA',
+    StatusConciliacao.faturada: 'FATURADA',
+    StatusConciliacao.paga: 'PAGA',
+    StatusConciliacao.divergente: 'DIVERGENTE',
+  }[this]!;
 
-  static StatusConciliacao fromDb(String? value) => const {
+  static StatusConciliacao fromDb(String? value) =>
+      const {
         'ABERTA': StatusConciliacao.aberta,
         'CONFERIDA': StatusConciliacao.conferida,
         'FATURADA': StatusConciliacao.faturada,

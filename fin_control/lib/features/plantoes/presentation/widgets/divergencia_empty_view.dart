@@ -22,12 +22,10 @@ class DivergenciaEmptyView extends StatelessWidget {
           query.isNotEmpty
               ? 'Nenhum resultado para "$query"'
               : segmento == DivergenciaSegmento.pendentes
-                  ? 'Nenhuma divergência pendente'
-                  : 'Nenhuma divergência resolvida',
+              ? 'Nenhuma divergência pendente'
+              : 'Nenhuma divergência resolvida',
           textAlign: TextAlign.center,
-          style: AppTypography.body.copyWith(
-            color: AppColors.onSurfaceVariant,
-          ),
+          style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
         ),
       ),
     );

@@ -54,17 +54,20 @@ void main() {
   ];
 
   group('BuscarValorVigenteUseCase', () {
-    test('encontra valor no primeiro semestre antes do reajuste contratual', () {
-      final valor = useCase(
-        tabela: tabelaExemplo,
-        turno: TurnoPlantao.diurno,
-        diaTipo: DiaTipo.util,
-        modalidade: ModalidadePlantao.presencial,
-        data: DateTime(2024, 3, 15),
-      );
+    test(
+      'encontra valor no primeiro semestre antes do reajuste contratual',
+      () {
+        final valor = useCase(
+          tabela: tabelaExemplo,
+          turno: TurnoPlantao.diurno,
+          diaTipo: DiaTipo.util,
+          modalidade: ModalidadePlantao.presencial,
+          data: DateTime(2024, 3, 15),
+        );
 
-      expect(valor, 120.0);
-    });
+        expect(valor, 120.0);
+      },
+    );
 
     test('encontra novo valor reajustado no segundo semestre', () {
       final valor = useCase(
@@ -102,16 +105,19 @@ void main() {
       expect(valor, 200.0);
     });
 
-    test('retorna null caso nao haja valores vigentes cadastrados para a data', () {
-      final valor = useCase(
-        tabela: tabelaExemplo,
-        turno: TurnoPlantao.noturno,
-        diaTipo: DiaTipo.util,
-        modalidade: ModalidadePlantao.sobreaviso,
-        data: DateTime(2023, 1, 1), // Antes de qualquer vigência
-      );
+    test(
+      'retorna null caso nao haja valores vigentes cadastrados para a data',
+      () {
+        final valor = useCase(
+          tabela: tabelaExemplo,
+          turno: TurnoPlantao.noturno,
+          diaTipo: DiaTipo.util,
+          modalidade: ModalidadePlantao.sobreaviso,
+          data: DateTime(2023, 1, 1), // Antes de qualquer vigência
+        );
 
-      expect(valor, isNull);
-    });
+        expect(valor, isNull);
+      },
+    );
   });
 }

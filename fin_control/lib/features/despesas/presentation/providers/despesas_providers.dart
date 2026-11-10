@@ -85,9 +85,10 @@ class CategoriasDespesaNotifier extends AsyncNotifier<List<CategoriaDespesa>> {
 }
 
 final categoriasDespesaProvider =
-    AsyncNotifierProvider.autoDispose<CategoriasDespesaNotifier, List<CategoriaDespesa>>(
-  CategoriasDespesaNotifier.new,
-);
+    AsyncNotifierProvider.autoDispose<
+      CategoriasDespesaNotifier,
+      List<CategoriaDespesa>
+    >(CategoriasDespesaNotifier.new);
 
 // =============================================================================
 // 2. ESTADO E PROVIDER DE DESPESAS DO MÊS
@@ -219,10 +220,7 @@ class DespesasMesNotifier extends AsyncNotifier<DespesasMesState> {
       throw Exception('Usuário não autenticado.');
     }
 
-    final despesas = await obterDespesasMensais(
-      usuario.id,
-      mesReferencia: mes,
-    );
+    final despesas = await obterDespesasMensais(usuario.id, mesReferencia: mes);
 
     _mesAtual = mes;
     _categoriaSelecionadaId = categoriaId;
@@ -380,5 +378,5 @@ class DespesasMesNotifier extends AsyncNotifier<DespesasMesState> {
 
 final despesasMesProvider =
     AsyncNotifierProvider.autoDispose<DespesasMesNotifier, DespesasMesState>(
-  DespesasMesNotifier.new,
-);
+      DespesasMesNotifier.new,
+    );

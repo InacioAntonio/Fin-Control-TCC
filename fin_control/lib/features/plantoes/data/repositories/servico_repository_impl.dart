@@ -76,8 +76,10 @@ class ServicoRepositoryImpl implements IServicoRepository {
     try {
       await _client.from('servico').insert(data);
     } on PostgrestException catch (e) {
-      if (e.message.contains('origem_plantao') && data.containsKey('origem_plantao')) {
-        final fallback = Map<String, dynamic>.from(data)..remove('origem_plantao');
+      if (e.message.contains('origem_plantao') &&
+          data.containsKey('origem_plantao')) {
+        final fallback = Map<String, dynamic>.from(data)
+          ..remove('origem_plantao');
         await _client.from('servico').insert(fallback);
       } else {
         rethrow;

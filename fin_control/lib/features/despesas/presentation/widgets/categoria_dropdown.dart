@@ -33,12 +33,17 @@ class CategoriaDropdown extends StatelessWidget {
             const SizedBox(
               width: 20,
               height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.primary,
+              ),
             ),
             const SizedBox(width: 12),
             Text(
               'Carregando categorias...',
-              style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
+              style: AppTypography.body.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -54,13 +59,14 @@ class CategoriaDropdown extends StatelessWidget {
         errorText: errorText,
       ),
       items: categorias
-          .map((c) => DropdownMenuItem<String>(
-                value: c.id,
-                child: Text(c.nome, style: AppTypography.body),
-              ))
+          .map(
+            (c) => DropdownMenuItem<String>(
+              value: c.id,
+              child: Text(c.nome, style: AppTypography.body),
+            ),
+          )
           .toList(),
       onChanged: onChanged,
     );
   }
 }
-
