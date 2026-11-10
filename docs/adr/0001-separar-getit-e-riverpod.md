@@ -78,6 +78,12 @@ bem com GetIt: são objetos sem estado de UI, criados uma vez e fáceis de mocka
   - Duas bibliotecas de DI para aprender e manter.
   - O `financeiro_sync_bridge` precisa ser atualizado sempre que surgir um provider financeiro novo.
 - **Ações decorrentes (dívida técnica identificada em 2026-11-09):**
+
+  > ✅ **Quitada em 2026-11-09** (commit `1481824`, formatação separada em `6aa6906`). A lista
+  > abaixo é mantida como registro histórico. Os padrões adotados na quitação estão no
+  > [ADR-0002](0002-formularios-puros-com-page-e-sheet-consumer.md); a única exceção ao `getIt`
+  > fora de notifiers é o bootstrap da rota inicial, em [ADR-0003](0003-auto-login-via-rota-inicial.md).
+
   - `getIt<>()` ainda é chamado diretamente em: `profile_page.dart`, `login_form.dart`,
     `register_form.dart`, `dashboard_page.dart`, `registrar_recebimento_page.dart`,
     `registrar_plantao_sheet.dart`, `registrar_recebimento_sheet.dart`, `tipo_servico_form.dart`
@@ -94,7 +100,7 @@ bem com GetIt: são objetos sem estado de UI, criados uma vez e fáceis de mocka
 - Checklist da **Lei 5** do `AGENTS.md` antes de concluir qualquer tarefa.
 - Auditoria rápida via busca:
   ```bash
-  # getIt fora de providers/di (deve retornar vazio)
+  # getIt fora de providers/di (deve listar apenas lib/main.dart — ver ADR-0003)
   grep -rln "getIt<" lib | grep -v "providers/\|core/di/"
   # setState assíncrono (deve retornar vazio)
   grep -rn "bool _is\(Loading\|Saving\)\|String? _erro" lib
