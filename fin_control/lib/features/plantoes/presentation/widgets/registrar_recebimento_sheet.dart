@@ -87,10 +87,6 @@ class _RegistrarRecebimentoSheetState
       setState(() {
         _errors = validation.errors;
       });
-      final firstMsg = validation.errors.values.first;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(firstMsg)));
       return;
     }
 

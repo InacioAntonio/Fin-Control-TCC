@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/calcular_status_recebimento_usecase.dart'
@@ -11,6 +12,12 @@ import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_info_card.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_form_fields.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_feedback_widgets.dart';
+
+final _recebimentoSchema = z.object({
+  'valor': z.number().positive(
+    'Informe um valor recebido válido maior que zero',
+  ),
+});
 
 class RegistrarRecebimentoPage extends ConsumerStatefulWidget {
   final Servico servico;
@@ -30,6 +37,7 @@ class _RegistrarRecebimentoPageState
   final _nfCtrl = TextEditingController();
   ResultadoCalculoStatus? _previewStatus;
   DateTime? _mesCompetencia;
+  String? _erroValor;
 
   @override
   void dispose() {
@@ -41,6 +49,7 @@ class _RegistrarRecebimentoPageState
   }
 
   void _recalcular() {
+    if (_erroValor != null) _erroValor = null;
     final valor = parseMoeda(_valorCtrl.text);
     final glosa = parseMoeda(_glosaCtrl.text);
     if (valor <= 0 && glosa <= 0) {
@@ -58,10 +67,9 @@ class _RegistrarRecebimentoPageState
 
   void _confirmarRecebimento() {
     final valor = parseMoeda(_valorCtrl.text);
-    if (valor <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe o valor real recebido')),
-      );
+    final validation = _recebimentoSchema.safeParse({'valor': valor});
+    if (!validation.isValid) {
+      setState(() => _erroValor = validation.errors['valor']);
       return;
     }
     ref
@@ -153,6 +161,7 @@ class _RegistrarRecebimentoPageState
                 label: 'Valor Real Recebido',
                 hint: '0,00',
                 helperText: 'Valor líquido efetivamente creditado na conta',
+                errorText: _erroValor,
                 onChanged: (_) => _recalcular(),
               ),
               const SizedBox(height: 12),
