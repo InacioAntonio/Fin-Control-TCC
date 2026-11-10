@@ -138,7 +138,7 @@ class ResumoCardsSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '${resumo.quantidadePlantoes} plantões no total',
+            '${resumo.quantidadePendentes} plantões a receber',
             style: AppTypography.label.copyWith(
               color: AppColors.onSurfaceVariant,
             ),

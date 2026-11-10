@@ -2,7 +2,6 @@ import 'package:fin_control/features/dashboard/domain/entities/resumo_financeiro
 import 'package:fin_control/features/despesas/domain/usecases/obter_despesas_mensais_usecase.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/resultado_mensal.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
-import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repository.dart';
 
 class ObterResumoFinanceiroUseCase {
@@ -53,17 +52,6 @@ class ObterResumoFinanceiroUseCase {
       }
     }
 
-    // Total de plantões previstos/realizados no mês de referência
-    double totalPlantoesMes = 0;
-    for (final p in plantoesMes) {
-      if (p.status == StatusServico.pago ||
-          p.status == StatusServico.pagoParcial) {
-        totalPlantoesMes += p.valorRecebidoReal;
-      } else if (p.aReceber) {
-        totalPlantoesMes += p.valorEsperado;
-      }
-    }
-
     String? categoriaMaior;
     double? valorMaior;
 
@@ -84,18 +72,17 @@ class ObterResumoFinanceiroUseCase {
       }
     }
 
-    // Se temos plantões no repositório, refletimos o total de plantões
-    final qtdPlantoes = todosPlantoes.isNotEmpty
-        ? todosPlantoes.length
-        : plantoesMes.length;
+    final qtdPendentes = todosPlantoes.where((p) => p.aReceber).length;
 
     return ResumoFinanceiroEntity(
       saldoMes: resultado.saldo,
       saldoPendente: totalPlantoesPendente,
       totalDespesasMes: totalDespesas,
-      totalPlantoesMes: totalPlantoesMes,
+      // Card "Plantões" do mês: mesmo previsto e mesma contagem dos Relatórios.
+      totalPlantoesMes: resultado.totalPrevisto,
       quantidadeDespesas: despesas.length,
-      quantidadePlantoes: qtdPlantoes,
+      quantidadePlantoes: resultado.quantidadePlantoes,
+      quantidadePendentes: qtdPendentes,
       categoriaMaiorDespesa: categoriaMaior,
       valorMaiorDespesa: valorMaior,
     );

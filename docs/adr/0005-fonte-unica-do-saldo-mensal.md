@@ -71,8 +71,11 @@ data, se não houver competência).**
 5. **Relatórios** passam a excluir plantões `cancelado` e expõem `totalRecebido` ao lado do
    previsto (`total`); o saldo usa o recebido.
 6. **Metas:** progresso, alerta e notificação usam o mesmo `saldo`. Os textos das notificações falam de **economia** (antes diziam "gastos").
-7. O card "Plantões" da Home passa a incluir divergentes em "a receber", pela regra
-   `Servico.aReceber`.
+7. O card "Plantões" da Home e o dos Relatórios usam o mesmo `ResultadoMensal`: **previsto**
+   (`valorEsperado`) e **quantidade** dos plantões do mês, sem cancelados. O card "Saldo Pendente"
+   conta só os plantões `aReceber` (pendente, atrasado, divergente) de todos os meses. Antes, um
+   único campo (`quantidadePlantoes`) contava todos os plantões de todos os meses e alimentava os
+   dois cards.
 
 ## Consequências
 

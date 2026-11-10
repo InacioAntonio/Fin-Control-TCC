@@ -8,6 +8,7 @@ import 'package:fin_control/features/financeiro_dashboard/domain/repositories/i_
 import 'package:fin_control/features/financeiro_dashboard/domain/usecases/buscar_dashboard_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
+import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repository.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_servicos_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
 import 'package:fin_control/features/relatorios/domain/entities/comparativo_mensal_entity.dart';
@@ -21,6 +22,8 @@ class MockBuscarServicos extends Mock implements BuscarServicosUseCase {}
 class MockListarDespesas extends Mock implements ListarDespesasUseCase {}
 
 class MockDashboardRepo extends Mock implements IFinanceiroDashboardRepository {}
+
+class MockServicoRepo extends Mock implements IServicoRepository {}
 
 /// Contrato de consistência (ADR-0005): com os MESMOS dados, Home, Financeiro,
 /// Relatórios e metas devem enxergar exatamente o mesmo saldo.
@@ -220,6 +223,48 @@ void main() {
 
     // A página passa `data.saldo` como economiaAtual de cada meta.
     expect(meta.percentualAtingido(dashboard.saldo), 50.0); // 1900 / 3800
+  });
+
+  test('card "Plantões" da Home = card "Plantões" dos Relatórios (mês, sem cancelados)',
+      () async {
+    final home = await ObterResumoFinanceiroUseCase(
+      obterDespesasMensaisUseCase: obterDespesas,
+      obterPlantoesMensaisUseCase: obterPlantoes,
+    )(usuarioId, mesReferencia: novembro);
+    final relatorio = await GerarRelatorioPlantoesUseCase(
+      obterPlantoes,
+    )(usuarioId, mes: novembro);
+
+    // Previsto = esperado de pago, parcial, competência-nov e pendente (4 x 1.000).
+    expect(home.totalPlantoesMes, 4000);
+    expect(home.totalPlantoesMes, relatorio.total);
+    expect(home.quantidadePlantoes, 4);
+    expect(home.quantidadePlantoes, relatorio.quantidade);
+  });
+
+  test('card de pendentes conta só o que falta receber, de todos os meses',
+      () async {
+    final servicoRepo = MockServicoRepo();
+    final pendenteDeAgosto = plantao(
+      'pendente-agosto',
+      data: DateTime(2026, 8, 10),
+      status: StatusServico.pendente,
+    );
+    when(() => servicoRepo.buscarPorUsuario(usuarioId)).thenAnswer(
+      (_) async => [...plantoes, pendenteDeAgosto],
+    );
+
+    final home = await ObterResumoFinanceiroUseCase(
+      obterDespesasMensaisUseCase: obterDespesas,
+      obterPlantoesMensaisUseCase: obterPlantoes,
+      servicoRepository: servicoRepo,
+    )(usuarioId, mesReferencia: novembro);
+
+    // Pendentes: o de novembro e o de agosto (2 x 1.000), não o total de plantões.
+    expect(home.quantidadePendentes, 2);
+    expect(home.saldoPendente, 2000);
+    // O card do mês não é afetado pelo plantão de agosto.
+    expect(home.quantidadePlantoes, 4);
   });
 
   test('as três telas concordam entre si', () async {

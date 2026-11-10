@@ -174,6 +174,7 @@ void main() {
         totalPlantoesMes: 5000.0,
         quantidadeDespesas: 2,
         quantidadePlantoes: 3,
+        quantidadePendentes: 2,
       );
 
       await tester.pumpWidget(

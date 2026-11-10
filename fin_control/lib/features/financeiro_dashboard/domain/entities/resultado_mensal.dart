@@ -26,12 +26,20 @@ const _coresFatias = [
 /// reimplementar a regra.
 class ResultadoMensal {
   final double totalRecebido;
+
+  /// Valor **previsto** (`valorEsperado`) dos plantões do mês, sem cancelados.
+  final double totalPrevisto;
+
+  /// Quantidade de plantões do mês, sem cancelados.
+  final int quantidadePlantoes;
   final double totalDespesas;
   final List<CategoriaValor> recebidoPorTipo;
   final List<CategoriaValor> despesasPorCategoria;
 
   const ResultadoMensal({
     required this.totalRecebido,
+    required this.totalPrevisto,
+    required this.quantidadePlantoes,
     required this.totalDespesas,
     required this.recebidoPorTipo,
     required this.despesasPorCategoria,
@@ -44,10 +52,16 @@ class ResultadoMensal {
     required List<Servico> plantoesDoMes,
     required List<Despesa> despesasDoMes,
   }) {
-    final recebidos = plantoesDoMes.where((p) => p.foiRecebido).toList();
+    // Plantão cancelado não é trabalho nem receita do mês.
+    final validos = plantoesDoMes
+        .where((p) => p.status != StatusServico.cancelado)
+        .toList();
+    final recebidos = validos.where((p) => p.foiRecebido).toList();
 
     return ResultadoMensal(
       totalRecebido: recebidos.fold(0.0, (s, p) => s + p.valorRecebidoReal),
+      totalPrevisto: validos.fold(0.0, (s, p) => s + p.valorEsperado),
+      quantidadePlantoes: validos.length,
       totalDespesas: despesasDoMes.fold(0.0, (s, d) => s + d.valor),
       recebidoPorTipo: _agrupar(
         recebidos,

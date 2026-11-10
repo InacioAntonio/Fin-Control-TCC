@@ -21,10 +21,10 @@ class GerarRelatorioPlantoesUseCase {
     final plantoes = plantoesDoMes
         .where((p) => p.status != StatusServico.cancelado)
         .toList();
-    final totalRecebido = ResultadoMensal.calcular(
-      plantoesDoMes: plantoes,
+    final resultado = ResultadoMensal.calcular(
+      plantoesDoMes: plantoesDoMes,
       despesasDoMes: const [],
-    ).totalRecebido;
+    );
 
     final porTipoServico = <String, double>{};
     final itens = <ItemPlantaoRelatorio>[];
@@ -48,13 +48,12 @@ class GerarRelatorioPlantoesUseCase {
       );
     }
 
-    final total = plantoes.fold<double>(0, (sum, p) => sum + p.valorEsperado);
-
     return RelatorioPlantoesEntity(
       mes: mesReferencia,
-      total: total,
-      totalRecebido: totalRecebido,
-      quantidade: plantoes.length,
+      // Previsto, recebido e contagem vêm da mesma fonte da Home (ADR-0005).
+      total: resultado.totalPrevisto,
+      totalRecebido: resultado.totalRecebido,
+      quantidade: resultado.quantidadePlantoes,
       horasTrabalhadas: horasTrabalhadas,
       porTipoServico: porTipoServico,
       itens: itens,

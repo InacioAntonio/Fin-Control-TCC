@@ -5,6 +5,9 @@ class ResumoFinanceiroEntity {
   final double totalPlantoesMes;
   final int quantidadeDespesas;
   final int quantidadePlantoes;
+
+  /// Plantões ainda a receber (todos os meses): base do card de saldo pendente.
+  final int quantidadePendentes;
   final String? categoriaMaiorDespesa;
   final double? valorMaiorDespesa;
 
@@ -15,6 +18,7 @@ class ResumoFinanceiroEntity {
     required this.totalPlantoesMes,
     required this.quantidadeDespesas,
     required this.quantidadePlantoes,
+    required this.quantidadePendentes,
     this.categoriaMaiorDespesa,
     this.valorMaiorDespesa,
   });
@@ -26,6 +30,7 @@ class ResumoFinanceiroEntity {
       totalPlantoesMes = 0.0,
       quantidadeDespesas = 0,
       quantidadePlantoes = 0,
+      quantidadePendentes = 0,
       categoriaMaiorDespesa = null,
       valorMaiorDespesa = null;
 
