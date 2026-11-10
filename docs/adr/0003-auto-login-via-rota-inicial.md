@@ -67,7 +67,8 @@ localmente: a consulta não depende de rede.
 - **Ações decorrentes:**
   - Se o item acima incomodar, escutar `onAuthStateChange` e voltar ao login quando a sessão cair
     (exigiria novo ADR).
-  - Não foi validado em aparelho real; só a decisão de rota está testada.
+  - ✅ Validado manualmente no emulador Android em 2026-11-10 (reabrir o app com sessão válida
+    abre direto no dashboard). Os testes automatizados cobrem apenas a decisão de rota.
 
 ## Conformidade
 
