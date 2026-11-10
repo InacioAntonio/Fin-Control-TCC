@@ -68,13 +68,17 @@ class ServiceHeader extends StatelessWidget {
                     color: AppColors.outline,
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    local != null && local!.isNotEmpty
-                        ? 'Local: $local'
-                        : 'Local não informado',
-                    style: AppTypography.body.copyWith(
-                      color: AppColors.onSurfaceVariant,
-                      fontSize: 12,
+                  Flexible(
+                    child: Text(
+                      local != null && local!.isNotEmpty
+                          ? 'Local: $local'
+                          : 'Local não informado',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ],
