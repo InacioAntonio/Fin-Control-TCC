@@ -107,7 +107,9 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
 
   Widget _buildBody(PlantoesPendentesState state) {
     final filtrados = state.filtrados;
-    final total = filtrados.fold(0.0, (s, v) => s + v.valorLiquidoPrevisto);
+    final total = filtrados
+        .where((s) => s.aReceber)
+        .fold(0.0, (soma, s) => soma + s.valorEsperado);
     final grupos = _agruparPorMes(filtrados);
 
     final items = <Widget>[

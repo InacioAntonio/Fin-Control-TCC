@@ -164,5 +164,32 @@ void main() {
         expect(find.byType(PlantaoListItem), findsOneWidget);
       },
     );
+
+    testWidgets(
+      '5. Totalizador "a receber" ignora plantões já pagos (espelha o dashboard)',
+      (tester) async {
+        final pago = Servico(
+          id: 'servico-pago',
+          usuarioId: 'user-plantao-1',
+          tipo: testTipo,
+          data: DateTime(2026, 10, 2),
+          valorHora: 100.0,
+          quantidade: 12.0,
+          valorRecebidoReal: 1200,
+          status: StatusServico.pago,
+        );
+        when(
+          () => mockBuscarServicos(testUsuario.id),
+        ).thenAnswer((_) async => [testServico, pago]);
+
+        await tester.pumpWidget(createWidgetUnderTest());
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PlantaoListItem), findsNWidgets(2));
+        // Só o pendente (R$ 1.200,00) entra; o pago (R$ 1.200,00) não.
+        expect(find.textContaining('1.200,00'), findsWidgets);
+        expect(find.textContaining('2.400,00'), findsNothing);
+      },
+    );
   });
 }

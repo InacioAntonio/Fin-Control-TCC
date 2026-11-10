@@ -142,6 +142,13 @@ class Servico {
 
   double get valorLiquidoPrevisto => valorEsperado;
 
+  /// Ainda falta receber (pendente, atrasado ou divergente). Fonte única usada
+  /// pelo resumo do dashboard e pelo totalizador do histórico.
+  bool get aReceber =>
+      status == StatusServico.pendente ||
+      status == StatusServico.atrasado ||
+      status == StatusServico.divergente;
+
   double get diferenca => valorLiquidoPrevisto - glosa - valorRecebidoReal;
 
   bool get possuiDivergencia => diferenca.abs() > 0.01;

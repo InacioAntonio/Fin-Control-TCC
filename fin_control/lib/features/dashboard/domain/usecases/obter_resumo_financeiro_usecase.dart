@@ -41,7 +41,8 @@ class ObterResumoFinanceiroUseCase {
 
     double totalPlantoesRecebido = 0;
     for (final p in plantoesMes) {
-      if (p.status == StatusServico.pago || p.status == StatusServico.pagoParcial) {
+      if (p.status == StatusServico.pago ||
+          p.status == StatusServico.pagoParcial) {
         totalPlantoesRecebido += p.valorRecebidoReal;
       }
     }
@@ -49,9 +50,7 @@ class ObterResumoFinanceiroUseCase {
     // Saldo pendente: acumula todos os plantões pendentes (mesmo de meses anteriores)
     double totalPlantoesPendente = 0;
     for (final p in todosPlantoes) {
-      if (p.status == StatusServico.pendente ||
-          p.status == StatusServico.atrasado ||
-          p.status == StatusServico.divergente) {
+      if (p.aReceber) {
         totalPlantoesPendente += p.valorEsperado;
       }
     }
@@ -59,9 +58,11 @@ class ObterResumoFinanceiroUseCase {
     // Total de plantões previstos/realizados no mês de referência
     double totalPlantoesMes = 0;
     for (final p in plantoesMes) {
-      if (p.status == StatusServico.pago || p.status == StatusServico.pagoParcial) {
+      if (p.status == StatusServico.pago ||
+          p.status == StatusServico.pagoParcial) {
         totalPlantoesMes += p.valorRecebidoReal;
-      } else if (p.status == StatusServico.pendente || p.status == StatusServico.atrasado) {
+      } else if (p.status == StatusServico.pendente ||
+          p.status == StatusServico.atrasado) {
         totalPlantoesMes += p.valorEsperado;
       }
     }
@@ -87,7 +88,9 @@ class ObterResumoFinanceiroUseCase {
     }
 
     // Se temos plantões no repositório, refletimos o total de plantões
-    final qtdPlantoes = todosPlantoes.isNotEmpty ? todosPlantoes.length : plantoesMes.length;
+    final qtdPlantoes = todosPlantoes.isNotEmpty
+        ? todosPlantoes.length
+        : plantoesMes.length;
 
     return ResumoFinanceiroEntity(
       saldoMes: totalPlantoesRecebido - totalDespesas,
