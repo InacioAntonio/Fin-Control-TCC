@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/features/plantoes/domain/entities/resultado_registro_plantao.dart';
+import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_usecase.dart';
@@ -22,6 +24,18 @@ class MockGetUsuarioAtualUseCase extends Mock
     implements GetUsuarioAtualUseCase {}
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(
+      const TipoServico(
+        id: 'fallback',
+        usuarioId: 'u',
+        nome: 'x',
+        valorServico: 0,
+      ),
+    );
+    registerFallbackValue(DateTime(2026));
+  });
+
   late MockRegistrarPlantaoUseCase mockRegistrarPlantao;
   late MockGetTiposServicoUseCase mockGetTiposServico;
   late MockGetUsuarioAtualUseCase mockGetUsuarioAtual;
@@ -246,5 +260,130 @@ void main() {
         );
       },
     );
+  });
+
+  group('Aviso de plantão parecido', () {
+    final existente = Servico(
+      id: 'existente',
+      usuarioId: 'u1',
+      tipo: tipoServico,
+      data: DateTime(2026, 5, 22),
+      valorHora: 150,
+      quantidade: 1,
+      valorRecebidoReal: 150,
+      status: StatusServico.pago,
+    );
+
+    void stubRegistrar({
+      required Future<ResultadoRegistroPlantao> Function(bool confirmar) fn,
+    }) {
+      when(
+        () => mockRegistrarPlantao(
+          tipoServico: any(named: 'tipoServico'),
+          data: any(named: 'data'),
+          quantidade: any(named: 'quantidade'),
+          valorHora: any(named: 'valorHora'),
+          tipoPlantao: any(named: 'tipoPlantao'),
+          origemPlantao: any(named: 'origemPlantao'),
+          percentualDesconto: any(named: 'percentualDesconto'),
+          observacoes: any(named: 'observacoes'),
+          confirmarSemelhante: any(named: 'confirmarSemelhante'),
+        ),
+      ).thenAnswer(
+        (inv) => fn(inv.namedArguments[#confirmarSemelhante] as bool),
+      );
+    }
+
+    Future<void> salvar(WidgetTester tester) async {
+      await tester.pumpWidget(buildTestWidget(servico: tipoServico));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Salvar Plantão'));
+      await tester.tap(find.text('Salvar Plantão'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('semelhante: abre o modal de alerta com os dados', (
+      tester,
+    ) async {
+      stubRegistrar(
+        fn: (confirmar) async => confirmar
+            ? const PlantaoRegistrado()
+            : PlantaoSemelhanteEncontrado([existente]),
+      );
+
+      await salvar(tester);
+
+      expect(find.text('Plantão parecido já cadastrado'), findsOneWidget);
+      expect(find.textContaining('1h'), findsWidgets);
+      expect(find.textContaining('Pago'), findsOneWidget);
+      expect(find.text('Cadastrar mesmo assim'), findsOneWidget);
+    });
+
+    testWidgets('Cancelar: fecha o modal e mantém o formulário', (
+      tester,
+    ) async {
+      stubRegistrar(
+        fn: (confirmar) async => PlantaoSemelhanteEncontrado([existente]),
+      );
+
+      await salvar(tester);
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Plantão parecido já cadastrado'), findsNothing);
+      expect(find.text('Salvar Plantão'), findsOneWidget);
+      verify(
+        () => mockRegistrarPlantao(
+          tipoServico: any(named: 'tipoServico'),
+          data: any(named: 'data'),
+          quantidade: any(named: 'quantidade'),
+          valorHora: any(named: 'valorHora'),
+          tipoPlantao: any(named: 'tipoPlantao'),
+          origemPlantao: any(named: 'origemPlantao'),
+          percentualDesconto: any(named: 'percentualDesconto'),
+          observacoes: any(named: 'observacoes'),
+          confirmarSemelhante: false,
+        ),
+      ).called(1);
+    });
+
+    testWidgets('Cadastrar mesmo assim: reenvia com confirmação e fecha', (
+      tester,
+    ) async {
+      stubRegistrar(
+        fn: (confirmar) async => confirmar
+            ? const PlantaoRegistrado()
+            : PlantaoSemelhanteEncontrado([existente]),
+      );
+
+      await salvar(tester);
+      await tester.tap(find.text('Cadastrar mesmo assim'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => mockRegistrarPlantao(
+          tipoServico: any(named: 'tipoServico'),
+          data: any(named: 'data'),
+          quantidade: any(named: 'quantidade'),
+          valorHora: any(named: 'valorHora'),
+          tipoPlantao: any(named: 'tipoPlantao'),
+          origemPlantao: any(named: 'origemPlantao'),
+          percentualDesconto: any(named: 'percentualDesconto'),
+          observacoes: any(named: 'observacoes'),
+          confirmarSemelhante: true,
+        ),
+      ).called(1);
+      // O sheet fechou (o pop remove a única rota do teste).
+      expect(find.text('Salvar Plantão'), findsNothing);
+    });
+
+    testWidgets('erro: mostra snackbar e não abre modal', (tester) async {
+      stubRegistrar(fn: (_) => Future.error(Exception('falha de rede')));
+
+      await salvar(tester);
+
+      expect(find.text('Plantão parecido já cadastrado'), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
   });
 }
