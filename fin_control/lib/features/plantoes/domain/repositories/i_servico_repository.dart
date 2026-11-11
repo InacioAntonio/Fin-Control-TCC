@@ -9,6 +9,14 @@ abstract class IServicoRepository {
     String tipoServicoId,
   );
   Future<List<Servico>> buscarDivergencias(String usuarioId);
+
+  /// Plantões do mesmo usuário, no mesmo local e no mesmo dia, exceto
+  /// cancelados. Base do aviso de plantão parecido (RN-01 da spec).
+  Future<List<Servico>> buscarSemelhantes({
+    required String usuarioId,
+    required String tipoServicoId,
+    required DateTime data,
+  });
   Future<void> registrar(Servico servico);
   Future<void> atualizarStatus(
     String servicoId,

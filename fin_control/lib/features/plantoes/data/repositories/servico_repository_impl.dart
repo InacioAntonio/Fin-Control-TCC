@@ -70,6 +70,24 @@ class ServicoRepositoryImpl implements IServicoRepository {
   }
 
   @override
+  Future<List<Servico>> buscarSemelhantes({
+    required String usuarioId,
+    required String tipoServicoId,
+    required DateTime data,
+  }) async {
+    final dia = data.toIso8601String().substring(0, 10);
+    final response = await _client
+        .from('servico')
+        .select('*, tipo:tipo_servico(*)')
+        .eq('usuario_id', usuarioId)
+        .eq('tipo_servico_id', tipoServicoId)
+        .eq('data', dia)
+        .neq('status', ServicoModel.statusToDb(StatusServico.cancelado));
+
+    return _converter(response);
+  }
+
+  @override
   Future<void> registrar(Servico servico) async {
     final model = _criarModelo(servico);
     final data = model.toJson();
