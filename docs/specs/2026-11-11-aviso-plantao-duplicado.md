@@ -1,6 +1,6 @@
 # Spec: Aviso de plantão possivelmente duplicado
 
-> **Status:** Aprovada
+> **Status:** Implementada (falta validar no emulador)
 > **Autor:** Inácio Antônio
 > **Data:** 2026-11-11
 > **Feature/Módulo:** `plantoes`
@@ -195,3 +195,4 @@ Cenário: Cancelado não conta
 | :-- | :-- | :-- |
 | 2026-11-11 | Inácio Antônio | Criação a partir do caso real no banco de teste (consultório, 22/05) |
 | 2026-11-11 | Inácio Antônio | Aprovada. Modal definido como variante `warning` (âmbar) do `ConfirmationModal` existente |
+| 2026-11-11 | Inácio Antônio | Implementada na branch `feat/aviso-plantao-duplicado` (testes e analyze verdes) |
