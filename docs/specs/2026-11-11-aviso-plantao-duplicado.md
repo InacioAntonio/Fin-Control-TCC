@@ -1,10 +1,11 @@
 # Spec: Aviso de plantão possivelmente duplicado
 
-> **Status:** Rascunho
+> **Status:** Aprovada
 > **Autor:** Inácio Antônio
 > **Data:** 2026-11-11
 > **Feature/Módulo:** `plantoes`
 > **Branch:** `feat/aviso-plantao-duplicado` (a partir de `teste-fases-1`)
+> **Plan relacionado:** `docs/plans/2026-11-11-aviso-plantao-duplicado.md`
 > **ADRs relacionados:** ADR-0002 (formulário puro + Page/Sheet Consumer)
 > **Specs da série:** 1/3. Próximas: data do pagamento (2/3) e histórico de recebimentos (3/3)
 
@@ -44,7 +45,7 @@ O plantão duplicado infla o "Previsto", o "A receber" e, se os dois forem marca
 | ID | Descrição | Prioridade | História |
 | :-- | :-- | :-- | :-- |
 | RF-01 | Ao tocar em "Salvar", antes de gravar, buscar plantões do usuário que atendam à RN-01 | Must | US-01 |
-| RF-02 | Se houver um ou mais, abrir modal de confirmação (`context.showConfirmation`) com título, texto e botões da seção 9 | Must | US-01 |
+| RF-02 | Se houver um ou mais, abrir o modal de alerta (`context.showWarningConfirmation`, variante âmbar do `ConfirmationModal`) com título, texto e botões da seção 9 | Must | US-01 |
 | RF-03 | "Cadastrar mesmo assim" grava o plantão sem repetir a checagem | Must | US-02 |
 | RF-04 | "Cancelar" fecha só o modal; o formulário continua aberto e preenchido | Must | US-01 |
 | RF-05 | Se a checagem falhar (erro de rede), mostrar o erro normal de salvar e **não gravar**; o usuário tenta de novo | Must | — |
@@ -101,7 +102,16 @@ final class PlantaoSemelhanteEncontrado extends ResultadoRegistroPlantao {
 
 ## 9. UI / UX
 
-Modal (componente existente `ConfirmationModal.confirm` via `context.showConfirmation`):
+Modal: **reaproveita o `ConfirmationModal`** (`lib/shared/widgets/molecules/confirmation_modal.dart`), o mesmo do logout e da exclusão, que segue o "Padrão de Modal" do Stitch (*Doctor Shift Dashboard*). Nenhum widget novo: só uma **variante de alerta** do mesmo componente:
+
+- `ConfirmationModal.warning(...)`: factory nova, com ícone `Icons.warning_amber_rounded` e paleta âmbar do tema (`AppColors.tertiary` / `tertiaryContainer`, a mesma cor do status PENDENTE).
+- `context.showWarningConfirmation(...)`: extensão nova, irmã de `showConfirmation` e `showDeleteConfirmation`.
+
+| Variante | Uso | Cor |
+| :-- | :-- | :-- |
+| `delete` | Excluir item | Vermelho (`error`) |
+| `confirm` | Logout, confirmações neutras | Azul (`primary`) |
+| **`warning`** | **Ação permitida, mas suspeita (este caso)** | **Âmbar (`tertiary`)** |
 
 ```
 ┌──────────────────────────────────────────┐
@@ -184,3 +194,4 @@ Cenário: Cancelado não conta
 | Data | Autor | Alteração |
 | :-- | :-- | :-- |
 | 2026-11-11 | Inácio Antônio | Criação a partir do caso real no banco de teste (consultório, 22/05) |
+| 2026-11-11 | Inácio Antônio | Aprovada. Modal definido como variante `warning` (âmbar) do `ConfirmationModal` existente |
