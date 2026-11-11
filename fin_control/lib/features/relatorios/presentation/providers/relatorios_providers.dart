@@ -1,3 +1,4 @@
+import 'package:fin_control/features/financeiro_dashboard/domain/entities/resultado_mensal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
@@ -23,6 +24,12 @@ class RelatoriosUiState {
 
   bool get isEmpty =>
       relatorioDespesas.quantidade == 0 && relatorioPlantoes.quantidade == 0;
+
+  /// Saldo do mês pela regra única (ADR-0005), calculada no domínio.
+  double get saldo => ResultadoMensal.saldoDe(
+    recebido: relatorioPlantoes.totalRecebido,
+    despesas: relatorioDespesas.total,
+  );
 }
 
 class RelatoriosNotifier extends AsyncNotifier<RelatoriosUiState> {

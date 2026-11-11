@@ -1,3 +1,5 @@
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'dart:io';
 import 'package:fin_control/core/reactive/retry_policy.dart';
 import 'dart:async';
@@ -35,6 +37,10 @@ class MockGetTiposServicoUseCase extends Mock
     implements GetTiposServicoUseCase {}
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('pt_BR', null);
+  });
+
   late MockGetUsuarioAtualUseCase mockGetUsuarioAtual;
   late MockSignOutUseCase mockSignOut;
   late MockBuscarUltimos mockBuscarUltimos;
@@ -192,6 +198,13 @@ void main() {
       expect(find.byType(ResumoCardsSection), findsOneWidget);
       expect(find.byType(AcoesRapidasSection), findsOneWidget);
       expect(find.byType(UltimosPlantoesSection), findsOneWidget);
+
+      // docs/RULES.md R1: cards dizem período e significado.
+      final nomeMes = DateFormat('MMMM', 'pt_BR').format(DateTime.now());
+      expect(find.text('Previsto em $nomeMes'), findsOneWidget);
+      expect(find.text('Despesas em $nomeMes'), findsOneWidget);
+      expect(find.text('A receber · todos os meses'), findsOneWidget);
+      expect(find.textContaining('3 plantões ·'), findsOneWidget);
     });
   });
 }

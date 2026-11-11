@@ -15,6 +15,7 @@ import 'package:fin_control/features/plantoes/presentation/pages/plantoes_penden
 import 'package:fin_control/features/plantoes/presentation/widgets/plantao_list_item.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_empty_section.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_error_section.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/plantoes_totalizador_card.dart';
 
 class MockBuscarServicosUseCase extends Mock implements BuscarServicosUseCase {}
 
@@ -132,7 +133,15 @@ void main() {
 
         expect(find.byType(CircularProgressIndicator), findsNothing);
         expect(find.byType(PendentesEmptySection), findsOneWidget);
-        expect(find.text('Nenhum plantão encontrado'), findsOneWidget);
+        expect(
+          find.textContaining('Nenhum plantão encontrado'),
+          findsOneWidget,
+        );
+        // LEI 4: busca, chips e card continuam visíveis.
+        expect(find.byType(TextField), findsOneWidget);
+        expect(find.text('TODOS'), findsOneWidget);
+        expect(find.byType(PlantoesTotalizadorCard), findsOneWidget);
+        expect(find.text('A receber · todos os meses'), findsOneWidget);
       },
     );
 
@@ -189,6 +198,63 @@ void main() {
         // Só o pendente (R$ 1.200,00) entra; o pago (R$ 1.200,00) não.
         expect(find.textContaining('1.200,00'), findsWidgets);
         expect(find.textContaining('2.400,00'), findsNothing);
+      },
+    );
+
+    testWidgets('6. Chip PAGO: card vira "Recebido" e soma o valor recebido', (
+      tester,
+    ) async {
+      final pago = Servico(
+        id: 'servico-pago',
+        usuarioId: 'user-plantao-1',
+        tipo: testTipo,
+        data: DateTime(2026, 10, 2),
+        valorHora: 100.0,
+        quantidade: 12.0,
+        valorRecebidoReal: 840,
+        status: StatusServico.pago,
+      );
+      when(
+        () => mockBuscarServicos(testUsuario.id),
+      ).thenAnswer((_) async => [testServico, pago]);
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+      expect(find.text('A receber · todos os meses'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'PAGO'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recebido · todos os meses'), findsOneWidget);
+      expect(find.text('A receber · todos os meses'), findsNothing);
+      expect(find.textContaining('840,00'), findsOneWidget);
+      expect(find.text('1 plantão recebido'), findsOneWidget);
+    });
+
+    testWidgets(
+      '7. Agrupa pela competência e mostra a etiqueta quando difere da data',
+      (tester) async {
+        final competenciaNov = Servico(
+          id: 'servico-comp',
+          usuarioId: 'user-plantao-1',
+          tipo: testTipo,
+          data: DateTime(2026, 10, 28),
+          mesCompetencia: DateTime(2026, 11),
+          valorHora: 7.0,
+          quantidade: 12.0,
+          valorRecebidoReal: 0,
+          status: StatusServico.pendente,
+        );
+        when(
+          () => mockBuscarServicos(testUsuario.id),
+        ).thenAnswer((_) async => [testServico, competenciaNov]);
+
+        await tester.pumpWidget(createWidgetUnderTest());
+        await tester.pumpAndSettle();
+
+        expect(find.text('NOVEMBRO 2026'), findsOneWidget);
+        expect(find.text('OUTUBRO 2026'), findsOneWidget);
+        expect(find.text('competência nov/2026'), findsOneWidget);
       },
     );
   });

@@ -5,6 +5,7 @@ import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/features/plantoes/domain/entities/totais_plantoes.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_divergencias_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_pendentes_por_tipo_usecase.dart';
@@ -166,9 +167,13 @@ class PlantoesPendentesState {
   final StatusServico? filtroStatus;
   final String busca;
 
+  /// Totais de [filtrados], calculados no domínio (docs/RULES.md, R3).
+  final TotaisPlantoes totais;
+
   const PlantoesPendentesState({
     required this.todos,
     required this.filtrados,
+    this.totais = TotaisPlantoes.zero,
     this.filtroStatus,
     this.busca = '',
   });
@@ -183,6 +188,7 @@ class PlantoesPendentesState {
     return PlantoesPendentesState(
       todos: todos ?? this.todos,
       filtrados: filtrados ?? this.filtrados,
+      totais: filtrados != null ? TotaisPlantoes.calcular(filtrados) : totais,
       filtroStatus: clearFiltroStatus
           ? null
           : (filtroStatus ?? this.filtroStatus),
@@ -270,6 +276,7 @@ class PlantoesPendentesNotifier extends AsyncNotifier<PlantoesPendentesState> {
       filtrados: filtrados,
       filtroStatus: filtroStatus,
       busca: busca,
+      totais: TotaisPlantoes.calcular(filtrados),
     );
   }
 }

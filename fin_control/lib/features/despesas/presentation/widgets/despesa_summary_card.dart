@@ -3,17 +3,32 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/shadows.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/despesas/presentation/widgets/despesa_helpers.dart';
+import 'package:intl/intl.dart';
 
 class DespesaSummaryCard extends StatelessWidget {
+  static final _moeda = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
+
+  /// Mês exibido no seletor (o título diz o período, docs/RULES.md R1).
+  final DateTime mes;
   final double totalMes;
   final String? categoriaMaiorGasto;
   final double? valorMaiorGasto;
 
+  /// Com filtro de categoria ou busca, o card mostra também o total filtrado
+  /// (docs/RULES.md, R7).
+  final bool filtroAtivo;
+  final double totalFiltrado;
+  final int quantidadeFiltrada;
+
   const DespesaSummaryCard({
     super.key,
+    required this.mes,
     required this.totalMes,
     this.categoriaMaiorGasto,
     this.valorMaiorGasto,
+    this.filtroAtivo = false,
+    this.totalFiltrado = 0,
+    this.quantidadeFiltrada = 0,
   });
 
   @override
@@ -41,6 +56,17 @@ class DespesaSummaryCard extends StatelessWidget {
                   _buildTotalLabel(),
                   const SizedBox(height: 8),
                   _buildTotalValue(),
+                  if (filtroAtivo) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Filtro atual: ${_moeda.format(totalFiltrado)} em '
+                      '${quantidadeFiltrada == 1 ? '1 despesa' : '$quantidadeFiltrada despesas'}',
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   Divider(
                     color: AppColors.outlineVariant.withValues(alpha: 0.2),
@@ -81,7 +107,7 @@ class DespesaSummaryCard extends StatelessWidget {
 
   Widget _buildTotalLabel() {
     return Text(
-      'Total do Mês',
+      'Total de ${DateFormat('MMMM', 'pt_BR').format(mes)}',
       style: AppTypography.label.copyWith(
         color: AppColors.onSurfaceVariant,
         fontWeight: FontWeight.w600,
@@ -91,9 +117,8 @@ class DespesaSummaryCard extends StatelessWidget {
   }
 
   Widget _buildTotalValue() {
-    final valorFormatado = totalMes.toStringAsFixed(2).replaceAll('.', ',');
     return Text(
-      'R\$ $valorFormatado',
+      _moeda.format(totalMes),
       style: AppTypography.display.copyWith(
         fontSize: 36,
         fontWeight: FontWeight.w800,
@@ -149,9 +174,7 @@ class DespesaSummaryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              valorMaiorGasto != null
-                  ? 'R\$ ${valorMaiorGasto!.toStringAsFixed(2).replaceAll('.', ',')}'
-                  : 'R\$ 0,00',
+              _moeda.format(valorMaiorGasto ?? 0),
               style: AppTypography.headlineSm.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppColors.onSurface,

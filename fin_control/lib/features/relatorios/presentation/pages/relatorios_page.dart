@@ -52,18 +52,21 @@ class RelatoriosPage extends ConsumerWidget {
               onMesChanged: notifier.selecionarMes,
             ),
             const SizedBox(height: 24),
+            // LEI 4: os cards de resumo ficam visíveis mesmo zerados; só a
+            // região de detalhamento vira ClinicalEmptyState.
+            ResumoCardsSection(
+              relatorioDespesas: uiState.relatorioDespesas,
+              relatorioPlantoes: uiState.relatorioPlantoes,
+              saldo: uiState.saldo,
+              mes: uiState.mesSelecionado,
+            ),
+            const SizedBox(height: 24),
             if (uiState.isEmpty)
               const ClinicalEmptyState(
                 message: 'Nenhum registro encontrado para este período.',
               )
-            else ...[
-              ResumoCardsSection(
-                relatorioDespesas: uiState.relatorioDespesas,
-                relatorioPlantoes: uiState.relatorioPlantoes,
-              ),
-              const SizedBox(height: 24),
+            else
               TabelaItensSection(relatorio: uiState.relatorioDespesas),
-            ],
           ],
         ),
       ),

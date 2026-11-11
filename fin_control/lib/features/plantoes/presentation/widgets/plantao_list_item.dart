@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 class PlantaoListItem extends StatelessWidget {
   static final _dateFmt = DateFormat('dd/MM/yyyy');
+  static final _mesFmt = DateFormat('MMM/yyyy', 'pt_BR');
 
   final Servico servico;
   final NumberFormat currencyFmt;
@@ -89,9 +90,27 @@ class PlantaoListItem extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
+          if (_competenciaDiferenteDaData) ...[
+            const SizedBox(height: 3),
+            Text(
+              'competência ${_mesFmt.format(servico.mesReferencia).replaceAll('.', '')}',
+              style: AppTypography.label.copyWith(
+                color: AppColors.primary,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ],
       ),
     );
+  }
+
+  /// O plantão conta num mês diferente do da data (docs/RULES.md, R5).
+  bool get _competenciaDiferenteDaData {
+    final ref = servico.mesReferencia;
+    final data = servico.data.isUtc ? servico.data.toLocal() : servico.data;
+    return ref.year != data.year || ref.month != data.month;
   }
 
   Widget _buildTrailing() {

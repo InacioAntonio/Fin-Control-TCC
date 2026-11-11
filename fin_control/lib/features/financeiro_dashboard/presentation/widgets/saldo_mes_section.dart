@@ -4,8 +4,12 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 
 class SaldoMesSection extends StatelessWidget {
+  /// Recebido no mês (valorRecebidoReal de PAGO/PARCIAL).
   final double totalReceitas;
   final double totalDespesas;
+
+  /// Saldo já calculado no domínio (ADR-0005; docs/RULES.md R3).
+  final double saldo;
   final int mes;
   final int ano;
   final VoidCallback onMesAnterior;
@@ -15,6 +19,7 @@ class SaldoMesSection extends StatelessWidget {
     super.key,
     required this.totalReceitas,
     required this.totalDespesas,
+    required this.saldo,
     required this.mes,
     required this.ano,
     required this.onMesAnterior,
@@ -24,7 +29,6 @@ class SaldoMesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fmt = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
-    final saldo = totalReceitas - totalDespesas;
     final isPositive = saldo >= 0;
     final nomeMes = DateFormat('MMMM yyyy', 'pt_BR').format(DateTime(ano, mes));
 
@@ -62,7 +66,7 @@ class SaldoMesSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _buildRow(Icons.arrow_upward, 'Receitas', totalReceitas, fmt),
+          _buildRow(Icons.arrow_upward, 'Recebido', totalReceitas, fmt),
           const SizedBox(height: 8),
           _buildRow(Icons.arrow_downward, 'Despesas', totalDespesas, fmt),
         ],

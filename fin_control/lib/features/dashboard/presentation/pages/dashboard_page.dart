@@ -73,7 +73,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ResumoCardsSection(resumo: resumo),
+          ResumoCardsSection(resumo: resumo, mes: DateTime.now()),
           const SizedBox(height: 24),
           AcoesRapidasSection(
             onRegistrarPlantao: _abrirRegistrarPlantao,

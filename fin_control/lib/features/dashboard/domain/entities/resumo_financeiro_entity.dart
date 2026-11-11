@@ -2,7 +2,12 @@ class ResumoFinanceiroEntity {
   final double saldoMes;
   final double saldoPendente;
   final double totalDespesasMes;
+
+  /// Previsto (valorEsperado) dos plantões do mês, sem cancelados.
   final double totalPlantoesMes;
+
+  /// Recebido (valorRecebidoReal) dos plantões do mês.
+  final double totalRecebidoMes;
   final int quantidadeDespesas;
   final int quantidadePlantoes;
 
@@ -16,6 +21,7 @@ class ResumoFinanceiroEntity {
     required this.saldoPendente,
     required this.totalDespesasMes,
     required this.totalPlantoesMes,
+    this.totalRecebidoMes = 0.0,
     required this.quantidadeDespesas,
     required this.quantidadePlantoes,
     required this.quantidadePendentes,
@@ -28,6 +34,7 @@ class ResumoFinanceiroEntity {
       saldoPendente = 0.0,
       totalDespesasMes = 0.0,
       totalPlantoesMes = 0.0,
+      totalRecebidoMes = 0.0,
       quantidadeDespesas = 0,
       quantidadePlantoes = 0,
       quantidadePendentes = 0,
@@ -43,6 +50,8 @@ class ResumoFinanceiroEntity {
           saldoPendente == other.saldoPendente &&
           totalDespesasMes == other.totalDespesasMes &&
           totalPlantoesMes == other.totalPlantoesMes &&
+          totalRecebidoMes == other.totalRecebidoMes &&
+          quantidadePendentes == other.quantidadePendentes &&
           quantidadeDespesas == other.quantidadeDespesas &&
           quantidadePlantoes == other.quantidadePlantoes &&
           categoriaMaiorDespesa == other.categoriaMaiorDespesa &&
@@ -54,8 +63,10 @@ class ResumoFinanceiroEntity {
     saldoPendente,
     totalDespesasMes,
     totalPlantoesMes,
+    totalRecebidoMes,
     quantidadeDespesas,
     quantidadePlantoes,
+    quantidadePendentes,
     categoriaMaiorDespesa,
     valorMaiorDespesa,
   );

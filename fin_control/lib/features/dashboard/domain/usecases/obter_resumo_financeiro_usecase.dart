@@ -1,6 +1,8 @@
 import 'package:fin_control/features/dashboard/domain/entities/resumo_financeiro_entity.dart';
+import 'package:fin_control/features/despesas/domain/entities/totais_despesas.dart';
 import 'package:fin_control/features/despesas/domain/usecases/obter_despesas_mensais_usecase.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/resultado_mensal.dart';
+import 'package:fin_control/features/plantoes/domain/entities/totais_plantoes.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repository.dart';
 
@@ -44,47 +46,24 @@ class ObterResumoFinanceiroUseCase {
     );
     final totalDespesas = resultado.totalDespesas;
 
-    // Saldo pendente: acumula todos os plantões pendentes (mesmo de meses anteriores)
-    double totalPlantoesPendente = 0;
-    for (final p in todosPlantoes) {
-      if (p.aReceber) {
-        totalPlantoesPendente += p.valorEsperado;
-      }
-    }
+    // Saldo pendente: todos os plantões a receber, de qualquer mês. Mesma
+    // função que o totalizador do Histórico usa (docs/RULES.md, R6).
+    final pendentes = TotaisPlantoes.calcular(todosPlantoes);
 
-    String? categoriaMaior;
-    double? valorMaior;
-
-    if (despesas.isNotEmpty) {
-      final mapaCategorias = <String, double>{};
-      for (final despesa in despesas) {
-        final nome = despesa.categoria.nome;
-        mapaCategorias[nome] = (mapaCategorias[nome] ?? 0) + despesa.valor;
-      }
-
-      var maxValor = 0.0;
-      for (final entry in mapaCategorias.entries) {
-        if (entry.value > maxValor) {
-          maxValor = entry.value;
-          categoriaMaior = entry.key;
-          valorMaior = entry.value;
-        }
-      }
-    }
-
-    final qtdPendentes = todosPlantoes.where((p) => p.aReceber).length;
+    final totaisDespesas = TotaisDespesas.calcular(despesas);
 
     return ResumoFinanceiroEntity(
       saldoMes: resultado.saldo,
-      saldoPendente: totalPlantoesPendente,
+      saldoPendente: pendentes.aReceber,
       totalDespesasMes: totalDespesas,
       // Card "Plantões" do mês: mesmo previsto e mesma contagem dos Relatórios.
       totalPlantoesMes: resultado.totalPrevisto,
+      totalRecebidoMes: resultado.totalRecebido,
       quantidadeDespesas: despesas.length,
       quantidadePlantoes: resultado.quantidadePlantoes,
-      quantidadePendentes: qtdPendentes,
-      categoriaMaiorDespesa: categoriaMaior,
-      valorMaiorDespesa: valorMaior,
+      quantidadePendentes: pendentes.quantidadeAReceber,
+      categoriaMaiorDespesa: totaisDespesas.categoriaMaiorGasto,
+      valorMaiorDespesa: totaisDespesas.valorMaiorGasto,
     );
   }
 }

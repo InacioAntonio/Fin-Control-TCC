@@ -147,9 +147,13 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
             ),
             const SizedBox(height: 16),
             DespesaSummaryCard(
+              mes: uiState.mesReferencia,
               totalMes: uiState.totalMes,
               categoriaMaiorGasto: uiState.categoriaMaiorGasto,
               valorMaiorGasto: uiState.valorMaiorGasto,
+              filtroAtivo: uiState.filtroAtivo,
+              totalFiltrado: uiState.totaisFiltrados.total,
+              quantidadeFiltrada: uiState.totaisFiltrados.quantidade,
             ),
             const SizedBox(height: 16),
             DespesaCategoriaChips(

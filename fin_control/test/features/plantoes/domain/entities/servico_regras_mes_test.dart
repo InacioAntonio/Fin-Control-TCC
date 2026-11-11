@@ -33,9 +33,15 @@ Servico _s({
 void main() {
   group('Servico.foiRecebido', () {
     test('PAGO e PAGO_PARCIAL contam como recebido', () {
-      expect(_s(data: DateTime(2026, 11), status: StatusServico.pago).foiRecebido, isTrue);
       expect(
-        _s(data: DateTime(2026, 11), status: StatusServico.pagoParcial).foiRecebido,
+        _s(data: DateTime(2026, 11), status: StatusServico.pago).foiRecebido,
+        isTrue,
+      );
+      expect(
+        _s(
+          data: DateTime(2026, 11),
+          status: StatusServico.pagoParcial,
+        ).foiRecebido,
         isTrue,
       );
     });
@@ -47,7 +53,10 @@ void main() {
         StatusServico.divergente,
         StatusServico.cancelado,
       ]) {
-        expect(_s(data: DateTime(2026, 11), status: status).foiRecebido, isFalse);
+        expect(
+          _s(data: DateTime(2026, 11), status: status).foiRecebido,
+          isFalse,
+        );
       }
     });
   });

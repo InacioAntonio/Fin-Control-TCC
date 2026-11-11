@@ -1,6 +1,8 @@
 import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
+import 'package:fin_control/features/despesas/domain/entities/totais_despesas.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/dashboard_data.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/features/plantoes/domain/entities/totais_plantoes.dart';
 
 const _coresFatias = [
   0xFF4C6EF5,
@@ -45,7 +47,11 @@ class ResultadoMensal {
     required this.despesasPorCategoria,
   });
 
-  double get saldo => totalRecebido - totalDespesas;
+  double get saldo => saldoDe(recebido: totalRecebido, despesas: totalDespesas);
+
+  /// Regra do saldo (ADR-0005) para telas que já têm os dois totais.
+  static double saldoDe({required double recebido, required double despesas}) =>
+      recebido - despesas;
 
   /// [plantoesDoMes] e [despesasDoMes] já devem estar filtrados para o mês.
   factory ResultadoMensal.calcular({
@@ -57,12 +63,13 @@ class ResultadoMensal {
         .where((p) => p.status != StatusServico.cancelado)
         .toList();
     final recebidos = validos.where((p) => p.foiRecebido).toList();
+    final totais = TotaisPlantoes.calcular(validos);
 
     return ResultadoMensal(
-      totalRecebido: recebidos.fold(0.0, (s, p) => s + p.valorRecebidoReal),
-      totalPrevisto: validos.fold(0.0, (s, p) => s + p.valorEsperado),
-      quantidadePlantoes: validos.length,
-      totalDespesas: despesasDoMes.fold(0.0, (s, d) => s + d.valor),
+      totalRecebido: totais.recebido,
+      totalPrevisto: totais.previsto,
+      quantidadePlantoes: totais.quantidade,
+      totalDespesas: TotaisDespesas.calcular(despesasDoMes).total,
       recebidoPorTipo: _agrupar(
         recebidos,
         nome: (p) => p.tipo.nome.isEmpty ? 'Outro' : p.tipo.nome,

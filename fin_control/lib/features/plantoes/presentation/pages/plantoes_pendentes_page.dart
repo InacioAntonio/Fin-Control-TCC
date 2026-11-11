@@ -58,13 +58,19 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
     ).then((_) => notificarMutacaoFinanceira(ref));
   }
 
+  /// Agrupa pela competência (`mesReferencia`), igual a Home, Financeiro e
+  /// Relatórios (docs/RULES.md, R5).
   Map<String, List<Servico>> _agruparPorMes(List<Servico> lista) {
-    final sorted = [...lista]..sort((a, b) => b.data.compareTo(a.data));
+    final sorted = [...lista]
+      ..sort((a, b) {
+        final porMes = b.mesReferencia.compareTo(a.mesReferencia);
+        return porMes != 0 ? porMes : b.data.compareTo(a.data);
+      });
     final map = <String, List<Servico>>{};
     for (final s in sorted) {
       map
           .putIfAbsent(
-            DateFormat('MMMM yyyy', 'pt_BR').format(s.data),
+            DateFormat('MMMM yyyy', 'pt_BR').format(s.mesReferencia),
             () => [],
           )
           .add(s);
@@ -94,12 +100,7 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
               .read(plantoesPendentesProvider(widget.tipoServico?.id).notifier)
               .recarregar(),
         ),
-        data: (state) {
-          if (state.todos.isEmpty) {
-            return const PendentesEmptySection();
-          }
-          return _buildBody(state);
-        },
+        data: _buildBody,
       ),
       bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 2),
     );
@@ -107,9 +108,6 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
 
   Widget _buildBody(PlantoesPendentesState state) {
     final filtrados = state.filtrados;
-    final total = filtrados
-        .where((s) => s.aReceber)
-        .fold(0.0, (soma, s) => soma + s.valorEsperado);
     final grupos = _agruparPorMes(filtrados);
 
     final items = <Widget>[
@@ -117,23 +115,16 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
       const SizedBox(height: 12),
       _buildStatusChips(state.filtroStatus),
       const SizedBox(height: 16),
-      PlantaesTotalizadorCard(total: total, currencyFmt: _currencyFmt),
+      PlantoesTotalizadorCard(
+        totais: state.totais,
+        filtroStatus: state.filtroStatus,
+        buscaAtiva: state.busca.trim().isNotEmpty,
+        currencyFmt: _currencyFmt,
+      ),
     ];
 
     if (filtrados.isEmpty) {
-      items.add(
-        Padding(
-          padding: const EdgeInsets.only(top: 48),
-          child: Center(
-            child: Text(
-              'Nenhum plantão com os filtros atuais.',
-              style: AppTypography.body.copyWith(
-                color: AppColors.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ),
-      );
+      items.add(PendentesEmptySection(porFiltro: state.todos.isNotEmpty));
     } else {
       for (final e in grupos.entries) {
         items.add(PendentesMesHeader(mes: e.key));
@@ -202,7 +193,7 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
       child: Row(
         children: [
           _buildChip(
-            label: 'Todos',
+            label: 'TODOS',
             selected: filtroAtual == null,
             onTap: () => ref
                 .read(

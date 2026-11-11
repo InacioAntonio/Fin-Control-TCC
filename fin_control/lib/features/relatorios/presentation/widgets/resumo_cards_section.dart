@@ -9,10 +9,18 @@ class ResumoCardsSection extends StatelessWidget {
   final RelatorioDespesasEntity relatorioDespesas;
   final RelatorioPlantoesEntity relatorioPlantoes;
 
+  /// Saldo já calculado no domínio (ADR-0005; docs/RULES.md R3).
+  final double saldo;
+
+  /// Mês selecionado (os cards dizem o período, docs/RULES.md R1).
+  final DateTime mes;
+
   const ResumoCardsSection({
     super.key,
     required this.relatorioDespesas,
     required this.relatorioPlantoes,
+    required this.saldo,
+    required this.mes,
   });
 
   @override
@@ -21,20 +29,22 @@ class ResumoCardsSection extends StatelessWidget {
       locale: 'pt_BR',
       symbol: 'R\$',
     );
-    // Regra única de saldo (ADR-0005): recebido − despesas.
-    final saldo = relatorioPlantoes.totalRecebido - relatorioDespesas.total;
+    final nomeMes = DateFormat('MMMM', 'pt_BR').format(mes);
+    final qtdPlantoes = relatorioPlantoes.quantidade;
+    final qtdDespesas = relatorioDespesas.quantidade;
 
     return Column(
       children: [
-        _buildSaldoCard(currencyFormat, saldo),
+        _buildSaldoCard(currencyFormat, saldo, nomeMes),
         const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: _buildInfoCard(
-                'Plantões',
+                'Previsto em $nomeMes',
                 currencyFormat.format(relatorioPlantoes.total),
-                '${relatorioPlantoes.quantidade} registros · ${currencyFormat.format(relatorioPlantoes.totalRecebido)} recebidos',
+                '${qtdPlantoes == 1 ? '1 plantão' : '$qtdPlantoes plantões'}'
+                    ' · ${currencyFormat.format(relatorioPlantoes.totalRecebido)} recebidos',
                 Icons.work_outline,
                 AppColors.primary,
               ),
@@ -42,9 +52,9 @@ class ResumoCardsSection extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _buildInfoCard(
-                'Despesas',
+                'Despesas em $nomeMes',
                 currencyFormat.format(relatorioDespesas.total),
-                '${relatorioDespesas.quantidade} registros',
+                qtdDespesas == 1 ? '1 despesa' : '$qtdDespesas despesas',
                 Icons.receipt_long_outlined,
                 AppColors.error,
               ),
@@ -55,7 +65,7 @@ class ResumoCardsSection extends StatelessWidget {
     );
   }
 
-  Widget _buildSaldoCard(NumberFormat format, double saldo) {
+  Widget _buildSaldoCard(NumberFormat format, double saldo, String nomeMes) {
     final isPositive = saldo >= 0;
 
     return Container(
@@ -75,7 +85,7 @@ class ResumoCardsSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Saldo do Mês',
+            'Saldo de $nomeMes',
             style: AppTypography.label.copyWith(
               color: AppColors.onPrimary.withValues(alpha: 0.9),
             ),

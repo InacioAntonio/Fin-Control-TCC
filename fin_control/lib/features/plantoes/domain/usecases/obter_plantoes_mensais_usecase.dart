@@ -15,6 +15,8 @@ class ObterPlantoesMensaisUseCase {
     final todosServicos = await _buscarServicos(usuarioId);
     final mes = mesReferencia ?? DateTime.now();
 
-    return todosServicos.where((servico) => servico.pertenceAoMes(mes)).toList();
+    return todosServicos
+        .where((servico) => servico.pertenceAoMes(mes))
+        .toList();
   }
 }

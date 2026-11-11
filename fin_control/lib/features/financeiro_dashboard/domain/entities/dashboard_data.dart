@@ -1,3 +1,4 @@
+import 'package:fin_control/features/financeiro_dashboard/domain/entities/resultado_mensal.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/meta_economia.dart';
 
 class CategoriaValor {
@@ -30,5 +31,6 @@ class DashboardData {
     this.metas = const [],
   });
 
-  double get saldo => totalReceitas - totalDespesas;
+  double get saldo =>
+      ResultadoMensal.saldoDe(recebido: totalReceitas, despesas: totalDespesas);
 }

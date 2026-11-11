@@ -83,8 +83,7 @@ class FinanceiroDashboardNotifier
     for (final meta in data.metas) {
       final alertThreshold = meta.valorMeta * meta.percentualAlerta / 100;
 
-      if (!_atingidasEnviadas.contains(meta.id) &&
-          economia >= meta.valorMeta) {
+      if (!_atingidasEnviadas.contains(meta.id) && economia >= meta.valorMeta) {
         _atingidasEnviadas.add(meta.id);
         _alertasEnviados.add(meta.id);
         _notificationService.showGoalReachedNotification(meta.nome);

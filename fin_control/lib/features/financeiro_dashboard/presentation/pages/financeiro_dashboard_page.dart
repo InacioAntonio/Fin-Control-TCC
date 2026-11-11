@@ -63,6 +63,7 @@ class FinanceiroDashboardPage extends ConsumerWidget {
             SaldoMesSection(
               totalReceitas: data.totalReceitas,
               totalDespesas: data.totalDespesas,
+              saldo: data.saldo,
               mes: uiState.mes,
               ano: uiState.ano,
               onMesAnterior: notifier.irParaMesAnterior,

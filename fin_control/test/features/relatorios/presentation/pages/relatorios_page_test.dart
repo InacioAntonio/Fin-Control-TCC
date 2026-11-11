@@ -163,8 +163,11 @@ void main() {
           findsOneWidget,
         );
 
-        // Cards de resumo e tabela ausentes
-        expect(find.byType(ResumoCardsSection), findsNothing);
+        // LEI 4: cards de resumo continuam visíveis (zerados); só a tabela
+        // de detalhamento dá lugar ao ClinicalEmptyState.
+        expect(find.byType(ResumoCardsSection), findsOneWidget);
+        expect(find.text('Saldo de outubro'), findsOneWidget);
+        expect(find.textContaining('0 plantões'), findsOneWidget);
         expect(find.byType(TabelaItensSection), findsNothing);
 
         // Seletor de mês permanece interativo
@@ -250,9 +253,9 @@ void main() {
         expect(find.byType(ClinicalEmptyState), findsNothing);
 
         // Conteúdo
-        expect(find.text('Saldo do Mês'), findsOneWidget);
-        expect(find.text('Plantões'), findsOneWidget);
-        expect(find.text('Despesas'), findsOneWidget);
+        expect(find.text('Saldo de outubro'), findsOneWidget);
+        expect(find.text('Previsto em outubro'), findsOneWidget);
+        expect(find.text('Despesas em outubro'), findsOneWidget);
         expect(find.text('Detalhamento de Despesas'), findsOneWidget);
         expect(find.text('Combustível'), findsOneWidget);
         expect(find.text('Almoço'), findsOneWidget);

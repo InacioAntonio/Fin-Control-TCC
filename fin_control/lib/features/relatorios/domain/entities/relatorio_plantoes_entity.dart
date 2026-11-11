@@ -1,5 +1,6 @@
 class RelatorioPlantoesEntity {
   final DateTime mes;
+
   /// Valor **previsto** dos plantões do mês (exclui cancelados).
   final double total;
 

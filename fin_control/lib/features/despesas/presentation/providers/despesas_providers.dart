@@ -4,6 +4,7 @@ import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
 import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
 import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
+import 'package:fin_control/features/despesas/domain/entities/totais_despesas.dart';
 import 'package:fin_control/features/despesas/domain/usecases/atualizar_despesa_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/create_categoria_usecase.dart';
 import 'package:fin_control/features/despesas/domain/usecases/criar_despesa_usecase.dart';
@@ -113,7 +114,15 @@ class DespesasMesState {
     required this.totalMes,
     this.categoriaMaiorGasto,
     this.valorMaiorGasto,
+    this.totaisFiltrados = TotaisDespesas.zero,
   });
+
+  /// Totais só das despesas que passam pelo filtro de categoria e pela busca.
+  final TotaisDespesas totaisFiltrados;
+
+  /// Há filtro de categoria ou busca aplicado.
+  bool get filtroAtivo =>
+      (categoriaSelecionadaId?.isNotEmpty ?? false) || busca.trim().isNotEmpty;
 
   bool get isEmpty => despesasFiltradas.isEmpty;
 
@@ -138,22 +147,9 @@ class DespesasMesState {
       return true;
     }).toList();
 
-    double totalMes = 0;
-    String? categoriaMaiorGasto;
-    double? valorMaiorGasto;
-
-    if (despesas.isNotEmpty) {
-      totalMes = despesas.fold(0, (s, d) => s + d.valor);
-      final cats = <String, double>{};
-      for (final d in despesas) {
-        cats[d.categoria.nome] = (cats[d.categoria.nome] ?? 0) + d.valor;
-      }
-      if (cats.isNotEmpty) {
-        final maior = cats.entries.reduce((a, b) => a.value > b.value ? a : b);
-        categoriaMaiorGasto = maior.key;
-        valorMaiorGasto = maior.value;
-      }
-    }
+    // Totais calculados no domínio (docs/RULES.md, R3).
+    final totaisMes = TotaisDespesas.calcular(despesas);
+    final totaisFiltrados = TotaisDespesas.calcular(filtradas);
 
     return DespesasMesState(
       mesReferencia: mesReferencia,
@@ -161,9 +157,10 @@ class DespesasMesState {
       despesasFiltradas: filtradas,
       categoriaSelecionadaId: categoriaSelecionadaId,
       busca: busca,
-      totalMes: totalMes,
-      categoriaMaiorGasto: categoriaMaiorGasto,
-      valorMaiorGasto: valorMaiorGasto,
+      totalMes: totaisMes.total,
+      categoriaMaiorGasto: totaisMes.categoriaMaiorGasto,
+      valorMaiorGasto: totaisMes.valorMaiorGasto,
+      totaisFiltrados: totaisFiltrados,
     );
   }
 
@@ -189,6 +186,9 @@ class DespesasMesState {
       totalMes: totalMes ?? this.totalMes,
       categoriaMaiorGasto: categoriaMaiorGasto ?? this.categoriaMaiorGasto,
       valorMaiorGasto: valorMaiorGasto ?? this.valorMaiorGasto,
+      totaisFiltrados: despesasFiltradas != null
+          ? TotaisDespesas.calcular(despesasFiltradas)
+          : totaisFiltrados,
     );
   }
 }

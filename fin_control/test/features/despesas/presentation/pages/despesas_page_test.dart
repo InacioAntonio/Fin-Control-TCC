@@ -189,7 +189,8 @@ void main() {
 
         // 3. Card de Resumo permanece visível com valor zerado
         expect(find.byType(DespesaSummaryCard), findsOneWidget);
-        expect(find.text('R\$ 0,00'), findsAtLeastNWidgets(1));
+        // NumberFormat pt_BR usa espaço não separável depois de "R$".
+        expect(find.textContaining('0,00'), findsAtLeastNWidgets(1));
 
         // 4. CTA / FloatingActionButton permanece visível e clicável
         expect(find.byType(FloatingActionButton), findsOneWidget);
