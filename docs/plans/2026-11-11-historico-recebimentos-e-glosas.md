@@ -2,7 +2,7 @@
 
 > **Spec:** [`docs/specs/2026-11-11-historico-recebimentos-e-glosas.md`](../specs/2026-11-11-historico-recebimentos-e-glosas.md)
 > **Branch:** `feat/historico-recebimentos`
-> **Status:** Aguardando aprovação
+> **Status:** Executado (fases 1 a 6); falta o merge em `teste-fases-1`
 
 ---
 

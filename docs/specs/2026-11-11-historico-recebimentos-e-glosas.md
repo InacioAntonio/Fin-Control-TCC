@@ -1,6 +1,6 @@
 # Spec: Histórico de recebimentos e glosas (reconhecida × contestada)
 
-> **Status:** Implementada (falta validar no emulador)
+> **Status:** Implementada e testada no emulador (aguardando validação final do autor)
 > **Autor:** Inácio Antônio
 > **Data:** 2026-11-11
 > **Feature/Módulo:** `plantoes` (+ `dashboard`, `financeiro_dashboard`, `relatorios`)
@@ -242,4 +242,5 @@ Só onde cabe; sem teste para getter trivial.
 | Data | Autor | Alteração |
 | :-- | :-- | :-- |
 | 2026-11-11 | Inácio Antônio | Criação. Decisões: recebido por competência do lançamento; contestada continua a receber; reconhecida fecha como PAGO; agregado por gatilho |
+| 2026-11-12 | Inácio Antônio | Implementada na branch `feat/historico-recebimentos`; migration aplicada no banco de teste; testada no emulador (pagamento em partes, glosa contestada, exclusão) |
 | 2026-11-11 | Inácio Antônio | Escopo enxugado: sem situação "revertida", sem botões novos em Divergências, sem aviso de excedente, sem coluna gerada |
