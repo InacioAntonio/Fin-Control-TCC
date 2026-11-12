@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/entities/recebimento.dart';
 import 'package:fin_control/features/plantoes/domain/entities/resultado_registro_plantao.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/totais_plantoes.dart';
@@ -13,8 +14,7 @@ import 'package:fin_control/features/plantoes/domain/usecases/buscar_pendentes_p
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_servicos_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_ultimos_plantoes_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/delete_tipo_servico_usecase.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/confirmar_recebimento_usecase.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/contestar_divergencia_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/recebimento_usecases.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/create_tipo_servico_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/update_tipo_servico_usecase.dart';
@@ -360,64 +360,83 @@ final registrarPlantaoProvider =
       ResultadoRegistroPlantao?
     >(RegistrarPlantaoNotifier.new);
 
-/// Confirmar recebimento. O estado de dados carrega o novo [StatusServico]
-/// (null = ocioso) para a UI escolher a mensagem.
-class ConfirmarRecebimentoNotifier extends AsyncNotifier<StatusServico?> {
-  @override
-  FutureOr<StatusServico?> build() => null;
+/// Lançamentos (pagamentos) de um plantão, do mais recente para o mais antigo.
+class RecebimentosDoPlantaoNotifier extends AsyncNotifier<List<Recebimento>> {
+  RecebimentosDoPlantaoNotifier(this.servicoId);
 
-  Future<void> confirmar({
-    required Servico servico,
-    required double valorRecebido,
-    required double glosa,
-    String? observacoes,
-    String? notaFiscal,
-    DateTime? mesCompetencia,
-  }) async {
+  final String servicoId;
+
+  @override
+  Future<List<Recebimento>> build() => _carregar();
+
+  Future<List<Recebimento>> _carregar() =>
+      getIt<ListarRecebimentosDoPlantaoUseCase>()(servicoId);
+
+  Future<void> recarregar() async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard<StatusServico?>(
-      () => getIt<ConfirmarRecebimentoUseCase>()(
-        servico: servico,
-        valorRecebido: valorRecebido,
-        glosa: glosa,
-        observacoes: observacoes,
-        notaFiscal: notaFiscal,
-        mesCompetencia: mesCompetencia,
-      ),
-    );
-    if (!state.hasError) notificarMutacaoFinanceiraRef(ref);
+    state = await AsyncValue.guard(_carregar);
   }
 }
 
-final confirmarRecebimentoProvider =
-    AsyncNotifierProvider.autoDispose<
-      ConfirmarRecebimentoNotifier,
-      StatusServico?
-    >(ConfirmarRecebimentoNotifier.new);
+final recebimentosDoPlantaoProvider = AsyncNotifierProvider.autoDispose
+    .family<RecebimentosDoPlantaoNotifier, List<Recebimento>, String>(
+      (servicoId) => RecebimentosDoPlantaoNotifier(servicoId),
+    );
 
-/// Contestar divergência: grava o motivo no Supabase e invalida os providers.
-class ContestarDivergenciaNotifier extends AsyncNotifier<void> {
+/// Registrar, editar e excluir lançamentos. O status e o total do plantão são
+/// recalculados pelo gatilho do banco; aqui só se invalida o que depende deles.
+class RecebimentoAcoesNotifier extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}
 
-  Future<void> contestar({
+  Future<void> registrar({
     required Servico servico,
-    required String motivo,
-  }) async {
+    required double valorRecebido,
+    double valorGlosa = 0,
+    SituacaoGlosa? situacaoGlosa,
+    String? motivoGlosa,
+    DateTime? dataPagamento,
+    DateTime? competencia,
+    String? notaFiscal,
+    String? observacoes,
+  }) => _executar(
+    servico.id,
+    () async => getIt<RegistrarRecebimentoUseCase>()(
+      servico: servico,
+      valorRecebido: valorRecebido,
+      valorGlosa: valorGlosa,
+      situacaoGlosa: situacaoGlosa,
+      motivoGlosa: motivoGlosa,
+      dataPagamento: dataPagamento,
+      competencia: competencia,
+      notaFiscal: notaFiscal,
+      observacoes: observacoes,
+    ),
+  );
+
+  Future<void> editar(Recebimento recebimento) => _executar(
+    recebimento.servicoId,
+    () async => getIt<EditarRecebimentoUseCase>()(recebimento),
+  );
+
+  Future<void> excluir(Recebimento recebimento) => _executar(
+    recebimento.servicoId,
+    () async => getIt<ExcluirRecebimentoUseCase>()(recebimento.id),
+  );
+
+  Future<void> _executar(String servicoId, Future<void> Function() acao) async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(
-      () => getIt<ContestarDivergenciaUseCase>()(
-        servicoId: servico.id,
-        motivo: motivo,
-      ),
-    );
-    if (!state.hasError) notificarMutacaoFinanceiraRef(ref);
+    state = await AsyncValue.guard(acao);
+    if (!state.hasError) {
+      ref.invalidate(recebimentosDoPlantaoProvider(servicoId));
+      notificarMutacaoFinanceiraRef(ref);
+    }
   }
 }
 
-final contestarDivergenciaProvider =
-    AsyncNotifierProvider.autoDispose<ContestarDivergenciaNotifier, void>(
-      ContestarDivergenciaNotifier.new,
+final recebimentoAcoesProvider =
+    AsyncNotifierProvider.autoDispose<RecebimentoAcoesNotifier, void>(
+      RecebimentoAcoesNotifier.new,
     );
 
 /// Criar/editar tipo de serviço (hospital/vínculo).

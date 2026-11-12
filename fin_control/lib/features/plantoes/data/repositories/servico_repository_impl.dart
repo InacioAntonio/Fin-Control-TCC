@@ -105,58 +105,6 @@ class ServicoRepositoryImpl implements IServicoRepository {
     }
   }
 
-  @override
-  Future<void> atualizarStatus(
-    String id,
-    StatusServico novo,
-    double valor,
-  ) async {
-    await _client
-        .from('servico')
-        .update({
-          'status': ServicoModel.statusToDb(novo),
-          'valor_recebido_real': valor,
-        })
-        .eq('id', id);
-  }
-
-  @override
-  Future<void> atualizarRecebimento({
-    required String servicoId,
-    required double valorRecebidoReal,
-    required double glosa,
-    required StatusServico novoStatus,
-    String? observacoes,
-    String? notaFiscal,
-    DateTime? mesCompetencia,
-  }) async {
-    final data = <String, dynamic>{
-      'valor_recebido_real': valorRecebidoReal,
-      'glosa': glosa,
-      'status': ServicoModel.statusToDb(novoStatus),
-    };
-    if (observacoes != null) data['observacoes'] = observacoes;
-    if (notaFiscal != null) data['nota_fiscal'] = notaFiscal;
-    if (mesCompetencia != null) {
-      data['mes_competencia'] = mesCompetencia.toIso8601String();
-    }
-    await _client.from('servico').update(data).eq('id', servicoId);
-  }
-
-  @override
-  Future<void> registrarContestacao({
-    required String servicoId,
-    required String motivo,
-  }) async {
-    await _client
-        .from('servico')
-        .update({
-          'motivo_contestacao': motivo,
-          'contestado_em': DateTime.now().toUtc().toIso8601String(),
-        })
-        .eq('id', servicoId);
-  }
-
   List<Servico> _converter(List<dynamic> data) {
     return data
         .map((json) => ServicoModel.fromJson(json as Map<String, dynamic>))

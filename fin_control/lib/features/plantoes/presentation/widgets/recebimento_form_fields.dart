@@ -66,10 +66,12 @@ class NfTextField extends StatelessWidget {
 class ObsTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
+  final String? errorText;
   const ObsTextField({
     super.key,
     required this.controller,
     this.label = 'Observações do Recebimento (opcional)',
+    this.errorText,
   });
 
   @override
@@ -79,9 +81,72 @@ class ObsTextField extends StatelessWidget {
       maxLines: 2,
       decoration: InputDecoration(
         labelText: label,
+        errorText: errorText,
         hintText:
             'Ex: Depósito parcial, retenção de ISS, acerto no próximo mês...',
         helperText: 'Justificativas de glosa ou anotações para conferência',
+      ),
+    );
+  }
+}
+
+/// Data em que o dinheiro caiu (RF-06: começa em hoje, editável).
+class DataPagamentoPicker extends StatelessWidget {
+  final DateTime data;
+  final ValueChanged<DateTime> onSelected;
+
+  const DataPagamentoPicker({
+    super.key,
+    required this.data,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: data,
+          firstDate: DateTime(2020),
+          lastDate: DateTime.now().add(const Duration(days: 365)),
+          locale: const Locale('pt', 'BR'),
+          helpText: 'Data do pagamento',
+        );
+        if (picked != null) {
+          onSelected(DateTime(picked.year, picked.month, picked.day));
+        }
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.event, color: AppColors.primary, size: 20),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Data do Pagamento',
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
+                ),
+                Text(
+                  DateFormat('dd/MM/yyyy').format(data),
+                  style: AppTypography.title,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

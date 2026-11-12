@@ -18,22 +18,4 @@ abstract class IServicoRepository {
     required DateTime data,
   });
   Future<void> registrar(Servico servico);
-  Future<void> atualizarStatus(
-    String servicoId,
-    StatusServico novoStatus,
-    double valorRecebidoReal,
-  );
-  Future<void> atualizarRecebimento({
-    required String servicoId,
-    required double valorRecebidoReal,
-    required double glosa,
-    required StatusServico novoStatus,
-    String? observacoes,
-    String? notaFiscal,
-    DateTime? mesCompetencia,
-  });
-  Future<void> registrarContestacao({
-    required String servicoId,
-    required String motivo,
-  });
 }

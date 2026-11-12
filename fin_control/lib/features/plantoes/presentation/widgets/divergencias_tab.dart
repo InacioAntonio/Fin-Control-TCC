@@ -5,7 +5,6 @@ import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
-import 'package:fin_control/features/plantoes/presentation/widgets/contestar_divergencia_sheet.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/divergencia_error_view.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/divergencia_item_card.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/divergencia_search_bar.dart';
@@ -38,15 +37,6 @@ class _DivergenciasTabState extends ConsumerState<DivergenciasTab> {
 
   void _onSearchChanged() {
     ref.read(divergenciasProvider.notifier).filtrar(_searchCtrl.text);
-  }
-
-  void _contestar(Servico servico) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => ContestarDivergenciaSheet(servico: servico),
-    );
   }
 
   void _verDetalhes(Servico servico) {
@@ -118,7 +108,7 @@ class _DivergenciasTabState extends ConsumerState<DivergenciasTab> {
                         padding: const EdgeInsets.only(bottom: 16),
                         child: DivergenciaItemCard(
                           servico: s,
-                          onContestar: () => _contestar(s),
+                          onContestar: () => _verDetalhes(s),
                           onDetalhes: () => _verDetalhes(s),
                         ),
                       ),

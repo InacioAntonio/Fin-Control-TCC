@@ -6,7 +6,7 @@ import 'package:fin_control/features/despesas/presentation/pages/despesas_page.d
 import 'package:fin_control/features/despesas/presentation/pages/categorias_page.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
-import 'package:fin_control/features/plantoes/presentation/pages/registrar_recebimento_page.dart';
+import 'package:fin_control/features/plantoes/presentation/pages/recebimentos_plantao_page.dart';
 import 'package:fin_control/features/plantoes/presentation/pages/tipos_servico_page.dart';
 import 'package:fin_control/features/plantoes/presentation/pages/divergencias_page.dart';
 import 'package:fin_control/features/plantoes/presentation/pages/plantoes_pendentes_page.dart';
@@ -56,7 +56,7 @@ class AppRouter {
           );
         }
         return MaterialPageRoute(
-          builder: (_) => RegistrarRecebimentoPage(servico: args),
+          builder: (_) => RecebimentosPlantaoPage(servico: args),
         );
       case AppRoutes.plantoesPendentes:
         final tipoServico = settings.arguments is TipoServico
