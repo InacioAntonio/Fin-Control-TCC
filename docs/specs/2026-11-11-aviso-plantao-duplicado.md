@@ -1,6 +1,6 @@
 # Spec: Aviso de plantão possivelmente duplicado
 
-> **Status:** Implementada (falta validar no emulador)
+> **Status:** Implementada e validada no emulador
 > **Autor:** Inácio Antônio
 > **Data:** 2026-11-11
 > **Feature/Módulo:** `plantoes`
