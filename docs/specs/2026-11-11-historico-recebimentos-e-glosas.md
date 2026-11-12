@@ -1,6 +1,6 @@
 # Spec: Histórico de recebimentos e glosas (reconhecida × contestada)
 
-> **Status:** Em revisão
+> **Status:** Implementada (falta validar no emulador)
 > **Autor:** Inácio Antônio
 > **Data:** 2026-11-11
 > **Feature/Módulo:** `plantoes` (+ `dashboard`, `financeiro_dashboard`, `relatorios`)

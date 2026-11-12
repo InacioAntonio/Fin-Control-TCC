@@ -17,8 +17,11 @@ Se dois números da mesma tela, ou de telas vizinhas, podem ser diferentes, os r
 | Termo na UI | Definição | Fonte única no código |
 | :-- | :-- | :-- |
 | **Previsto** | Σ `valorEsperado`, sem cancelados | `TotaisPlantoes.previsto` / `ResultadoMensal.totalPrevisto` |
-| **Recebido** | Σ `valorRecebidoReal` de PAGO + PAGO_PARCIAL | `TotaisPlantoes.recebido` / `ResultadoMensal.totalRecebido` |
-| **A receber / Saldo pendente** | Σ `valorEsperado` com `Servico.aReceber` (pendente, atrasado, divergente) | `TotaisPlantoes.aReceber` |
+| **Recebido (do mês)** | Σ `valorRecebido` dos lançamentos (`Recebimento`) com competência no mês (ADR-0006) | `ResultadoMensal.totalRecebido` |
+| **Recebido (do plantão)** | Σ dos lançamentos do plantão | `ResumoRecebimentos.recebido` / `Servico.valorRecebidoReal` (gatilho) |
+| **Saldo em aberto** | máx(0, esperado − recebido − glosa reconhecida); a glosa contestada continua em aberto | `ResumoRecebimentos.saldoAberto` / `Servico.saldoAberto` |
+| **Glosa reconhecida / contestada** | Reconhecida: perda aceita, fecha a conta. Contestada: continua devida (plantão DIVERGENTE) | `Recebimento.situacaoGlosa` |
+| **A receber / Saldo pendente** | Σ saldo em aberto dos plantões não cancelados (inclui o que falta de pagamento parcial) | `TotaisPlantoes.aReceber` |
 | **Saldo do mês** | Recebido − Despesas, por competência (ADR-0005) | `ResultadoMensal.saldo` / `ResultadoMensal.saldoDe(...)` |
 | **Despesas** | Σ `Despesa.valor` do mês | `TotaisDespesas.total` / `ResultadoMensal.totalDespesas` |
 | **Maior gasto** | Categoria com maior Σ no mês (ignora filtros da tela) | `TotaisDespesas.categoriaMaiorGasto` |
