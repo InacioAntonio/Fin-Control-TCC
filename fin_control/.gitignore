@@ -69,3 +69,6 @@ logs/
 .agents/
 # Widget Preview related
 .widget_preview/
+
+# Config local do MCP (contém o project_ref do Supabase)
+.mcp.json
