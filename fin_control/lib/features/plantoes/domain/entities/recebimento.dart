@@ -20,6 +20,10 @@ class Recebimento {
   final String? notaFiscal;
   final String? observacoes;
 
+  /// Nome do tipo do plantão (só preenchido ao listar por competência), para
+  /// agrupar o recebido por tipo.
+  final String? tipoServicoNome;
+
   const Recebimento({
     required this.id,
     required this.servicoId,
@@ -31,6 +35,7 @@ class Recebimento {
     required this.competencia,
     this.notaFiscal,
     this.observacoes,
+    this.tipoServicoNome,
   });
 
   bool get temGlosa => valorGlosa > 0;

@@ -1,12 +1,14 @@
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/resultado_mensal.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/recebimento_usecases.dart';
 import 'package:fin_control/features/relatorios/domain/entities/relatorio_plantoes_entity.dart';
 
 class GerarRelatorioPlantoesUseCase {
   final ObterPlantoesMensaisUseCase _obterPlantoes;
+  final ObterRecebimentosDoMesUseCase _obterRecebimentos;
 
-  GerarRelatorioPlantoesUseCase(this._obterPlantoes);
+  GerarRelatorioPlantoesUseCase(this._obterPlantoes, this._obterRecebimentos);
 
   Future<RelatorioPlantoesEntity> call(
     String usuarioId, {
@@ -24,6 +26,10 @@ class GerarRelatorioPlantoesUseCase {
     final resultado = ResultadoMensal.calcular(
       plantoesDoMes: plantoesDoMes,
       despesasDoMes: const [],
+      recebimentosDoMes: await _obterRecebimentos(
+        usuarioId,
+        mesReferencia: mesReferencia,
+      ),
     );
 
     final porTipoServico = <String, double>{};

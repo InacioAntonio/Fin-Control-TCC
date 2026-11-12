@@ -1,6 +1,7 @@
 import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
 import 'package:fin_control/features/despesas/domain/entities/totais_despesas.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/dashboard_data.dart';
+import 'package:fin_control/features/plantoes/domain/entities/recebimento.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/totais_plantoes.dart';
 
@@ -19,9 +20,10 @@ const _coresFatias = [
 
 /// Fonte única da verdade do resultado financeiro de um mês (ADR-0005).
 ///
-/// - **Recebido:** soma de `valorRecebidoReal` dos plantões PAGO e PAGO_PARCIAL.
-/// - **Mês:** competência quando informada, senão a data do plantão
-///   (`Servico.pertenceAoMes`).
+/// - **Recebido:** soma de `valorRecebido` dos lançamentos (`Recebimento`) cuja
+///   competência é o mês (ADR-0006).
+/// - **Mês dos plantões:** competência quando informada, senão a data do
+///   plantão (`Servico.pertenceAoMes`).
 /// - **Saldo/economia:** recebido − despesas.
 ///
 /// Home, Financeiro, Relatórios e metas devem consumir este cálculo em vez de
@@ -57,23 +59,24 @@ class ResultadoMensal {
   factory ResultadoMensal.calcular({
     required List<Servico> plantoesDoMes,
     required List<Despesa> despesasDoMes,
+    required List<Recebimento> recebimentosDoMes,
   }) {
     // Plantão cancelado não é trabalho nem receita do mês.
     final validos = plantoesDoMes
         .where((p) => p.status != StatusServico.cancelado)
         .toList();
-    final recebidos = validos.where((p) => p.foiRecebido).toList();
     final totais = TotaisPlantoes.calcular(validos);
 
     return ResultadoMensal(
-      totalRecebido: totais.recebido,
+      totalRecebido: recebimentosDoMes.fold(0.0, (s, r) => s + r.valorRecebido),
       totalPrevisto: totais.previsto,
       quantidadePlantoes: totais.quantidade,
       totalDespesas: TotaisDespesas.calcular(despesasDoMes).total,
       recebidoPorTipo: _agrupar(
-        recebidos,
-        nome: (p) => p.tipo.nome.isEmpty ? 'Outro' : p.tipo.nome,
-        valor: (p) => p.valorRecebidoReal,
+        recebimentosDoMes.where((r) => r.valorRecebido > 0).toList(),
+        nome: (r) =>
+            (r.tipoServicoNome ?? '').isEmpty ? 'Outro' : r.tipoServicoNome!,
+        valor: (r) => r.valorRecebido,
       ),
       despesasPorCategoria: _agrupar(
         despesasDoMes,

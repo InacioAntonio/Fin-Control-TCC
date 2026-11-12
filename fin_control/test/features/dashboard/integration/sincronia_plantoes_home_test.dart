@@ -1,3 +1,4 @@
+import 'package:fin_control/features/plantoes/domain/usecases/recebimento_usecases.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
@@ -20,6 +21,9 @@ class MockObterDespesasMensaisUseCase extends Mock
 class MockObterPlantoesMensaisUseCase extends Mock
     implements ObterPlantoesMensaisUseCase {}
 
+class MockObterRecebimentosDoMesUseCase extends Mock
+    implements ObterRecebimentosDoMesUseCase {}
+
 class MockGetUsuarioAtualUseCase extends Mock
     implements GetUsuarioAtualUseCase {}
 
@@ -27,6 +31,7 @@ void main() {
   late MockServicoRepository mockServicoRepository;
   late MockObterDespesasMensaisUseCase mockDespesasUseCase;
   late MockObterPlantoesMensaisUseCase mockPlantoesUseCase;
+  late MockObterRecebimentosDoMesUseCase mockRecebimentosUseCase;
   late MockGetUsuarioAtualUseCase mockGetUsuarioAtual;
   late ObterResumoFinanceiroUseCase obterResumoUseCase;
 
@@ -43,11 +48,19 @@ void main() {
     mockServicoRepository = MockServicoRepository();
     mockDespesasUseCase = MockObterDespesasMensaisUseCase();
     mockPlantoesUseCase = MockObterPlantoesMensaisUseCase();
+    mockRecebimentosUseCase = MockObterRecebimentosDoMesUseCase();
+    when(
+      () => mockRecebimentosUseCase(
+        any(),
+        mesReferencia: any(named: 'mesReferencia'),
+      ),
+    ).thenAnswer((_) async => []);
     mockGetUsuarioAtual = MockGetUsuarioAtualUseCase();
 
     obterResumoUseCase = ObterResumoFinanceiroUseCase(
       obterDespesasMensaisUseCase: mockDespesasUseCase,
       obterPlantoesMensaisUseCase: mockPlantoesUseCase,
+      obterRecebimentosDoMesUseCase: mockRecebimentosUseCase,
       servicoRepository: mockServicoRepository,
     );
 

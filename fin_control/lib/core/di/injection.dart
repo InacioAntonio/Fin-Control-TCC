@@ -1,5 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:fin_control/features/plantoes/data/repositories/recebimento_repository_impl.dart';
+import 'package:fin_control/features/plantoes/domain/repositories/i_recebimento_repository.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/recebimento_usecases.dart';
 import 'package:fin_control/features/auth/domain/repositories/auth_repository.dart';
 import 'package:fin_control/features/auth/data/repositories/supabase_auth_repository.dart';
 import 'package:fin_control/features/auth/domain/usecases/sign_in_usecase.dart';
@@ -91,6 +94,9 @@ void setupDependencies() {
   getIt.registerLazySingleton<IServicoRepository>(
     () => ServicoRepositoryImpl(getIt<SupabaseClient>()),
   );
+  getIt.registerLazySingleton<IRecebimentoRepository>(
+    () => RecebimentoRepositoryImpl(getIt<SupabaseClient>()),
+  );
 
   // --- UseCases ---
   // Auth
@@ -180,6 +186,21 @@ void setupDependencies() {
     () => RegistrarPlantaoUseCase(getIt<IServicoRepository>()),
   );
   getIt.registerLazySingleton(
+    () => RegistrarRecebimentoUseCase(getIt<IRecebimentoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => EditarRecebimentoUseCase(getIt<IRecebimentoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ExcluirRecebimentoUseCase(getIt<IRecebimentoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ListarRecebimentosDoPlantaoUseCase(getIt<IRecebimentoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ObterRecebimentosDoMesUseCase(getIt<IRecebimentoRepository>()),
+  );
+  getIt.registerLazySingleton(
     () => BuscarDivergenciasUseCase(getIt<IServicoRepository>()),
   );
   getIt.registerLazySingleton(() => const CalcularHorasTrabalhadasUseCase());
@@ -194,6 +215,7 @@ void setupDependencies() {
     () => ObterResumoFinanceiroUseCase(
       obterDespesasMensaisUseCase: getIt<ObterDespesasMensaisUseCase>(),
       obterPlantoesMensaisUseCase: getIt<ObterPlantoesMensaisUseCase>(),
+      obterRecebimentosDoMesUseCase: getIt<ObterRecebimentosDoMesUseCase>(),
       servicoRepository: getIt<IServicoRepository>(),
     ),
   );
@@ -214,6 +236,7 @@ void setupDependencies() {
       getIt<IFinanceiroDashboardRepository>(),
       getIt<ObterPlantoesMensaisUseCase>(),
       getIt<ObterDespesasMensaisUseCase>(),
+      getIt<ObterRecebimentosDoMesUseCase>(),
     ),
   );
   getIt.registerLazySingleton(
@@ -228,7 +251,10 @@ void setupDependencies() {
     () => GerarRelatorioDespesasUseCase(getIt<ObterDespesasMensaisUseCase>()),
   );
   getIt.registerLazySingleton(
-    () => GerarRelatorioPlantoesUseCase(getIt<ObterPlantoesMensaisUseCase>()),
+    () => GerarRelatorioPlantoesUseCase(
+      getIt<ObterPlantoesMensaisUseCase>(),
+      getIt<ObterRecebimentosDoMesUseCase>(),
+    ),
   );
   getIt.registerLazySingleton(
     () => CompararMesesUseCase(

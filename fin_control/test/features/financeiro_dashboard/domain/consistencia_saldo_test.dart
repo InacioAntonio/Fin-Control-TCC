@@ -11,9 +11,11 @@ import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart'
 import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repository.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_servicos_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/recebimento_usecases.dart';
 import 'package:fin_control/features/relatorios/domain/entities/comparativo_mensal_entity.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_despesas_usecase.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_plantoes_usecase.dart';
+import '../../../helpers/recebimentos_de_teste.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -21,7 +23,8 @@ class MockBuscarServicos extends Mock implements BuscarServicosUseCase {}
 
 class MockListarDespesas extends Mock implements ListarDespesasUseCase {}
 
-class MockDashboardRepo extends Mock implements IFinanceiroDashboardRepository {}
+class MockDashboardRepo extends Mock
+    implements IFinanceiroDashboardRepository {}
 
 class MockServicoRepo extends Mock implements IServicoRepository {}
 
@@ -89,7 +92,7 @@ void main() {
     plantao(
       'competencia-nov',
       data: DateTime(2026, 10, 28),
-      status: StatusServico.pago,
+      status: StatusServico.pagoParcial,
       recebido: 500,
       competencia: DateTime(2026, 11, 1),
     ),
@@ -97,7 +100,7 @@ void main() {
     plantao(
       'competencia-dez',
       data: DateTime(2026, 11, 5),
-      status: StatusServico.pago,
+      status: StatusServico.pagoParcial,
       recebido: 400,
       competencia: DateTime(2026, 12, 1),
     ),
@@ -125,6 +128,7 @@ void main() {
   late ObterPlantoesMensaisUseCase obterPlantoes;
   late ObterDespesasMensaisUseCase obterDespesas;
   late MockDashboardRepo repo;
+  late ObterRecebimentosDoMesUseCase recebimentos;
 
   setUp(() {
     final buscarServicos = MockBuscarServicos();
@@ -133,6 +137,7 @@ void main() {
     when(() => listarDespesas(usuarioId)).thenAnswer((_) async => despesas);
     obterPlantoes = ObterPlantoesMensaisUseCase(buscarServicos);
     obterDespesas = ObterDespesasMensaisUseCase(listarDespesas);
+    recebimentos = obterRecebimentosDe(plantoes);
 
     repo = MockDashboardRepo();
     when(() => repo.buscarMetas(usuarioId, 11, 2026)).thenAnswer(
@@ -150,139 +155,163 @@ void main() {
     );
   });
 
-  test('Home: saldo do mês = recebido (PAGO + PARCIAL, por competência) − despesas',
-      () async {
-    final resumo = await ObterResumoFinanceiroUseCase(
-      obterDespesasMensaisUseCase: obterDespesas,
-      obterPlantoesMensaisUseCase: obterPlantoes,
-    )(usuarioId, mesReferencia: novembro);
+  test(
+    'Home: saldo do mês = recebido (PAGO + PARCIAL, por competência) − despesas',
+    () async {
+      final resumo = await ObterResumoFinanceiroUseCase(
+        obterDespesasMensaisUseCase: obterDespesas,
+        obterPlantoesMensaisUseCase: obterPlantoes,
+        obterRecebimentosDoMesUseCase: recebimentos,
+      )(usuarioId, mesReferencia: novembro);
 
-    expect(resumo.saldoMes, saldoEsperado);
-    expect(resumo.totalDespesasMes, despesasEsperadas);
-  });
+      expect(resumo.saldoMes, saldoEsperado);
+      expect(resumo.totalDespesasMes, despesasEsperadas);
+    },
+  );
 
-  test('Financeiro: receitas e saldo usam a mesma regra (inclui PAGO_PARCIAL)',
-      () async {
-    final dashboard = await BuscarDashboardUseCase(
-      repo,
-      obterPlantoes,
-      obterDespesas,
-    )(usuarioId, 11, 2026);
+  test(
+    'Financeiro: receitas e saldo usam a mesma regra (inclui PAGO_PARCIAL)',
+    () async {
+      final dashboard = await BuscarDashboardUseCase(
+        repo,
+        obterPlantoes,
+        obterDespesas,
+        recebimentos,
+      )(usuarioId, 11, 2026);
 
-    expect(dashboard.totalReceitas, recebidoEsperado);
-    expect(dashboard.totalDespesas, despesasEsperadas);
-    expect(dashboard.saldo, saldoEsperado);
-    // Gráfico de receitas soma o mesmo total do card.
-    expect(
-      dashboard.receitasPorHospital.fold<double>(0, (s, c) => s + c.valor),
-      recebidoEsperado,
-    );
-    expect(
-      dashboard.despesasPorCategoria.fold<double>(0, (s, c) => s + c.valor),
-      despesasEsperadas,
-    );
-  });
+      expect(dashboard.totalReceitas, recebidoEsperado);
+      expect(dashboard.totalDespesas, despesasEsperadas);
+      expect(dashboard.saldo, saldoEsperado);
+      // Gráfico de receitas soma o mesmo total do card.
+      expect(
+        dashboard.receitasPorHospital.fold<double>(0, (s, c) => s + c.valor),
+        recebidoEsperado,
+      );
+      expect(
+        dashboard.despesasPorCategoria.fold<double>(0, (s, c) => s + c.valor),
+        despesasEsperadas,
+      );
+    },
+  );
 
-  test('Relatórios: saldo (recebido − despesas) é o mesmo da Home e do Financeiro',
-      () async {
-    final relatorioPlantoes = await GerarRelatorioPlantoesUseCase(
-      obterPlantoes,
-    )(usuarioId, mes: novembro);
-    final relatorioDespesas = await GerarRelatorioDespesasUseCase(
-      obterDespesas,
-    )(usuarioId, mes: novembro);
+  test(
+    'Relatórios: saldo (recebido − despesas) é o mesmo da Home e do Financeiro',
+    () async {
+      final relatorioPlantoes = await GerarRelatorioPlantoesUseCase(
+        obterPlantoes,
+        recebimentos,
+      )(usuarioId, mes: novembro);
+      final relatorioDespesas = await GerarRelatorioDespesasUseCase(
+        obterDespesas,
+      )(usuarioId, mes: novembro);
 
-    expect(relatorioPlantoes.totalRecebido, recebidoEsperado);
-    expect(
-      relatorioPlantoes.totalRecebido - relatorioDespesas.total,
-      saldoEsperado,
-    );
-    // Cancelado não conta como plantão do mês: pago, parcial, competência-nov e
-    // pendente = 4 (competência-dez e cancelado ficam de fora).
-    expect(relatorioPlantoes.quantidade, 4);
+      expect(relatorioPlantoes.totalRecebido, recebidoEsperado);
+      expect(
+        relatorioPlantoes.totalRecebido - relatorioDespesas.total,
+        saldoEsperado,
+      );
+      // Cancelado não conta como plantão do mês: pago, parcial, competência-nov e
+      // pendente = 4 (competência-dez e cancelado ficam de fora).
+      expect(relatorioPlantoes.quantidade, 4);
 
-    final mes = MesComparativo(
-      mes: novembro,
-      totalDespesas: relatorioDespesas.total,
-      totalPlantoes: relatorioPlantoes.total,
-      totalRecebido: relatorioPlantoes.totalRecebido,
-      quantidadeDespesas: relatorioDespesas.quantidade,
-      quantidadePlantoes: relatorioPlantoes.quantidade,
-    );
-    expect(mes.saldo, saldoEsperado);
-  });
+      final mes = MesComparativo(
+        mes: novembro,
+        totalDespesas: relatorioDespesas.total,
+        totalPlantoes: relatorioPlantoes.total,
+        totalRecebido: relatorioPlantoes.totalRecebido,
+        quantidadeDespesas: relatorioDespesas.quantidade,
+        quantidadePlantoes: relatorioPlantoes.quantidade,
+      );
+      expect(mes.saldo, saldoEsperado);
+    },
+  );
 
-  test('Metas: a economia comparada à meta é o mesmo saldo das outras telas',
-      () async {
-    final dashboard = await BuscarDashboardUseCase(
-      repo,
-      obterPlantoes,
-      obterDespesas,
-    )(usuarioId, 11, 2026);
-    final meta = dashboard.metas.single;
+  test(
+    'Metas: a economia comparada à meta é o mesmo saldo das outras telas',
+    () async {
+      final dashboard = await BuscarDashboardUseCase(
+        repo,
+        obterPlantoes,
+        obterDespesas,
+        recebimentos,
+      )(usuarioId, 11, 2026);
+      final meta = dashboard.metas.single;
 
-    // A página passa `data.saldo` como economiaAtual de cada meta.
-    expect(meta.percentualAtingido(dashboard.saldo), 50.0); // 1900 / 3800
-  });
+      // A página passa `data.saldo` como economiaAtual de cada meta.
+      expect(meta.percentualAtingido(dashboard.saldo), 50.0); // 1900 / 3800
+    },
+  );
 
-  test('card "Plantões" da Home = card "Plantões" dos Relatórios (mês, sem cancelados)',
-      () async {
-    final home = await ObterResumoFinanceiroUseCase(
-      obterDespesasMensaisUseCase: obterDespesas,
-      obterPlantoesMensaisUseCase: obterPlantoes,
-    )(usuarioId, mesReferencia: novembro);
-    final relatorio = await GerarRelatorioPlantoesUseCase(
-      obterPlantoes,
-    )(usuarioId, mes: novembro);
+  test(
+    'card "Plantões" da Home = card "Plantões" dos Relatórios (mês, sem cancelados)',
+    () async {
+      final home = await ObterResumoFinanceiroUseCase(
+        obterDespesasMensaisUseCase: obterDespesas,
+        obterPlantoesMensaisUseCase: obterPlantoes,
+        obterRecebimentosDoMesUseCase: recebimentos,
+      )(usuarioId, mesReferencia: novembro);
+      final relatorio = await GerarRelatorioPlantoesUseCase(
+        obterPlantoes,
+        recebimentos,
+      )(usuarioId, mes: novembro);
 
-    // Previsto = esperado de pago, parcial, competência-nov e pendente (4 x 1.000).
-    expect(home.totalPlantoesMes, 4000);
-    expect(home.totalPlantoesMes, relatorio.total);
-    expect(home.quantidadePlantoes, 4);
-    expect(home.quantidadePlantoes, relatorio.quantidade);
-  });
+      // Previsto = esperado de pago, parcial, competência-nov e pendente (4 x 1.000).
+      expect(home.totalPlantoesMes, 4000);
+      expect(home.totalPlantoesMes, relatorio.total);
+      expect(home.quantidadePlantoes, 4);
+      expect(home.quantidadePlantoes, relatorio.quantidade);
+    },
+  );
 
-  test('card de pendentes conta só o que falta receber, de todos os meses',
-      () async {
-    final servicoRepo = MockServicoRepo();
-    final pendenteDeAgosto = plantao(
-      'pendente-agosto',
-      data: DateTime(2026, 8, 10),
-      status: StatusServico.pendente,
-    );
-    when(() => servicoRepo.buscarPorUsuario(usuarioId)).thenAnswer(
-      (_) async => [...plantoes, pendenteDeAgosto],
-    );
+  test(
+    'card de pendentes conta só o que falta receber, de todos os meses',
+    () async {
+      final servicoRepo = MockServicoRepo();
+      final pendenteDeAgosto = plantao(
+        'pendente-agosto',
+        data: DateTime(2026, 8, 10),
+        status: StatusServico.pendente,
+      );
+      when(
+        () => servicoRepo.buscarPorUsuario(usuarioId),
+      ).thenAnswer((_) async => [...plantoes, pendenteDeAgosto]);
 
-    final home = await ObterResumoFinanceiroUseCase(
-      obterDespesasMensaisUseCase: obterDespesas,
-      obterPlantoesMensaisUseCase: obterPlantoes,
-      servicoRepository: servicoRepo,
-    )(usuarioId, mesReferencia: novembro);
+      final home = await ObterResumoFinanceiroUseCase(
+        obterDespesasMensaisUseCase: obterDespesas,
+        obterPlantoesMensaisUseCase: obterPlantoes,
+        obterRecebimentosDoMesUseCase: recebimentos,
+        servicoRepository: servicoRepo,
+      )(usuarioId, mesReferencia: novembro);
 
-    // Pendentes: o de novembro e o de agosto (2 x 1.000), não o total de plantões.
-    expect(home.quantidadePendentes, 2);
-    expect(home.saldoPendente, 2000);
-    // O card do mês não é afetado pelo plantão de agosto.
-    expect(home.quantidadePlantoes, 4);
-  });
+      // A receber (RN-03), de todos os meses: o que falta dos três parciais
+      // (400 + 500 + 600) e os dois pendentes, novembro e agosto (2 x 1.000).
+      expect(home.quantidadePendentes, 5);
+      expect(home.saldoPendente, 3500);
+      // O card do mês não é afetado pelo plantão de agosto.
+      expect(home.quantidadePlantoes, 4);
+    },
+  );
 
   test('as três telas concordam entre si', () async {
     final home = await ObterResumoFinanceiroUseCase(
       obterDespesasMensaisUseCase: obterDespesas,
       obterPlantoesMensaisUseCase: obterPlantoes,
+      obterRecebimentosDoMesUseCase: recebimentos,
     )(usuarioId, mesReferencia: novembro);
     final financeiro = await BuscarDashboardUseCase(
       repo,
       obterPlantoes,
       obterDespesas,
+      recebimentos,
     )(usuarioId, 11, 2026);
     final relPlantoes = await GerarRelatorioPlantoesUseCase(
       obterPlantoes,
+      recebimentos,
     )(usuarioId, mes: novembro);
-    final relDespesas = await GerarRelatorioDespesasUseCase(
-      obterDespesas,
-    )(usuarioId, mes: novembro);
+    final relDespesas = await GerarRelatorioDespesasUseCase(obterDespesas)(
+      usuarioId,
+      mes: novembro,
+    );
 
     final saldoRelatorios = relPlantoes.totalRecebido - relDespesas.total;
     expect(home.saldoMes, financeiro.saldo);

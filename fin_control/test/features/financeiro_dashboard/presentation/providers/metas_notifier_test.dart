@@ -197,23 +197,25 @@ void main() {
     },
   );
 
-  test('gastar muito NÃO atinge meta de economia (usa o saldo, não as despesas)',
-      () async {
-    when(() => buscar('u1', any(), any())).thenAnswer(
-      (_) async => DashboardData(
-        totalReceitas: 0,
-        totalDespesas: 5000, // saldo = -5000
-        despesasPorCategoria: const [],
-        receitasPorHospital: const [],
-        metas: [_meta('m1', 'Reserva', 1000)],
-      ),
-    );
+  test(
+    'gastar muito NÃO atinge meta de economia (usa o saldo, não as despesas)',
+    () async {
+      when(() => buscar('u1', any(), any())).thenAnswer(
+        (_) async => DashboardData(
+          totalReceitas: 0,
+          totalDespesas: 5000, // saldo = -5000
+          despesasPorCategoria: const [],
+          receitasPorHospital: const [],
+          metas: [_meta('m1', 'Reserva', 1000)],
+        ),
+      );
 
-    await carregar();
+      await carregar();
 
-    verifyNever(() => notificacoes.showGoalReachedNotification(any()));
-    verifyNever(() => notificacoes.showAlertNotification(any(), any()));
-  });
+      verifyNever(() => notificacoes.showGoalReachedNotification(any()));
+      verifyNever(() => notificacoes.showAlertNotification(any(), any()));
+    },
+  );
 
   test('alerta e meta atingida são avaliados por meta, não pelo mês', () async {
     final metas = [_meta('m1', 'Perto', 1000), _meta('m2', 'Longe', 9000)];

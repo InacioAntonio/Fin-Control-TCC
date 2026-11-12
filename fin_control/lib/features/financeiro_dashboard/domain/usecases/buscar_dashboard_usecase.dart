@@ -3,6 +3,7 @@ import 'package:fin_control/features/financeiro_dashboard/domain/entities/dashbo
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/resultado_mensal.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/repositories/i_financeiro_dashboard_repository.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/recebimento_usecases.dart';
 
 /// Monta o dashboard financeiro. Receitas e despesas vêm da mesma fonte e da
 /// mesma regra da Home e dos Relatórios (`ResultadoMensal`, ADR-0005); só as
@@ -11,11 +12,13 @@ class BuscarDashboardUseCase {
   final IFinanceiroDashboardRepository _repository;
   final ObterPlantoesMensaisUseCase _obterPlantoes;
   final ObterDespesasMensaisUseCase _obterDespesas;
+  final ObterRecebimentosDoMesUseCase _obterRecebimentos;
 
   const BuscarDashboardUseCase(
     this._repository,
     this._obterPlantoes,
     this._obterDespesas,
+    this._obterRecebimentos,
   );
 
   Future<DashboardData> call(String usuarioId, int mes, int ano) async {
@@ -29,11 +32,16 @@ class BuscarDashboardUseCase {
       usuarioId,
       mesReferencia: mesReferencia,
     );
+    final recebimentosFuture = _obterRecebimentos(
+      usuarioId,
+      mesReferencia: mesReferencia,
+    );
     final metasFuture = _repository.buscarMetas(usuarioId, mes, ano);
 
     final resultado = ResultadoMensal.calcular(
       plantoesDoMes: await plantoesFuture,
       despesasDoMes: await despesasFuture,
+      recebimentosDoMes: await recebimentosFuture,
     );
 
     return DashboardData(

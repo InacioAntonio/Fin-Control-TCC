@@ -4,19 +4,23 @@ import 'package:fin_control/features/despesas/domain/usecases/obter_despesas_men
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/resultado_mensal.dart';
 import 'package:fin_control/features/plantoes/domain/entities/totais_plantoes.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/obter_plantoes_mensais_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/recebimento_usecases.dart';
 import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repository.dart';
 
 class ObterResumoFinanceiroUseCase {
   final ObterDespesasMensaisUseCase _obterDespesasMensais;
   final ObterPlantoesMensaisUseCase _obterPlantoesMensais;
+  final ObterRecebimentosDoMesUseCase _obterRecebimentosDoMes;
   final IServicoRepository? _servicoRepository;
 
   const ObterResumoFinanceiroUseCase({
     required ObterDespesasMensaisUseCase obterDespesasMensaisUseCase,
     required ObterPlantoesMensaisUseCase obterPlantoesMensaisUseCase,
+    required ObterRecebimentosDoMesUseCase obterRecebimentosDoMesUseCase,
     IServicoRepository? servicoRepository,
   }) : _obterDespesasMensais = obterDespesasMensaisUseCase,
        _obterPlantoesMensais = obterPlantoesMensaisUseCase,
+       _obterRecebimentosDoMes = obterRecebimentosDoMesUseCase,
        _servicoRepository = servicoRepository;
 
   Future<ResumoFinanceiroEntity> call(
@@ -43,6 +47,10 @@ class ObterResumoFinanceiroUseCase {
     final resultado = ResultadoMensal.calcular(
       plantoesDoMes: plantoesMes,
       despesasDoMes: despesas,
+      recebimentosDoMes: await _obterRecebimentosDoMes(
+        usuarioId,
+        mesReferencia: mesReferencia,
+      ),
     );
     final totalDespesas = resultado.totalDespesas;
 

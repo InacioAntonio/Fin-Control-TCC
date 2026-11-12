@@ -6,7 +6,8 @@ import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 /// meses, resultado de busca...). Home, Histórico e [ResultadoMensal] usam esta
 /// classe em vez de somar valores por conta própria.
 class TotaisPlantoes {
-  /// Σ `valorEsperado` dos plantões com [Servico.aReceber].
+  /// Σ [Servico.saldoAberto] dos plantões com [Servico.aReceber]: inclui o
+  /// que falta de um pagamento parcial e a glosa contestada (RN-03).
   final double aReceber;
 
   /// Quantidade de plantões com [Servico.aReceber].
@@ -56,7 +57,7 @@ class TotaisPlantoes {
       previsto += p.valorEsperado;
       quantidade++;
       if (p.aReceber) {
-        aReceber += p.valorEsperado;
+        aReceber += p.saldoAberto;
         qtdAReceber++;
       }
       if (p.foiRecebido) {

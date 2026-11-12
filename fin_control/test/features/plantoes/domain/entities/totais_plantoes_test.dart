@@ -45,8 +45,9 @@ void main() {
         plantao(StatusServico.cancelado, valorHora: 9999),
       ]);
 
-      expect(t.aReceber, 600);
-      expect(t.quantidadeAReceber, 3);
+      // 100 + 200 + 300 + o que falta do parcial (500 - 250 = 250).
+      expect(t.aReceber, 850);
+      expect(t.quantidadeAReceber, 4);
       expect(t.recebido, 650);
       expect(t.quantidadeRecebidos, 2);
       expect(t.previsto, 1500);
@@ -60,6 +61,45 @@ void main() {
         plantao(StatusServico.pendente, valorHora: 120),
       ]);
       expect(t.aReceber, closeTo(1419.96, 0.001));
+    });
+
+    test(
+      'parcial: o que falta entra em "a receber" (R\$ 900 com R\$ 500 pagos)',
+      () {
+        final t = TotaisPlantoes.calcular([
+          plantao(StatusServico.pagoParcial, valorHora: 900, recebido: 500),
+        ]);
+        expect(t.aReceber, 400);
+        expect(t.quantidadeAReceber, 1);
+        expect(t.recebido, 500);
+      },
+    );
+
+    test('glosa contestada continua devida; reconhecida não', () {
+      final contestada = Servico(
+        id: 'c',
+        usuarioId: 'u1',
+        tipo: tipo,
+        data: DateTime(2026, 11, 10),
+        valorHora: 900,
+        quantidade: 1,
+        valorRecebidoReal: 800,
+        glosaContestada: 100,
+        status: StatusServico.divergente,
+      );
+      final reconhecida = Servico(
+        id: 'r',
+        usuarioId: 'u1',
+        tipo: tipo,
+        data: DateTime(2026, 11, 10),
+        valorHora: 900,
+        quantidade: 1,
+        valorRecebidoReal: 800,
+        glosa: 100,
+        status: StatusServico.pago,
+      );
+      expect(TotaisPlantoes.calcular([contestada]).aReceber, 100);
+      expect(TotaisPlantoes.calcular([reconhecida]).aReceber, 0);
     });
   });
 }

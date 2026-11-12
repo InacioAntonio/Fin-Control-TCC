@@ -72,6 +72,9 @@ class Servico {
   final int percentualDesconto;
   final double valorRecebidoReal;
   final double glosa;
+
+  /// Glosa contestada: continua devida (agregado mantido pelo gatilho).
+  final double glosaContestada;
   final StatusServico status;
   final TipoPlantao? tipoPlantao;
   final OrigemPlantao? origemPlantao;
@@ -109,6 +112,7 @@ class Servico {
     this.percentualDesconto = 0,
     required this.valorRecebidoReal,
     this.glosa = 0,
+    this.glosaContestada = 0,
     required this.status,
     this.tipoPlantao,
     this.origemPlantao,
@@ -170,12 +174,17 @@ class Servico {
 
   double get valorLiquidoPrevisto => valorEsperado;
 
-  /// Ainda falta receber (pendente, atrasado ou divergente). Fonte única usada
-  /// pelo resumo do dashboard e pelo totalizador do histórico.
-  bool get aReceber =>
-      status == StatusServico.pendente ||
-      status == StatusServico.atrasado ||
-      status == StatusServico.divergente;
+  /// Quanto ainda falta receber: esperado − recebido − glosa reconhecida
+  /// (RN-03). A glosa contestada continua em aberto. Cancelado não tem saldo.
+  double get saldoAberto {
+    if (status == StatusServico.cancelado) return 0;
+    final saldo = valorEsperado - valorRecebidoReal - glosa;
+    return saldo > 0 ? saldo : 0;
+  }
+
+  /// Ainda falta receber (inclui pagamento parcial e glosa contestada). Fonte
+  /// única usada pelo resumo do dashboard e pelo totalizador do histórico.
+  bool get aReceber => saldoAberto > 0.01;
 
   /// Perda financeira real: o que era esperado menos o que entrou na conta.
   /// A glosa explica parte da diferença, mas não a anula — o médico ainda
@@ -212,6 +221,7 @@ class Servico {
     int? percentualDesconto,
     double? valorRecebidoReal,
     double? glosa,
+    double? glosaContestada,
     StatusServico? status,
     TipoPlantao? tipoPlantao,
     OrigemPlantao? origemPlantao,
@@ -247,6 +257,7 @@ class Servico {
       percentualDesconto: percentualDesconto ?? this.percentualDesconto,
       valorRecebidoReal: valorRecebidoReal ?? this.valorRecebidoReal,
       glosa: glosa ?? this.glosa,
+      glosaContestada: glosaContestada ?? this.glosaContestada,
       status: status ?? this.status,
       tipoPlantao: tipoPlantao ?? this.tipoPlantao,
       origemPlantao: origemPlantao ?? this.origemPlantao,

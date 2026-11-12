@@ -14,6 +14,7 @@ class ServicoModel extends Servico {
     super.percentualDesconto,
     required super.valorRecebidoReal,
     super.glosa,
+    super.glosaContestada,
     required super.status,
     super.tipoPlantao,
     super.origemPlantao,
@@ -67,6 +68,7 @@ class ServicoModel extends Servico {
       valorRecebidoReal:
           (json['valor_recebido_real'] as num?)?.toDouble() ?? 0.0,
       glosa: (json['glosa'] as num?)?.toDouble() ?? 0.0,
+      glosaContestada: (json['glosa_contestada'] as num?)?.toDouble() ?? 0.0,
       status: Servico.calcularStatusEfetivo(
         _parseStatus(json['status'] as String?),
         dataServico,
