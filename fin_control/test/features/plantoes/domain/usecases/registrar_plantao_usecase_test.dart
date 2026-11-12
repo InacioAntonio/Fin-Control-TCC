@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:fin_control/features/plantoes/domain/entities/resultado_registro_plantao.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repository.dart';
@@ -9,6 +10,14 @@ import 'package:fin_control/features/plantoes/data/models/servico_model.dart';
 class MockServicoRepository extends Mock implements IServicoRepository {}
 
 class FakeServico extends Fake implements Servico {}
+
+void _semSemelhantes(MockServicoRepository repo) => when(
+  () => repo.buscarSemelhantes(
+    usuarioId: any(named: 'usuarioId'),
+    tipoServicoId: any(named: 'tipoServicoId'),
+    data: any(named: 'data'),
+  ),
+).thenAnswer((_) async => []);
 
 void main() {
   late RegistrarPlantaoUseCase useCase;
@@ -34,6 +43,7 @@ void main() {
   group('RegistrarPlantaoUseCase', () {
     test('deve registrar plantão fixo com valor e origem corretos', () async {
       when(() => mockRepository.registrar(any())).thenAnswer((_) async {});
+      _semSemelhantes(mockRepository);
 
       final dataPlantao = DateTime(2026, 10, 15);
       await useCase(
@@ -67,6 +77,7 @@ void main() {
       'deve registrar plantão de cobertura/troca preservando informações',
       () async {
         when(() => mockRepository.registrar(any())).thenAnswer((_) async {});
+        _semSemelhantes(mockRepository);
 
         final dataPlantao = DateTime(2026, 10, 16);
         await useCase(
@@ -138,6 +149,71 @@ void main() {
 
       expect(fromJson.origemPlantao, OrigemPlantao.extra);
       expect(fromJson.origemPlantao?.label, 'Extra / Coringa');
+    });
+  });
+
+  group('RegistrarPlantaoUseCase - plantão semelhante (RN-01)', () {
+    final dia = DateTime(2026, 11, 12);
+    final existente = Servico(
+      id: 'existente',
+      usuarioId: 'user-123',
+      tipo: tipoServico,
+      data: dia,
+      valorHora: 150,
+      quantidade: 1,
+      valorRecebidoReal: 150,
+      status: StatusServico.pago,
+    );
+
+    Future<ResultadoRegistroPlantao> chamar({bool confirmar = false}) =>
+        useCase(
+          tipoServico: tipoServico,
+          data: dia,
+          quantidade: 12,
+          valorHora: 100,
+          confirmarSemelhante: confirmar,
+        );
+
+    test('sem semelhante: grava e devolve PlantaoRegistrado', () async {
+      _semSemelhantes(mockRepository);
+      when(() => mockRepository.registrar(any())).thenAnswer((_) async {});
+
+      final r = await chamar();
+
+      expect(r, isA<PlantaoRegistrado>());
+      verify(() => mockRepository.registrar(any())).called(1);
+    });
+
+    test('com semelhante: NÃO grava e devolve os semelhantes', () async {
+      when(
+        () => mockRepository.buscarSemelhantes(
+          usuarioId: 'user-123',
+          tipoServicoId: 'tipo-hosp-1',
+          data: dia,
+        ),
+      ).thenAnswer((_) async => [existente]);
+
+      final r = await chamar();
+
+      expect(r, isA<PlantaoSemelhanteEncontrado>());
+      expect((r as PlantaoSemelhanteEncontrado).semelhantes, [existente]);
+      verifyNever(() => mockRepository.registrar(any()));
+    });
+
+    test('confirmarSemelhante: grava sem consultar semelhantes', () async {
+      when(() => mockRepository.registrar(any())).thenAnswer((_) async {});
+
+      final r = await chamar(confirmar: true);
+
+      expect(r, isA<PlantaoRegistrado>());
+      verifyNever(
+        () => mockRepository.buscarSemelhantes(
+          usuarioId: any(named: 'usuarioId'),
+          tipoServicoId: any(named: 'tipoServicoId'),
+          data: any(named: 'data'),
+        ),
+      );
+      verify(() => mockRepository.registrar(any())).called(1);
     });
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/di/injection.dart';
 import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
+import 'package:fin_control/features/plantoes/domain/entities/resultado_registro_plantao.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/totais_plantoes.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
@@ -317,10 +318,12 @@ final ultimosPlantoesProvider =
 // 5. AÇÕES (MUTAÇÕES) — loading/erro vivem no AsyncValue, nunca no widget
 // =============================================================================
 
-/// Registrar plantão. Sucesso invalida os providers financeiros dependentes.
-class RegistrarPlantaoNotifier extends AsyncNotifier<void> {
+/// Registrar plantão. Gravar invalida os providers financeiros dependentes;
+/// achar plantão parecido (nada gravado) não invalida nada.
+class RegistrarPlantaoNotifier
+    extends AsyncNotifier<ResultadoRegistroPlantao?> {
   @override
-  FutureOr<void> build() {}
+  FutureOr<ResultadoRegistroPlantao?> build() => null;
 
   Future<void> registrar({
     required TipoServico tipoServico,
@@ -331,6 +334,7 @@ class RegistrarPlantaoNotifier extends AsyncNotifier<void> {
     OrigemPlantao? origemPlantao,
     int percentualDesconto = 0,
     String? observacoes,
+    bool confirmarSemelhante = false,
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(
@@ -343,16 +347,18 @@ class RegistrarPlantaoNotifier extends AsyncNotifier<void> {
         origemPlantao: origemPlantao,
         percentualDesconto: percentualDesconto,
         observacoes: observacoes,
+        confirmarSemelhante: confirmarSemelhante,
       ),
     );
-    if (!state.hasError) notificarMutacaoFinanceiraRef(ref);
+    if (state.value is PlantaoRegistrado) notificarMutacaoFinanceiraRef(ref);
   }
 }
 
 final registrarPlantaoProvider =
-    AsyncNotifierProvider.autoDispose<RegistrarPlantaoNotifier, void>(
-      RegistrarPlantaoNotifier.new,
-    );
+    AsyncNotifierProvider.autoDispose<
+      RegistrarPlantaoNotifier,
+      ResultadoRegistroPlantao?
+    >(RegistrarPlantaoNotifier.new);
 
 /// Confirmar recebimento. O estado de dados carrega o novo [StatusServico]
 /// (null = ocioso) para a UI escolher a mensagem.

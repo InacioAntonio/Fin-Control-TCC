@@ -69,6 +69,29 @@ class ConfirmationModal extends StatelessWidget {
     );
   }
 
+  /// Alerta: a ação é permitida, mas suspeita (ex.: plantão parecido já
+  /// cadastrado). Mesmo layout das outras variantes, em âmbar.
+  factory ConfirmationModal.warning({
+    required String title,
+    required String description,
+    String confirmText = 'Continuar',
+    required VoidCallback onConfirm,
+    required VoidCallback onCancel,
+  }) {
+    return ConfirmationModal(
+      title: title,
+      description: description,
+      confirmText: confirmText,
+      icon: Icons.warning_amber_rounded,
+      iconBackgroundColor: AppColors.tertiaryContainer,
+      iconColor: AppColors.tertiary,
+      confirmButtonColor: AppColors.tertiary,
+      confirmTextColor: AppColors.onTertiary,
+      onConfirm: onConfirm,
+      onCancel: onCancel,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -236,6 +259,25 @@ extension ConfirmationModalExtension on BuildContext {
           backgroundColor: Colors.transparent,
           builder: (context) =>
               DeleteConfirmationBottomSheet(itemName: itemName),
+        )) ??
+        false;
+  }
+
+  Future<bool> showWarningConfirmation({
+    required String title,
+    required String description,
+    String confirmText = 'Continuar',
+  }) async {
+    return (await showDialog<bool>(
+          context: this,
+          barrierDismissible: false,
+          builder: (context) => ConfirmationModal.warning(
+            title: title,
+            description: description,
+            confirmText: confirmText,
+            onConfirm: () => Navigator.of(context).pop(true),
+            onCancel: () => Navigator.of(context).pop(false),
+          ),
         )) ??
         false;
   }

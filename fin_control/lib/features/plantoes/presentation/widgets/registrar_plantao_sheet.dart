@@ -7,7 +7,11 @@ import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/validation/zod.dart';
+import 'package:intl/intl.dart';
+import 'package:fin_control/features/plantoes/domain/entities/resultado_registro_plantao.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/features/plantoes/presentation/extensions/status_servico_extension.dart';
+import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/tipo_servico_sheet.dart';
@@ -192,20 +196,57 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
       observacoesFinais = obsTexto;
     }
 
-    unawaited(
-      ref
-          .read(registrarPlantaoProvider.notifier)
-          .registrar(
-            tipoServico: tipoServico,
-            data: _dataSelecionada,
-            quantidade: quantidade,
-            valorHora: valorHora,
-            tipoPlantao: _tipoPlantao,
-            origemPlantao: _origemPlantao,
-            percentualDesconto: tipoServico.valorDesconto.round(),
-            observacoes: observacoesFinais,
-          ),
+    // Guarda a chamada para reenviar com confirmação se o usuário aceitar o
+    // aviso de plantão parecido. É só uma closure, não estado de carregamento.
+    _registrar = ({required bool confirmarSemelhante}) => ref
+        .read(registrarPlantaoProvider.notifier)
+        .registrar(
+          tipoServico: tipoServico,
+          data: _dataSelecionada,
+          quantidade: quantidade,
+          valorHora: valorHora,
+          tipoPlantao: _tipoPlantao,
+          origemPlantao: _origemPlantao,
+          percentualDesconto: tipoServico.valorDesconto.round(),
+          observacoes: observacoesFinais,
+          confirmarSemelhante: confirmarSemelhante,
+        );
+    unawaited(_registrar!(confirmarSemelhante: false));
+  }
+
+  Future<void> Function({required bool confirmarSemelhante})? _registrar;
+
+  Future<void> _avisarPlantaoSemelhante(List<Servico> semelhantes) async {
+    final confirmou = await context.showWarningConfirmation(
+      title: 'Plantão parecido já cadastrado',
+      description: _descricaoSemelhantes(semelhantes),
+      confirmText: 'Cadastrar mesmo assim',
     );
+    if (confirmou && mounted) {
+      unawaited(_registrar?.call(confirmarSemelhante: true));
+    }
+  }
+
+  static String _descricaoSemelhantes(List<Servico> semelhantes) {
+    final dataFmt = DateFormat('dd/MM/yyyy');
+    final moeda = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
+    final primeiro = semelhantes.first;
+    final itens = semelhantes
+        .take(3)
+        .map((s) {
+          final status = s.status.label.toLowerCase();
+          final statusCapitalizado =
+              status[0].toUpperCase() + status.substring(1);
+          return '• ${s.quantidade.toStringAsFixed(0)}h · '
+              '${moeda.format(s.valorEsperado)} · $statusCapitalizado';
+        })
+        .join('\n');
+    final extras = semelhantes.length > 3
+        ? '\ne mais ${semelhantes.length - 3}'
+        : '';
+    return 'Você já tem um plantão em ${dataFmt.format(primeiro.data)} '
+        'no ${primeiro.tipo.nome}:\n$itens$extras\n\n'
+        'Quer cadastrar outro mesmo assim?';
   }
 
   @override
@@ -213,19 +254,26 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
     final isSaving = ref.watch(registrarPlantaoProvider).isLoading;
     ref.listen(registrarPlantaoProvider, (prev, next) {
       final messenger = ScaffoldMessenger.of(context);
-      if (next is AsyncError) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(mensagemAmigavel(next.error))),
-        );
-      } else if (prev is AsyncLoading && next is AsyncData) {
-        widget.onSalvo?.call();
-        Navigator.of(context).pop();
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Plantão registrado com sucesso!'),
-            backgroundColor: AppColors.secondary,
-          ),
-        );
+      final erro = next.error;
+      if (next.hasError && erro != null) {
+        messenger.showSnackBar(SnackBar(content: Text(mensagemAmigavel(erro))));
+        return;
+      }
+      if (prev is! AsyncLoading) return;
+      switch (next.value) {
+        case PlantaoSemelhanteEncontrado(:final semelhantes):
+          unawaited(_avisarPlantaoSemelhante(semelhantes));
+        case PlantaoRegistrado():
+          widget.onSalvo?.call();
+          Navigator.of(context).pop();
+          messenger.showSnackBar(
+            const SnackBar(
+              content: Text('Plantão registrado com sucesso!'),
+              backgroundColor: AppColors.secondary,
+            ),
+          );
+        case null:
+          break;
       }
     });
     final tiposAsync = widget.tipoServico == null
