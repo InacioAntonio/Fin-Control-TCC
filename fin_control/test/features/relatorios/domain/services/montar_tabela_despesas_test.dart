@@ -90,6 +90,22 @@ void main() {
     expect(t.linhas.single[1], const CelulaTexto('Combustível'));
   });
 
+  test(
+    'mesmo nome em duas categorias (sistema + usuário): filtro pega as duas',
+    () {
+      const transporteSistema = CategoriaDespesa(id: 's', nome: 'Transporte');
+      const transporteUsuario = CategoriaDespesa(id: 'u', nome: 'Transporte');
+      final t = montarTabelaDespesas([
+        _d('1', transporteSistema, 100, DateTime(2026, 10, 1)),
+        _d('2', transporteUsuario, 50, DateTime(2026, 10, 2)),
+        _d('3', _combustivel, 999, DateTime(2026, 10, 3)),
+      ], _filtro(categorias: {'Transporte': 'Transporte'}));
+
+      expect(t.linhas, hasLength(2));
+      expect(t.total![3], CelulaMoeda(150));
+    },
+  );
+
   test('intervalo: inclui a despesa de novembro', () {
     final t = montarTabelaDespesas(despesas, _filtro(ate: DateTime(2026, 11)));
     expect(t.linhas, hasLength(3));

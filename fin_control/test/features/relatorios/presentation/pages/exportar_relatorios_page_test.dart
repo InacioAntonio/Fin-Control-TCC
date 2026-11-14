@@ -61,13 +61,13 @@ void main() {
     );
   });
 
-  testWidgets('fatia 1: só Plantões disponível; os outros "Em breve"', (
+  testWidgets('fatias 1 e 2 disponíveis; Por serviço e Completo "Em breve"', (
     tester,
   ) async {
     await _abrirCatalogo(tester);
-    // Plantões (topo) mostra os formatos aceitos.
-    expect(find.text('XLSX'), findsOneWidget);
-    expect(find.text('CSV'), findsOneWidget);
+    // Os disponíveis mostram os formatos aceitos (os da 1ª tela).
+    expect(find.text('XLSX'), findsWidgets);
+    expect(find.text('CSV'), findsWidgets);
 
     final disponiveis = <String>[];
     for (final titulo in [
@@ -87,7 +87,12 @@ void main() {
       );
       if (card.onTap != null) disponiveis.add(titulo);
     }
-    expect(disponiveis, ['Plantões']);
+    expect(disponiveis, [
+      'Plantões',
+      'Pagamentos e glosas',
+      'Despesas',
+      'Balanço mensal',
+    ]);
     expect(find.text('Em breve'), findsWidgets);
   });
 
@@ -117,7 +122,7 @@ void main() {
 
   testWidgets('tocar num relatório "Em breve" não abre nada', (tester) async {
     await _abrirCatalogo(tester);
-    await tester.tap(find.text('Despesas'));
+    await tester.tap(find.text('Por serviço'));
     await tester.pumpAndSettle();
     expect(find.text('Gerar planilha'), findsNothing);
   });

@@ -56,7 +56,8 @@ class FiltroExportacao {
   /// Só Pagamentos.
   final bool soComGlosa;
 
-  /// Categorias escolhidas (id → nome); vazio = todas. Só Despesas.
+  /// Categorias escolhidas (chave → nome); vazio = todas. Só Despesas. O
+  /// filtro compara pelo nome (ver `montarTabelaDespesas`).
   final Map<String, String> categorias;
 
   FiltroExportacao({

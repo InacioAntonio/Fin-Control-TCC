@@ -1,6 +1,7 @@
 import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/features/despesas/presentation/providers/despesas_providers.dart';
 import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
 import 'package:fin_control/features/relatorios/domain/entities/exportacao.dart';
 import 'package:fin_control/features/relatorios/presentation/providers/exportacao_providers.dart';
@@ -31,7 +32,9 @@ class _ExportarFiltrosSheetState extends ConsumerState<ExportarFiltrosSheet> {
   late DateTime _de;
   late DateTime _ate;
   final Map<String, String> _servicos = {};
+  final Map<String, String> _categorias = {};
   FiltroStatusPlantao _status = FiltroStatusPlantao.todos;
+  bool _soComGlosa = false;
   FormatoArquivo _formato = FormatoArquivo.xlsx;
 
   TipoRelatorio get _relatorio => widget.relatorio;
@@ -56,6 +59,8 @@ class _ExportarFiltrosSheetState extends ConsumerState<ExportarFiltrosSheet> {
     formato: _relatorio.aceitaCsv ? _formato : FormatoArquivo.xlsx,
     servicos: Map.of(_servicos),
     status: _status,
+    soComGlosa: _soComGlosa,
+    categorias: Map.of(_categorias),
   );
 
   @override
@@ -126,6 +131,38 @@ class _ExportarFiltrosSheetState extends ConsumerState<ExportarFiltrosSheet> {
             ),
           ),
         ],
+        if (_relatorio == TipoRelatorio.pagamentos) ...[
+          const SizedBox(height: 24),
+          SecaoFiltro(
+            titulo: 'Glosa',
+            child: SegmentadoTonal<bool>(
+              opcoes: const {false: 'Todos', true: 'Só com glosa'},
+              selecionado: _soComGlosa,
+              onChanged: (v) => setState(() => _soComGlosa = v),
+            ),
+          ),
+        ],
+        if (_relatorio == TipoRelatorio.despesas) ...[
+          const SizedBox(height: 24),
+          SecaoFiltro(
+            titulo: 'Categorias',
+            child: _chipsCampo(
+              ref
+                  .watch(categoriasDespesaProvider)
+                  // Um chip por nome: a mesma categoria pode existir no
+                  // sistema e como cópia do usuário (o filtro usa o nome).
+                  .whenData(
+                    (cs) => [
+                      for (final nome in {for (final c in cs) c.nome})
+                        (nome, nome),
+                    ],
+                  ),
+              _categorias,
+              'Não foi possível carregar as categorias. A planilha sai com '
+              'todas.',
+            ),
+          ),
+        ],
         if (_relatorio.aceitaCsv) ...[
           const SizedBox(height: 24),
           SecaoFiltro(
@@ -185,25 +222,35 @@ class _ExportarFiltrosSheetState extends ConsumerState<ExportarFiltrosSheet> {
     );
   }
 
-  Widget _servicosCampo() => ref
-      .watch(tiposServicoProvider)
-      .when(
-        loading: () => const LinearProgressIndicator(minHeight: 2),
-        error: (_, _) => Text(
-          'Não foi possível carregar os serviços. A planilha sai com todos.',
-          style: AppTypography.bodySm.copyWith(
-            color: AppColors.onSurfaceVariant,
-          ),
-        ),
-        data: (tipos) => ChipsSelecao(
-          opcoes: [for (final t in tipos) (t.id, t.nome)],
-          selecionados: _servicos.keys.toSet(),
-          onTodos: () => setState(_servicos.clear),
-          onAlternar: (id) => setState(() {
-            if (_servicos.remove(id) == null) {
-              _servicos[id] = tipos.firstWhere((t) => t.id == id).nome;
-            }
-          }),
-        ),
-      );
+  Widget _servicosCampo() => _chipsCampo(
+    ref
+        .watch(tiposServicoProvider)
+        .whenData((ts) => [for (final t in ts) (t.id, t.nome)]),
+    _servicos,
+    'Não foi possível carregar os serviços. A planilha sai com todos.',
+  );
+
+  /// Chips de seleção múltipla (id → nome) com loading e erro. Se a lista não
+  /// carregar, a exportação segue com "todos".
+  Widget _chipsCampo(
+    AsyncValue<List<(String, String)>> opcoes,
+    Map<String, String> escolhidos,
+    String mensagemErro,
+  ) => opcoes.when(
+    loading: () => const LinearProgressIndicator(minHeight: 2),
+    error: (_, _) => Text(
+      mensagemErro,
+      style: AppTypography.bodySm.copyWith(color: AppColors.onSurfaceVariant),
+    ),
+    data: (lista) => ChipsSelecao(
+      opcoes: lista,
+      selecionados: escolhidos.keys.toSet(),
+      onTodos: () => setState(escolhidos.clear),
+      onAlternar: (id) => setState(() {
+        if (escolhidos.remove(id) == null) {
+          escolhidos[id] = lista.firstWhere((o) => o.$1 == id).$2;
+        }
+      }),
+    ),
+  );
 }

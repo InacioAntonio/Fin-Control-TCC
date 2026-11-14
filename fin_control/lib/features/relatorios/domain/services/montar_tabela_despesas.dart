@@ -7,17 +7,20 @@ const colunasDespesas = ['Data', 'Categoria', 'Descrição', 'Valor'];
 
 /// Uma linha por despesa cujo mês da data está no período (RN-01), filtrada
 /// pelas categorias escolhidas, em ordem de data.
+///
+/// O filtro compara pelo **nome** da categoria: o mesmo nome pode existir como
+/// categoria do sistema e como cópia do usuário, e o médico enxerga uma só.
 TabelaExportacao montarTabelaDespesas(
   Iterable<Despesa> despesas,
   FiltroExportacao filtro,
 ) {
+  final nomes = filtro.categorias.values.toSet();
   final selecionadas =
       despesas
           .where(
             (d) =>
                 filtro.contemMes(d.data) &&
-                (filtro.categorias.isEmpty ||
-                    filtro.categorias.containsKey(d.categoria.id)),
+                (nomes.isEmpty || nomes.contains(d.categoria.nome)),
           )
           .toList()
         ..sort((a, b) => a.data.compareTo(b.data));

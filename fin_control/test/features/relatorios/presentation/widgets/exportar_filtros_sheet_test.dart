@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:fin_control/core/reactive/retry_policy.dart';
+import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
+import 'package:fin_control/features/despesas/presentation/providers/despesas_providers.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
 import 'package:fin_control/features/relatorios/domain/entities/exportacao.dart';
@@ -30,6 +32,16 @@ class _FakeTipos extends TiposServicoNotifier {
   Future<List<TipoServico>> build() => resposta();
 }
 
+class _FakeCategorias extends CategoriasDespesaNotifier {
+  @override
+  Future<List<CategoriaDespesa>> build() async => const [
+    CategoriaDespesa(id: 'c1', nome: 'Combustível'),
+    CategoriaDespesa(id: 'c2', nome: 'Aluguel consultório'),
+    // Cópia do usuário com o mesmo nome da do sistema (caso real no banco).
+    CategoriaDespesa(id: 'c3', nome: 'Combustível'),
+  ];
+}
+
 class _FakeExportar extends ExportarRelatorioNotifier {
   final Future<ArquivoExportado> Function() resposta;
   final filtros = <FiltroExportacao>[];
@@ -54,6 +66,7 @@ Future<void> _abrir(
   WidgetTester tester, {
   required _FakeExportar exportar,
   Future<List<TipoServico>> Function()? tipos,
+  TipoRelatorio relatorio = TipoRelatorio.plantoes,
 }) async {
   // Mesmo tamanho do emulador (1080x2400, densidade 2,625).
   tester.view.physicalSize = const Size(1080, 2400);
@@ -67,15 +80,16 @@ Future<void> _abrir(
           () => _FakeTipos(tipos ?? () async => _tipos),
         ),
         exportarRelatorioProvider.overrideWith(() => exportar),
+        categoriasDespesaProvider.overrideWith(_FakeCategorias.new),
       ],
       child: MaterialApp(
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
               onPressed: () => context.showAppBottomSheet<void>(
-                title: 'Plantões',
+                title: relatorio.label,
                 child: ExportarFiltrosSheet(
-                  relatorio: TipoRelatorio.plantoes,
+                  relatorio: relatorio,
                   mesPadrao: DateTime(2026, 10, 14),
                 ),
               ),
@@ -252,5 +266,98 @@ void main() {
     await _gerar(tester);
     await tester.pump();
     expect(exportar.filtros.single.servicos, isEmpty);
+  });
+
+  group('Cada relatório mostra só os seus filtros', () {
+    Future<void> secoes(
+      WidgetTester tester,
+      TipoRelatorio r,
+      List<String> esperadas,
+    ) async {
+      await _abrir(
+        tester,
+        exportar: _FakeExportar(() async => _arquivo),
+        relatorio: r,
+      );
+      const todas = [
+        'PERÍODO',
+        'SERVIÇOS',
+        'STATUS',
+        'GLOSA',
+        'CATEGORIAS',
+        'FORMATO',
+      ];
+      for (final s in todas) {
+        expect(
+          find.text(s),
+          esperadas.contains(s) ? findsOneWidget : findsNothing,
+          reason: '${r.label}: $s',
+        );
+      }
+    }
+
+    testWidgets('Pagamentos: período, serviços, glosa, formato', (
+      tester,
+    ) async {
+      await secoes(tester, TipoRelatorio.pagamentos, [
+        'PERÍODO',
+        'SERVIÇOS',
+        'GLOSA',
+        'FORMATO',
+      ]);
+    });
+
+    testWidgets('Despesas: período, categorias, formato', (tester) async {
+      await secoes(tester, TipoRelatorio.despesas, [
+        'PERÍODO',
+        'CATEGORIAS',
+        'FORMATO',
+      ]);
+    });
+
+    testWidgets('Balanço: só período e formato', (tester) async {
+      await secoes(tester, TipoRelatorio.balanco, ['PERÍODO', 'FORMATO']);
+    });
+  });
+
+  testWidgets('Pagamentos: envia serviço e "só com glosa"', (tester) async {
+    final exportar = _FakeExportar(() async => _arquivo);
+    await _abrir(
+      tester,
+      exportar: exportar,
+      relatorio: TipoRelatorio.pagamentos,
+    );
+
+    await tester.tap(find.text('PS Clóvis'));
+    await tester.tap(find.text('Só com glosa'));
+    await tester.pump();
+    await _gerar(tester);
+    await tester.pump();
+
+    final f = exportar.filtros.single;
+    expect(f.relatorio, TipoRelatorio.pagamentos);
+    expect(f.servicos, {'ps': 'PS Clóvis'});
+    expect(f.soComGlosa, isTrue);
+  });
+
+  testWidgets('Despesas: um chip por nome e envia as categorias escolhidas', (
+    tester,
+  ) async {
+    final exportar = _FakeExportar(() async => _arquivo);
+    await _abrir(tester, exportar: exportar, relatorio: TipoRelatorio.despesas);
+
+    expect(find.text('Combustível'), findsOneWidget);
+    await tester.tap(find.text('Aluguel consultório'));
+    await tester.ensureVisible(find.text('CSV'));
+    await tester.tap(find.text('CSV'));
+    await tester.pump();
+    await _gerar(tester);
+    await tester.pump();
+
+    final f = exportar.filtros.single;
+    expect(f.relatorio, TipoRelatorio.despesas);
+    expect(f.categorias, {'Aluguel consultório': 'Aluguel consultório'});
+    expect(f.servicos, isEmpty);
+    expect(f.formato, FormatoArquivo.csv);
   });
 }
