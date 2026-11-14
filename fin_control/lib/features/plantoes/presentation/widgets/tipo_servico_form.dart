@@ -5,6 +5,7 @@ import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 final _tipoServicoSchema = z.object({
   'nome': z.string().trim().min(
@@ -103,9 +104,7 @@ class _TipoServicoFormState extends State<TipoServicoForm> {
       });
       final firstMsg = validation.errors.values.first;
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(firstMsg)));
+        ScaffoldMessenger.of(context).mostrarErro(firstMsg);
       }
       return;
     }

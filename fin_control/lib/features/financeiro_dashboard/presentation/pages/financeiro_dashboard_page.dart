@@ -15,6 +15,7 @@ import 'package:fin_control/shared/widgets/molecules/clinical_app_bar.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
 import 'package:fin_control/features/financeiro_dashboard/domain/entities/meta_economia.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/widgets/definir_meta_sheet.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 class FinanceiroDashboardPage extends ConsumerWidget {
   const FinanceiroDashboardPage({super.key});
@@ -118,9 +119,9 @@ class FinanceiroDashboardPage extends ConsumerWidget {
     await ref.read(metaDeleteProvider.notifier).excluir(meta.id);
     final resultado = ref.read(metaDeleteProvider);
     if (resultado is AsyncError && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(mensagemAmigavel(resultado.error))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).mostrarErro(mensagemAmigavel(resultado.error));
     }
   }
 

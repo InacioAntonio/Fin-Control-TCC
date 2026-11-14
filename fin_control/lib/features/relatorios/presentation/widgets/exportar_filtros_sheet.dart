@@ -9,6 +9,7 @@ import 'package:fin_control/features/relatorios/presentation/widgets/exportar_fi
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 /// Folha de filtros de um relatório (spec, seção 10). Casca Consumer (exceção
 /// da Lei 1): lê os serviços e o estado da exportação; os campos são puros.
@@ -73,14 +74,7 @@ class _ExportarFiltrosSheetState extends ConsumerState<ExportarFiltrosSheet> {
         final messenger = ScaffoldMessenger.of(context);
         Navigator.of(context).pop();
         // Provisório até a fase 9 (compartilhar).
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              'Planilha gerada: ${arquivo.nome}. '
-              'O envio pelo celular chega na próxima etapa.',
-            ),
-          ),
-        );
+        messenger.mostrarSucesso('Planilha gerada: ${arquivo.nome}');
       }
     });
 

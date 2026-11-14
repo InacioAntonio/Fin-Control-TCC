@@ -4,6 +4,7 @@ import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/features/despesas/presentation/providers/despesas_providers.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 final _categoriaSchema = z.object({
   'nome': z.string().trim().min(1, 'Informe o nome da categoria.'),
@@ -42,9 +43,7 @@ class _AddCategoriaSheetState extends ConsumerState<AddCategoriaSheet> {
         _errors = validation.errors;
       });
       final firstMsg = validation.errors.values.first;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(firstMsg)));
+      ScaffoldMessenger.of(context).mostrarErro(firstMsg);
       return;
     }
 
@@ -56,12 +55,8 @@ class _AddCategoriaSheetState extends ConsumerState<AddCategoriaSheet> {
       if (mounted) navigator.pop(true);
     } catch (_) {
       if (mounted) {
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Não foi possível salvar a categoria. Tente novamente.',
-            ),
-          ),
+        messenger.mostrarErro(
+          'Não foi possível salvar a categoria. Tente novamente.',
         );
       }
     }

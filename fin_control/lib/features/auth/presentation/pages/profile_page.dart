@@ -6,6 +6,7 @@ import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/auth/presentation/providers/auth_providers.dart';
 import 'package:fin_control/features/auth/presentation/widgets/profile_form.dart';
 import 'package:fin_control/features/dashboard/presentation/widgets/error_view.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 /// Smart container: lê o estado do Riverpod e repassa dados/callbacks ao form.
 class ProfilePage extends ConsumerWidget {
@@ -19,13 +20,9 @@ class ProfilePage extends ConsumerWidget {
     ref.listen(profileSaveProvider, (prev, next) {
       final messenger = ScaffoldMessenger.of(context);
       if (next is AsyncError) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(mensagemAmigavel(next.error))),
-        );
+        messenger.mostrarErro(mensagemAmigavel(next.error));
       } else if (prev is AsyncLoading && next is AsyncData) {
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Perfil atualizado com sucesso')),
-        );
+        messenger.mostrarSucesso('Perfil atualizado');
         Navigator.of(context).pop();
       }
     });

@@ -9,6 +9,7 @@ import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:fin_control/core/validation/zod.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 final _metaSchema = z.object({
   'nome': z.string().trim().min(1, 'Informe um nome para a meta'),
@@ -80,9 +81,7 @@ class _DefinirMetaSheetState extends ConsumerState<DefinirMetaSheet> {
         _errors = validation.errors;
       });
       final firstMsg = validation.errors.values.first;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(firstMsg)));
+      ScaffoldMessenger.of(context).mostrarErro(firstMsg);
       return;
     }
 
@@ -104,9 +103,7 @@ class _DefinirMetaSheetState extends ConsumerState<DefinirMetaSheet> {
     final isSaving = ref.watch(metaSaveProvider).isLoading;
     ref.listen(metaSaveProvider, (prev, next) {
       if (next is AsyncError) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(next.error))));
+        ScaffoldMessenger.of(context).mostrarErro(mensagemAmigavel(next.error));
       } else if (prev is AsyncLoading && next is AsyncData) {
         Navigator.of(context).pop();
       }

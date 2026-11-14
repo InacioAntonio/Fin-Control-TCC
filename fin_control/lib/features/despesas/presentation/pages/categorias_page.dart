@@ -1,3 +1,4 @@
+import 'package:fin_control/core/theme/spacing.dart';
 import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/molecules/clinical_app_bar.dart';
 import 'package:fin_control/shared/widgets/molecules/clinical_empty_state.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 class CategoriasPage extends ConsumerWidget {
   const CategoriasPage({super.key});
@@ -37,9 +39,7 @@ class CategoriasPage extends ConsumerWidget {
             .deletarCategoria(categoria.id);
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(e))));
+          ScaffoldMessenger.of(context).mostrarErro(mensagemAmigavel(e));
         }
       }
     }
@@ -92,7 +92,7 @@ class CategoriasPage extends ConsumerWidget {
                 ref.read(categoriasDespesaProvider.notifier).recarregar(),
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(24),
+              padding: AppSpacing.listaComFab,
               itemCount: categorias.length,
               itemBuilder: (context, index) {
                 final cat = categorias[index];

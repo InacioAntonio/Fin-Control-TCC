@@ -13,6 +13,7 @@ import 'package:fin_control/features/despesas/presentation/widgets/categoria_res
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 final _despesaSchema = z.object({
   'descricao': z
@@ -129,9 +130,7 @@ class _DespesaFormSheetState extends ConsumerState<DespesaFormSheet>
 
     final idx = categorias.indexWhere((c) => c.id == _categoriaIdSelecionada);
     if (idx == -1) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Categoria não encontrada')));
+      ScaffoldMessenger.of(context).mostrarErro('Categoria não encontrada');
       return;
     }
 
@@ -158,7 +157,7 @@ class _DespesaFormSheetState extends ConsumerState<DespesaFormSheet>
       if (mounted) navigator.pop();
     } catch (e) {
       if (mounted) {
-        messenger.showSnackBar(SnackBar(content: Text(mensagemAmigavel(e))));
+        messenger.mostrarErro(mensagemAmigavel(e));
       }
     }
   }
@@ -183,7 +182,7 @@ class _DespesaFormSheetState extends ConsumerState<DespesaFormSheet>
       }
     } catch (e) {
       if (mounted) {
-        messenger.showSnackBar(SnackBar(content: Text(mensagemAmigavel(e))));
+        messenger.mostrarErro(mensagemAmigavel(e));
       }
     }
   }

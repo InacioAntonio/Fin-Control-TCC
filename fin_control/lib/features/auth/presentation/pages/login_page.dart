@@ -8,6 +8,7 @@ import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/auth/presentation/widgets/login_header.dart';
 import 'package:fin_control/features/auth/presentation/widgets/login_form.dart';
 import 'package:fin_control/features/auth/presentation/pages/register_page.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 class LoginPage extends ConsumerWidget {
   const LoginPage({super.key});
@@ -17,9 +18,7 @@ class LoginPage extends ConsumerWidget {
     final signIn = ref.watch(signInProvider);
     ref.listen(signInProvider, (prev, next) {
       if (next is AsyncError) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(next.error))));
+        ScaffoldMessenger.of(context).mostrarErro(mensagemAmigavel(next.error));
       } else if (prev is AsyncLoading && next is AsyncData) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(builder: (_) => const DashboardPage()),

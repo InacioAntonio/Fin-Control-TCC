@@ -28,40 +28,36 @@ class ServiceFooter extends StatelessWidget {
           ),
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      // Valor em cima e botões embaixo, dividindo a largura: não estoura com
+      // fonte grande nem em tela estreita.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Valor Base
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Valor Base',
-                style: AppTypography.label.copyWith(
-                  color: AppColors.outline,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'R\$ ${valorBase.toStringAsFixed(2).replaceAll('.', ',')}',
-                style: AppTypography.headlineSm.copyWith(
-                  color: AppColors.secondary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
+          Text(
+            'Valor Base',
+            style: AppTypography.label.copyWith(
+              color: AppColors.outline,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
+            ),
           ),
-          // Botões de ação
+          const SizedBox(height: 2),
+          Text(
+            'R\$ ${valorBase.toStringAsFixed(2).replaceAll('.', ',')}',
+            style: AppTypography.headlineSm.copyWith(
+              color: AppColors.secondary,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
               if (onVerPendentes != null) ...[
-                _buildVerPendentesButton(),
+                Expanded(child: _buildVerPendentesButton()),
                 const SizedBox(width: 8),
               ],
-              _buildRegistrarPlantaoButton(),
+              Expanded(child: _buildRegistrarPlantaoButton()),
             ],
           ),
         ],
@@ -86,6 +82,7 @@ class ServiceFooter extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(
                   Icons.schedule,
@@ -93,11 +90,17 @@ class ServiceFooter extends StatelessWidget {
                   size: 18,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  'Pendentes',
-                  style: AppTypography.bodySm.copyWith(
-                    color: AppColors.onSurface,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'Pendentes',
+                      maxLines: 1,
+                      style: AppTypography.bodySm.copyWith(
+                        color: AppColors.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -127,6 +130,7 @@ class ServiceFooter extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(
                   Icons.add_circle_outline,
@@ -134,11 +138,17 @@ class ServiceFooter extends StatelessWidget {
                   size: 18,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  'Plantão',
-                  style: AppTypography.bodySm.copyWith(
-                    color: AppColors.onPrimary,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'Plantão',
+                      maxLines: 1,
+                      style: AppTypography.bodySm.copyWith(
+                        color: AppColors.onPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ],
