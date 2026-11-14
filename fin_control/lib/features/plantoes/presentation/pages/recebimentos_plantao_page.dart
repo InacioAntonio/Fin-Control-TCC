@@ -38,7 +38,10 @@ class RecebimentosPlantaoPage extends ConsumerWidget {
     WidgetRef ref,
     Recebimento recebimento,
   ) async {
-    final confirmou = await context.showDeleteConfirmation(itemName: 'parcela');
+    final confirmou = await context.showDeleteConfirmation(
+      itemName: 'pagamento',
+      feminino: false,
+    );
     if (!confirmou || !context.mounted) return;
 
     await ref.read(recebimentoAcoesProvider.notifier).excluir(recebimento);

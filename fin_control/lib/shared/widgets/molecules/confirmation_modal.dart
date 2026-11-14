@@ -32,11 +32,13 @@ class ConfirmationModal extends StatelessWidget {
     required String itemName,
     required VoidCallback onConfirm,
     required VoidCallback onCancel,
+    bool feminino = true,
   }) {
+    final pronome = feminino ? 'esta' : 'este';
     return ConfirmationModal(
       title: 'Excluir $itemName?',
       description:
-          'Tem certeza que deseja remover esta $itemName? Esta ação não poderá ser desfeita e os dados serão removidos permanentemente.',
+          'Tem certeza que deseja remover $pronome $itemName? Esta ação não poderá ser desfeita e os dados serão removidos permanentemente.',
       confirmText: 'Excluir',
       icon: Icons.delete_forever,
       iconBackgroundColor: AppColors.errorContainer,
@@ -236,12 +238,16 @@ class ConfirmationModal extends StatelessWidget {
 }
 
 extension ConfirmationModalExtension on BuildContext {
-  Future<bool> showDeleteConfirmation({required String itemName}) async {
+  Future<bool> showDeleteConfirmation({
+    required String itemName,
+    bool feminino = true,
+  }) async {
     return (await showDialog<bool>(
           context: this,
           barrierDismissible: false,
           builder: (context) => ConfirmationModal.delete(
             itemName: itemName,
+            feminino: feminino,
             onConfirm: () => Navigator.of(context).pop(true),
             onCancel: () => Navigator.of(context).pop(false),
           ),

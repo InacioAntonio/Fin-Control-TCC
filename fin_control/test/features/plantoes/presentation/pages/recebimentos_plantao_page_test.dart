@@ -181,7 +181,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Excluir pagamento'));
     await tester.pumpAndSettle();
-    expect(find.text('Excluir parcela?'), findsOneWidget);
+    expect(find.text('Excluir pagamento?'), findsOneWidget);
     verifyNever(() => excluir(any()));
 
     await tester.tap(find.text('Cancelar'));
