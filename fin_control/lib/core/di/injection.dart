@@ -255,7 +255,11 @@ void setupDependencies() {
     ),
   );
   getIt.registerLazySingleton(
-    () => MontarExportacaoUseCase(getIt<IServicoRepository>()),
+    () => MontarExportacaoUseCase(
+      getIt<IServicoRepository>(),
+      getIt<IRecebimentoRepository>(),
+      getIt<IDespesaRepository>(),
+    ),
   );
   getIt.registerLazySingleton(
     () => ExportarRelatorioUseCase(getIt<MontarExportacaoUseCase>(), const {

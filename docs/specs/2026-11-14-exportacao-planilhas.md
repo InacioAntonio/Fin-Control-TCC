@@ -100,7 +100,7 @@ A importação (prioridade da orientadora) também precisa de um formato definid
 Sem mudança no banco. As colunas abaixo são o **contrato** do arquivo; **Plantões** vira o modelo da importação.
 
 - **Plantões:** `Data` · `Competência` · `Serviço (local)` · `Tipo de plantão` (Diurno, Noturno, Feriado, Sobreaviso, Fim de semana; `TipoPlantaoLabel`) · `Origem` (Fixo, Extra / Coringa, Cobertura / Troca; `OrigemPlantaoLabel`) · `Horas` · `Valor esperado` · `Recebido` · `Glosa reconhecida` · `Glosa contestada` · `Em aberto` · `Status` · `Nota fiscal` · `Observações`
-- **Pagamentos e glosas:** `Data do pagamento` · `Competência` · `Data do plantão` · `Serviço (local)` · `Valor recebido` · `Glosa` · `Situação da glosa` (Reconhecida / Contestada / —) · `Motivo da glosa` · `Nota fiscal` · `Observações`
+- **Pagamentos e glosas:** `Data do pagamento` · `Competência` · `Data do plantão` · `Serviço (local)` · `Valor recebido` · `Glosa` · `Situação da glosa` (Reconhecida / Contestada; vazia quando não há glosa) · `Motivo da glosa` · `Nota fiscal` · `Observações`
 - **Por serviço:** `Serviço (local)` · `Plantões` (qtd) · `Horas` · `Previsto` · `Recebido` · `Glosa reconhecida` · `Glosa contestada` · `Em aberto`
 - **Despesas:** `Data` · `Categoria` · `Descrição` · `Valor`
 - **Balanço mensal:** `Mês (competência)` · `Previsto` · `Recebido` · `Despesas` · `Saldo`
@@ -250,3 +250,4 @@ Cenário: Falha de rede
 | 2026-11-14 | Inácio Antônio | Troca o arquivo único por um **catálogo de relatórios** (Plantões, Pagamentos e glosas, Por serviço, Despesas, Balanço mensal, Completo); cada um é uma tabela, em .xlsx ou .csv; Completo só .xlsx |
 | 2026-11-14 | Inácio Antônio | Plantões ganha `Tipo de plantão` e `Origem`; cabeçalho sempre na linha 1 (metadados no rodapé do .xlsx); busca de meses em paralelo (`Future.wait`); tipos de célula obrigatórios (RN-08); escape contra fórmula no CSV (RN-08) |
 | 2026-11-14 | Inácio Antônio | Aprovada; plano em `docs/plans/2026-11-14-exportacao-planilhas.md` |
+| 2026-11-14 | Inácio Antônio | Pagamentos: "Situação da glosa" sem glosa sai como célula vazia (em vez de "—"), como as demais colunas opcionais |

@@ -81,6 +81,13 @@ class FiltroExportacao {
       m,
   ];
 
+  /// O mês de [data] (dia e hora ignorados; UTC vira local) está no período?
+  bool contemMes(DateTime data) {
+    final local = data.isUtc ? data.toLocal() : data;
+    final mes = DateTime(local.year, local.month);
+    return !mes.isBefore(mesInicial) && !mes.isAfter(mesFinal);
+  }
+
   /// Mensagem de erro para o usuário, ou `null` se o filtro é válido.
   String? validar() {
     if (mesFinal.isBefore(mesInicial)) {

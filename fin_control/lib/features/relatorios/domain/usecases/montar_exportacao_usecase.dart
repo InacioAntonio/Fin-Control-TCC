@@ -1,16 +1,31 @@
+import 'package:fin_control/features/despesas/domain/entities/despesa.dart';
+import 'package:fin_control/features/despesas/domain/repositories/i_despesa_repository.dart';
+import 'package:fin_control/features/plantoes/domain/entities/recebimento.dart';
+import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/features/plantoes/domain/repositories/i_recebimento_repository.dart';
 import 'package:fin_control/features/plantoes/domain/repositories/i_servico_repository.dart';
 import 'package:fin_control/features/relatorios/domain/entities/exportacao.dart';
 import 'package:fin_control/features/relatorios/domain/entities/tabela_exportacao.dart';
+import 'package:fin_control/features/relatorios/domain/services/montar_tabela_balanco.dart';
+import 'package:fin_control/features/relatorios/domain/services/montar_tabela_despesas.dart';
+import 'package:fin_control/features/relatorios/domain/services/montar_tabela_pagamentos.dart';
 import 'package:fin_control/features/relatorios/domain/services/montar_tabela_plantoes.dart';
 
-/// Busca os dados do usuário e monta as tabelas do relatório escolhido.
-/// Qualquer falha de busca derruba a exportação inteira (sem arquivo parcial).
+/// Busca só os dados que o relatório escolhido usa, em paralelo, e monta as
+/// tabelas. Qualquer falha de busca derruba a exportação inteira (sem arquivo
+/// parcial).
 class MontarExportacaoUseCase {
   final IServicoRepository _servicos;
+  final IRecebimentoRepository _recebimentos;
+  final IDespesaRepository _despesas;
   final DateTime Function() _agora;
 
-  MontarExportacaoUseCase(this._servicos, {DateTime Function()? agora})
-    : _agora = agora ?? DateTime.now;
+  MontarExportacaoUseCase(
+    this._servicos,
+    this._recebimentos,
+    this._despesas, {
+    DateTime Function()? agora,
+  }) : _agora = agora ?? DateTime.now;
 
   Future<PlanilhaExportacao> call({
     required String usuarioId,
@@ -19,21 +34,64 @@ class MontarExportacaoUseCase {
     final erro = filtro.validar();
     if (erro != null) throw Exception(erro);
 
-    final tabelas = switch (filtro.relatorio) {
-      TipoRelatorio.plantoes => [
-        montarTabelaPlantoes(
-          await _servicos.buscarPorUsuario(usuarioId),
-          filtro,
-        ),
-      ],
-      _ => throw Exception(
-        'O relatório "${filtro.relatorio.label}" ainda não está disponível.',
+    final relatorio = filtro.relatorio;
+    if (relatorio == TipoRelatorio.porServico ||
+        relatorio == TipoRelatorio.completo) {
+      throw Exception(
+        'O relatório "${relatorio.label}" ainda não está disponível.',
+      );
+    }
+
+    final usaPlantoes = relatorio != TipoRelatorio.despesas;
+    final usaRecebimentos =
+        relatorio == TipoRelatorio.pagamentos ||
+        relatorio == TipoRelatorio.balanco;
+    final usaDespesas =
+        relatorio == TipoRelatorio.despesas ||
+        relatorio == TipoRelatorio.balanco;
+
+    // eagerError: o primeiro erro sobe como veio, sem esperar as outras buscas.
+    final buscas = await Future.wait<Object>([
+      usaPlantoes
+          ? _servicos.buscarPorUsuario(usuarioId)
+          : Future.value(<Servico>[]),
+      usaRecebimentos
+          ? Future.wait(
+              filtro.meses.map(
+                (mes) => _recebimentos.listarPorCompetencia(usuarioId, mes),
+              ),
+              eagerError: true,
+            ).then((porMes) => porMes.expand((r) => r).toList())
+          : Future.value(<Recebimento>[]),
+      usaDespesas
+          ? _despesas.buscarPorUsuario(usuarioId)
+          : Future.value(<Despesa>[]),
+    ], eagerError: true);
+    final plantoes = buscas[0] as List<Servico>;
+    final recebimentos = buscas[1] as List<Recebimento>;
+    final despesas = buscas[2] as List<Despesa>;
+
+    final tabela = switch (relatorio) {
+      TipoRelatorio.plantoes => montarTabelaPlantoes(plantoes, filtro),
+      TipoRelatorio.pagamentos => montarTabelaPagamentos(
+        recebimentos,
+        plantoes,
+        filtro,
       ),
+      TipoRelatorio.despesas => montarTabelaDespesas(despesas, filtro),
+      TipoRelatorio.balanco => montarTabelaBalanco(
+        plantoes: plantoes,
+        despesas: despesas,
+        recebimentos: recebimentos,
+        filtro: filtro,
+      ),
+      TipoRelatorio.porServico ||
+      TipoRelatorio.completo => throw StateError('tratado acima'),
     };
 
     return PlanilhaExportacao(
       nomeArquivo: nomeArquivo(filtro),
-      tabelas: tabelas,
+      tabelas: [tabela],
       rodape: rodapeExportacao(filtro, geradoEm: _agora()),
     );
   }

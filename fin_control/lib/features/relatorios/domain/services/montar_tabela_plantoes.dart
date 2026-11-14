@@ -50,10 +50,7 @@ TabelaExportacao montarTabelaPlantoes(
   );
 }
 
-bool _noPeriodo(Servico p, FiltroExportacao f) {
-  final mes = p.mesReferencia;
-  return !mes.isBefore(f.mesInicial) && !mes.isAfter(f.mesFinal);
-}
+bool _noPeriodo(Servico p, FiltroExportacao f) => f.contemMes(p.mesReferencia);
 
 bool _doServico(Servico p, FiltroExportacao f) =>
     f.servicos.isEmpty || f.servicos.containsKey(p.tipo.id);

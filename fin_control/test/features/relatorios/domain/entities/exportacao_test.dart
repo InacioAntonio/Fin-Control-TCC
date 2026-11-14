@@ -91,6 +91,27 @@ void main() {
     });
   });
 
+  group('FiltroExportacao.contemMes', () {
+    final f = _filtro(de: DateTime(2026, 11), ate: DateTime(2027, 1));
+
+    test('bordas do intervalo, por mês (dia e hora não importam)', () {
+      expect(f.contemMes(DateTime(2026, 10, 31, 23, 59)), isFalse);
+      expect(f.contemMes(DateTime(2026, 11)), isTrue);
+      expect(f.contemMes(DateTime(2026, 12, 15)), isTrue);
+      expect(f.contemMes(DateTime(2027, 1, 31, 23, 59)), isTrue);
+      expect(f.contemMes(DateTime(2027, 2)), isFalse);
+    });
+
+    test('data em UTC é avaliada no horário local', () {
+      final utc = DateTime.utc(2026, 11, 1, 12);
+      final local = utc.toLocal();
+      expect(
+        f.contemMes(utc),
+        f.contemMes(DateTime(local.year, local.month, local.day)),
+      );
+    });
+  });
+
   group('FiltroExportacao.validar', () {
     test('filtro válido → null', () {
       expect(_filtro().validar(), isNull);
