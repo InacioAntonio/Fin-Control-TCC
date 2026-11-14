@@ -36,6 +36,18 @@ extension OrigemPlantaoLabel on OrigemPlantao {
   }[value];
 }
 
+/// Rótulo do status na UI e nas planilhas exportadas (RULES.md, R8).
+extension StatusServicoLabel on StatusServico {
+  String get label => switch (this) {
+    StatusServico.pago => 'PAGO',
+    StatusServico.pagoParcial => 'PARCIAL',
+    StatusServico.atrasado => 'ATRASADO',
+    StatusServico.divergente => 'DIVERGENTE',
+    StatusServico.cancelado => 'CANCELADO',
+    StatusServico.pendente => 'PENDENTE',
+  };
+}
+
 extension TipoPlantaoLabel on TipoPlantao {
   String get label => const {
     TipoPlantao.diurno: 'Diurno',

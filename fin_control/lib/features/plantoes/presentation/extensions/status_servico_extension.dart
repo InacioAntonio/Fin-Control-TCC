@@ -20,13 +20,4 @@ extension StatusServicoVisual on StatusServico {
     StatusServico.cancelado => AppColors.onSurfaceVariant,
     StatusServico.pendente => AppColors.pendenteText,
   };
-
-  String get label => switch (this) {
-    StatusServico.pago => 'PAGO',
-    StatusServico.pagoParcial => 'PARCIAL',
-    StatusServico.atrasado => 'ATRASADO',
-    StatusServico.divergente => 'DIVERGENTE',
-    StatusServico.cancelado => 'CANCELADO',
-    StatusServico.pendente => 'PENDENTE',
-  };
 }

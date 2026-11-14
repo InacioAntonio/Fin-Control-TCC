@@ -43,8 +43,8 @@ Cada montador e cada codificador é testado nas 4 faixas abaixo. O teste compara
 
 ### Fase 2: Montador de Plantões
 - `MontarTabelaPlantoes` (puro): filtra por `pertenceAoMes` no intervalo (RN-01), serviços, status pelos getters `aReceber`/`foiRecebido`/divergente (RN-03), cancelado só em "Todos" (RN-06); colunas da seção 8 com `Tipo de plantão` e `Origem`; linha Total via função de domínio.
-- `MontarExportacaoUseCase`: busca com `Future.wait` (plantões, despesas e `listarPorCompetencia` de cada mês em paralelo), falha em qualquer uma = erro; despacha pelo `TipoRelatorio` (nesta fatia, só Plantões).
-- **Testes:** cenários da spec (serviço + A receber, competência ≠ data, cancelado, vazio, intervalo de meses), tipos de célula de cada coluna, paralelismo com `Completer` e falha de um mês.
+- `MontarExportacaoUseCase`: valida o filtro, busca e despacha pelo `TipoRelatorio`. Nesta fatia só Plantões, que precisa de **uma** consulta (`buscarPorUsuario`); a busca paralela por mês entra na fase 6, quando Pagamentos e Balanço passam a usá-la.
+- **Testes:** cenários da spec (serviço + A receber, competência ≠ data, cancelado, vazio, intervalo de meses), tipos de célula de cada coluna, falha de busca sem planilha.
 - **Commit:** `feat(relatorios): montador do relatório de plantões`
 
 ### Fase 3: Codificadores e compartilhar
@@ -73,6 +73,7 @@ Cada montador e cada codificador é testado nas 4 faixas abaixo. O teste compara
 ## Fatia 2 — Pagamentos e glosas, Despesas, Balanço mensal
 
 ### Fase 6: Montadores
+- `MontarExportacaoUseCase` passa a buscar plantões, despesas e `listarPorCompetencia` de cada mês **em paralelo** (`Future.wait`); falha em qualquer uma = erro, sem arquivo. Teste com `Completer`: as N chamadas saem antes de qualquer resposta.
 - `MontarTabelaPagamentos` (competência do lançamento, serviço do plantão, "só com glosa"); `MontarTabelaDespesas` (mês da data, categorias); `MontarTabelaBalanco` (`ResultadoMensal` por mês + Total).
 - Funções de Total no domínio.
 - **Testes:** cenários da spec + invariantes RN-05 (saldo do Balanço == Relatórios; recebido do mês == Σ Pagamentos).
@@ -118,3 +119,5 @@ Sem banco: reverter os commits da branch (ou não mergear). Nenhum dado é alter
 | Data | Fase | Nota |
 | :-- | :-- | :-- |
 | 2026-11-14 | — | Spec aprovada; plano criado |
+| 2026-11-14 | 1 | Entidades de exportação (0fcd0f1). 26 testes |
+| 2026-11-14 | 2 | Montador de Plantões + use case. Filtro guarda id→nome de serviços/categorias (rodapé sem consulta extra). Rótulo de status (`StatusServicoLabel`) movido para o domínio (`servico.dart`), mesmos textos. Total soma as colunas exibidas (não usa `TotaisPlantoes.recebido`, que ignora divergentes); invariantes de previsto e em aberto testadas. Paralelismo adiado para a fase 6. 50 testes no domínio; plantões/dashboard/relatórios verdes (falhas só do crash intermitente, conferidas com stash) |

@@ -135,3 +135,18 @@ class TabelaExportacao {
     }
   }
 }
+
+/// Resultado da montagem: o que o codificador grava e o nome do arquivo.
+class PlanilhaExportacao {
+  final String nomeArquivo;
+  final List<TabelaExportacao> tabelas;
+
+  /// Linhas do rodapé do .xlsx (RF-10); o .csv não usa.
+  final List<String> rodape;
+
+  const PlanilhaExportacao({
+    required this.nomeArquivo,
+    required this.tabelas,
+    required this.rodape,
+  });
+}

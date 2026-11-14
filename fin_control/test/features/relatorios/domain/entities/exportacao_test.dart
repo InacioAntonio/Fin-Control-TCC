@@ -8,8 +8,8 @@ FiltroExportacao _filtro({
   DateTime? ate,
   FormatoArquivo formato = FormatoArquivo.xlsx,
   FiltroStatusPlantao status = FiltroStatusPlantao.todos,
-  Set<String> servicos = const {},
-  Set<String> categorias = const {},
+  Map<String, String> servicos = const {},
+  Map<String, String> categorias = const {},
   bool soComGlosa = false,
 }) => FiltroExportacao(
   relatorio: relatorio,
@@ -172,10 +172,9 @@ void main() {
             de: DateTime(2026, 11),
             ate: DateTime(2027, 2),
             status: FiltroStatusPlantao.aReceber,
-            servicos: {'a', 'b'},
+            servicos: {'a': 'UTI Walfredo 12h', 'b': 'PS Clóvis'},
           ),
           geradoEm: geradoEm,
-          nomesServicos: ['UTI Walfredo 12h', 'PS Clóvis'],
         ).first,
         'Fin-Control · Plantões · nov/2026 a fev/2027 · '
         'Serviços: UTI Walfredo 12h, PS Clóvis · Status: A receber',
@@ -183,8 +182,8 @@ void main() {
     });
 
     test('cada relatório mostra só os seus filtros', () {
-      String linha(FiltroExportacao f, {List<String> cats = const []}) =>
-          rodapeExportacao(f, geradoEm: geradoEm, nomesCategorias: cats).first;
+      String linha(FiltroExportacao f) =>
+          rodapeExportacao(f, geradoEm: geradoEm).first;
 
       expect(
         linha(_filtro(relatorio: TipoRelatorio.pagamentos, soComGlosa: true)),
@@ -192,8 +191,10 @@ void main() {
       );
       expect(
         linha(
-          _filtro(relatorio: TipoRelatorio.despesas, categorias: {'c'}),
-          cats: ['Combustível'],
+          _filtro(
+            relatorio: TipoRelatorio.despesas,
+            categorias: {'c': 'Combustível'},
+          ),
         ),
         'Fin-Control · Despesas · out/2026 · Categorias: Combustível',
       );

@@ -10,7 +10,6 @@ import 'package:fin_control/core/validation/zod.dart';
 import 'package:intl/intl.dart';
 import 'package:fin_control/features/plantoes/domain/entities/resultado_registro_plantao.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
-import 'package:fin_control/features/plantoes/presentation/extensions/status_servico_extension.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';

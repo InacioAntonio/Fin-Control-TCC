@@ -46,8 +46,9 @@ class FiltroExportacao {
   final DateTime mesFinal;
   final FormatoArquivo formato;
 
-  /// Ids de `TipoServico`; vazio = todos. Vale para Plantões e Pagamentos.
-  final Set<String> servicos;
+  /// `TipoServico` escolhidos (id → nome); vazio = todos. Vale para Plantões
+  /// e Pagamentos. O nome vai para o rodapé.
+  final Map<String, String> servicos;
 
   /// Só Plantões.
   final FiltroStatusPlantao status;
@@ -55,8 +56,8 @@ class FiltroExportacao {
   /// Só Pagamentos.
   final bool soComGlosa;
 
-  /// Ids de categoria; vazio = todas. Só Despesas.
-  final Set<String> categorias;
+  /// Categorias escolhidas (id → nome); vazio = todas. Só Despesas.
+  final Map<String, String> categorias;
 
   FiltroExportacao({
     required this.relatorio,
@@ -106,24 +107,22 @@ String nomeArquivo(FiltroExportacao f) {
 List<String> rodapeExportacao(
   FiltroExportacao f, {
   required DateTime geradoEm,
-  List<String> nomesServicos = const [],
-  List<String> nomesCategorias = const [],
 }) {
   final partes = ['Fin-Control', f.relatorio.label, _periodo(f)];
 
   switch (f.relatorio) {
     case TipoRelatorio.plantoes:
       partes
-        ..add(_servicos(f, nomesServicos))
+        ..add(_servicos(f))
         ..add('Status: ${f.status.label}');
     case TipoRelatorio.pagamentos:
-      partes.add(_servicos(f, nomesServicos));
+      partes.add(_servicos(f));
       if (f.soComGlosa) partes.add('Só com glosa');
     case TipoRelatorio.despesas:
       partes.add(
         f.categorias.isEmpty
             ? 'Todas as categorias'
-            : 'Categorias: ${nomesCategorias.join(', ')}',
+            : 'Categorias: ${f.categorias.values.join(', ')}',
       );
     case TipoRelatorio.porServico:
     case TipoRelatorio.balanco:
@@ -159,8 +158,9 @@ String _periodo(FiltroExportacao f) => f.mesInicial == f.mesFinal
     ? _mesAno(f.mesInicial)
     : '${_mesAno(f.mesInicial)} a ${_mesAno(f.mesFinal)}';
 
-String _servicos(FiltroExportacao f, List<String> nomes) =>
-    f.servicos.isEmpty ? 'Todos os serviços' : 'Serviços: ${nomes.join(', ')}';
+String _servicos(FiltroExportacao f) => f.servicos.isEmpty
+    ? 'Todos os serviços'
+    : 'Serviços: ${f.servicos.values.join(', ')}';
 
 String _dataHora(DateTime d) =>
     '${_doisDigitos(d.day)}/${_doisDigitos(d.month)}/${d.year} '
