@@ -14,6 +14,22 @@
 3. **Teste primeiro** em cada passo. Cada fase termina com `dart analyze` 0 issues, os testes da pasta passando (`flutter test -j 1`) e um commit.
 4. **Sem banco:** nenhuma migration, RLS ou consulta nova no Supabase.
 5. **Entrega em 3 fatias** (spec, risco 4). A fatia 1 já é usável sozinha; ⏸ = paro para você validar.
+6. **Sobriedade:** nada de abstração "para o futuro", parâmetro sem uso ou tela além do Stitch. O mínimo que cumpre a spec, com nomes do domínio.
+
+## Matriz de testes (vale para todas as fases)
+
+Cada montador e cada codificador é testado nas 4 faixas abaixo. O teste compara **valor e tipo** da célula, nunca só o texto renderizado.
+
+| Faixa | O que cobre | Exemplos concretos |
+| :-- | :-- | :-- |
+| **Melhor caso** | dados completos, um mês | 3 plantões do exemplo da spec → linhas, Total e rótulos exatos |
+| **Bordas** | intervalo com virada de ano; competência ≠ data; mês sem dados; 1 único item | nov/2026–fev/2027 = 4 meses; plantão 30/09 comp. 10/2026; arquivo só com cabeçalho e Total 0 |
+| **Dados sujos** | campos opcionais nulos; texto com `;`, `"`, quebra de linha, acento, emoji; texto começando com `= + - @`; valor 0 e negativo; centavos (0,1 + 0,2) | Tipo de plantão nulo → célula vazia; `Clínica "São Lucas"; ala B` íntegro; `-180` continua número; total 0,30, não 0,30000000000000004 |
+| **Pior caso** | falha de rede em uma das buscas; período invertido; Completo em CSV; linha com nº de colunas diferente do cabeçalho; valor `NaN`/infinito | erro claro e **nenhum arquivo**; `ArgumentError` em vez de planilha torta |
+
+**Contrato de rótulos:** cabeçalhos de coluna, nomes de aba, status e rótulos de enum são comparados com o texto exato da spec (seção 8). Mudou um rótulo → o teste quebra de propósito.
+
+**Contrato de tipos (Excel):** no `.xlsx` relido, cada coluna de valor/horas é `DoubleCellValue`/`IntCellValue` e cada coluna de data/competência é `DateCellValue`; um teste soma a coluna "Valor esperado" lida do arquivo e compara com o Total do domínio. No `.csv`, número sai `1450,00` (sem milhar, sem `R$`) e data `DD/MM/AAAA`.
 
 ---
 
