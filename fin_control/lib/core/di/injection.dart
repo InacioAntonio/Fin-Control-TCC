@@ -46,6 +46,11 @@ import 'package:fin_control/core/services/notification_service.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_despesas_usecase.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_plantoes_usecase.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/comparar_meses_usecase.dart';
+import 'package:fin_control/features/relatorios/data/codificadores/csv_codificador.dart';
+import 'package:fin_control/features/relatorios/data/codificadores/xlsx_codificador.dart';
+import 'package:fin_control/features/relatorios/domain/entities/exportacao.dart';
+import 'package:fin_control/features/relatorios/domain/usecases/exportar_relatorio_usecase.dart';
+import 'package:fin_control/features/relatorios/domain/usecases/montar_exportacao_usecase.dart';
 
 import 'package:fin_control/features/plantoes/domain/repositories/tipo_servico_repository.dart';
 import 'package:fin_control/features/plantoes/data/repositories/supabase_tipo_servico_repository.dart';
@@ -248,5 +253,14 @@ void setupDependencies() {
       gerarRelatorioDespesas: getIt<GerarRelatorioDespesasUseCase>(),
       gerarRelatorioPlantoes: getIt<GerarRelatorioPlantoesUseCase>(),
     ),
+  );
+  getIt.registerLazySingleton(
+    () => MontarExportacaoUseCase(getIt<IServicoRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ExportarRelatorioUseCase(getIt<MontarExportacaoUseCase>(), const {
+      FormatoArquivo.xlsx: XlsxCodificador(),
+      FormatoArquivo.csv: CsvCodificador(),
+    }),
   );
 }

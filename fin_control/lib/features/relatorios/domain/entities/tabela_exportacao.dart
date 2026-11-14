@@ -151,3 +151,11 @@ class PlanilhaExportacao {
     required this.rodape,
   });
 }
+
+/// Arquivo pronto: nome (RF-09) e conteúdo.
+class ArquivoExportado {
+  final String nome;
+  final List<int> bytes;
+
+  const ArquivoExportado({required this.nome, required this.bytes});
+}

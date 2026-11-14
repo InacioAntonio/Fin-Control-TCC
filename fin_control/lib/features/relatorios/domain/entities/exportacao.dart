@@ -152,11 +152,13 @@ String _doisDigitos(int n) => n.toString().padLeft(2, '0');
 
 String _anoMes(DateTime m) => '${m.year}-${_doisDigitos(m.month)}';
 
-String _mesAno(DateTime m) => '${_mesesAbreviados[m.month - 1]}/${m.year}';
+/// `out/2026`: usado no rodapé e nos seletores de mês da exportação.
+String rotuloMesAbreviado(DateTime m) =>
+    '${_mesesAbreviados[m.month - 1]}/${m.year}';
 
 String _periodo(FiltroExportacao f) => f.mesInicial == f.mesFinal
-    ? _mesAno(f.mesInicial)
-    : '${_mesAno(f.mesInicial)} a ${_mesAno(f.mesFinal)}';
+    ? rotuloMesAbreviado(f.mesInicial)
+    : '${rotuloMesAbreviado(f.mesInicial)} a ${rotuloMesAbreviado(f.mesFinal)}';
 
 String _servicos(FiltroExportacao f) => f.servicos.isEmpty
     ? 'Todos os serviços'

@@ -53,6 +53,8 @@ void main() {
         expect(find.byType(LoadingView), findsOneWidget);
         expect(find.byType(ClinicalAppBar), findsOneWidget);
         expect(find.text('Carregando relatórios...'), findsOneWidget);
+        // LEI 4: exportar disponível mesmo carregando.
+        expect(find.byTooltip('Exportar'), findsOneWidget);
 
         completer.complete(
           RelatoriosUiState(
@@ -155,6 +157,8 @@ void main() {
         expect(find.text('Relatórios'), findsOneWidget);
         expect(find.byType(FiltrosSection), findsOneWidget);
         expect(find.text(nomeMesEsperado), findsOneWidget);
+        // LEI 4: exportar disponível com o mês vazio.
+        expect(find.byTooltip('Exportar'), findsOneWidget);
 
         // Empty State visível
         expect(find.byType(ClinicalEmptyState), findsOneWidget);
