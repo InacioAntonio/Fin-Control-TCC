@@ -32,8 +32,14 @@ class UltimosPlantoesSection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Últimos plantões', style: AppTypography.headlineXs),
-            TextButton(onPressed: onVerTodos, child: const Text('Ver todos')),
+            Text(
+              'ÚLTIMOS PLANTÕES',
+              style: AppTypography.label.copyWith(
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.2,
+              ),
+            ),
+            TextButton(onPressed: onVerTodos, child: const Text('Ver todos →')),
           ],
         ),
         const SizedBox(height: 12),

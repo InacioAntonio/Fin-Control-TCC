@@ -88,7 +88,7 @@ class PlantoesTotalizadorCard extends StatelessWidget {
           StatusServico.atrasado ||
           StatusServico.divergente:
         return (
-          'A receber (todos os meses)',
+          'A receber · todos os meses',
           totais.aReceber,
           _plural(totais.quantidadeAReceber, 'a receber', 'a receber'),
         );
