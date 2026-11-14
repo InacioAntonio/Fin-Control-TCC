@@ -70,7 +70,7 @@ class _DespesaFormSheetState extends ConsumerState<DespesaFormSheet>
     );
     _valorCtrl = TextEditingController(
       text: widget.despesa != null
-          ? widget.despesa!.valor.toStringAsFixed(2)
+          ? formatarMoedaCampo(widget.despesa!.valor)
           : '',
     );
     if (widget.despesa != null) {

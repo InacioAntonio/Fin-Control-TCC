@@ -47,7 +47,9 @@ class _DefinirMetaSheetState extends ConsumerState<DefinirMetaSheet> {
   void initState() {
     super.initState();
     _valorCtrl = TextEditingController(
-      text: widget.valorMetaAtual?.toStringAsFixed(2) ?? '',
+      text: widget.valorMetaAtual == null
+          ? ''
+          : formatarMoedaCampo(widget.valorMetaAtual!),
     );
     _nomeCtrl = TextEditingController(text: widget.nomeAtual ?? '');
     _percentualAlerta = (widget.percentualAlertaAtual ?? 80).toDouble();

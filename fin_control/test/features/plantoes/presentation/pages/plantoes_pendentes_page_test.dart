@@ -141,7 +141,7 @@ void main() {
         expect(find.byType(TextField), findsOneWidget);
         expect(find.text('TODOS'), findsOneWidget);
         expect(find.byType(PlantoesTotalizadorCard), findsOneWidget);
-        expect(find.text('A receber · todos os meses'), findsOneWidget);
+        expect(find.text('A receber (todos os meses)'), findsOneWidget);
       },
     );
 
@@ -220,13 +220,13 @@ void main() {
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
-      expect(find.text('A receber · todos os meses'), findsOneWidget);
+      expect(find.text('A receber (todos os meses)'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(ChoiceChip, 'PAGO'));
       await tester.pumpAndSettle();
 
       expect(find.text('Recebido · todos os meses'), findsOneWidget);
-      expect(find.text('A receber · todos os meses'), findsNothing);
+      expect(find.text('A receber (todos os meses)'), findsNothing);
       expect(find.textContaining('840,00'), findsOneWidget);
       expect(find.text('1 plantão recebido'), findsOneWidget);
     });

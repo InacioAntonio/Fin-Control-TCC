@@ -162,11 +162,11 @@ void main() {
 
         // 2. Contrato das Ações Rápidas (botão de registrar novo plantão) presente
         expect(find.byType(AcoesRapidasSection), findsOneWidget);
-        expect(find.text('Registrar\nNovo Plantão'), findsOneWidget);
+        expect(find.text('Registrar plantão'), findsOneWidget);
 
         // 3. Contrato da Seção de Últimos Plantões presente
         expect(find.byType(UltimosPlantoesSection), findsOneWidget);
-        expect(find.text('ÚLTIMOS PLANTÕES'), findsOneWidget);
+        expect(find.text('Últimos plantões'), findsOneWidget);
       },
     );
 
@@ -203,8 +203,8 @@ void main() {
       final nomeMes = DateFormat('MMMM', 'pt_BR').format(DateTime.now());
       expect(find.text('Previsto em $nomeMes'), findsOneWidget);
       expect(find.text('Despesas em $nomeMes'), findsOneWidget);
-      expect(find.text('A receber · todos os meses'), findsOneWidget);
-      expect(find.textContaining('3 plantões ·'), findsOneWidget);
+      expect(find.text('A receber (todos os meses)'), findsOneWidget);
+      expect(find.textContaining('3 plantões, '), findsOneWidget);
     });
   });
 }

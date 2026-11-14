@@ -38,7 +38,7 @@ Antes de responder ao usuário que a tarefa terminou, você DEVE verificar:
 4. `flutter test` passa 100% dos testes, incluindo os testes de contrato para os 4 estados (`loading`, `data`, `empty`, `error`)?
 ---
 
-> **Regras de números e rótulos (R1–R9):** ver [`docs/RULES.md`](docs/RULES.md). Bugs de valor entre telas começam por spec em `docs/specs/`.
+> **Regras de números e rótulos (R1–R10):** ver [`docs/RULES.md`](docs/RULES.md). Bugs de valor entre telas começam por spec em `docs/specs/`.
 
 ## 1. Princípios Fundamentais da Arquitetura
 

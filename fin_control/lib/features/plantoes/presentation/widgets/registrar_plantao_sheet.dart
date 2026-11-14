@@ -68,10 +68,10 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
     final valorHoraBase = _tipoSelecionado?.valorServico ?? 0.0;
     if (valorHoraBase > 0) {
       _valorHoraCtrl = TextEditingController(
-        text: valorHoraBase.toStringAsFixed(2),
+        text: formatarMoedaCampo(valorHoraBase),
       );
       _valorTotalCtrl = TextEditingController(
-        text: (valorHoraBase * 12).toStringAsFixed(2),
+        text: formatarMoedaCampo(valorHoraBase * 12),
       );
     } else {
       _valorHoraCtrl = TextEditingController();
@@ -84,7 +84,7 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
     final horas = parseMoeda(_quantidadeCtrl.text);
     if (horas > 0 && total > 0) {
       final hora = total / horas;
-      _valorHoraCtrl.text = hora.toStringAsFixed(2);
+      _valorHoraCtrl.text = formatarMoedaCampo(hora);
     } else if (text.trim().isEmpty) {
       _valorHoraCtrl.text = '';
     }
@@ -95,7 +95,7 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
     final horas = parseMoeda(_quantidadeCtrl.text);
     if (horas > 0 && hora > 0) {
       final total = hora * horas;
-      _valorTotalCtrl.text = total.toStringAsFixed(2);
+      _valorTotalCtrl.text = formatarMoedaCampo(total);
     } else if (text.trim().isEmpty) {
       _valorTotalCtrl.text = '';
     }
@@ -108,9 +108,9 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
 
     if (horas > 0) {
       if (hora > 0) {
-        _valorTotalCtrl.text = (hora * horas).toStringAsFixed(2);
+        _valorTotalCtrl.text = formatarMoedaCampo(hora * horas);
       } else if (total > 0) {
-        _valorHoraCtrl.text = (total / horas).toStringAsFixed(2);
+        _valorHoraCtrl.text = formatarMoedaCampo(total / horas);
       }
     }
   }
@@ -299,9 +299,10 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
                   if (v != null && v.valorServico > 0) {
                     final horas = parseMoeda(_quantidadeCtrl.text);
                     final duracao = horas > 0 ? horas : 12.0;
-                    _valorHoraCtrl.text = v.valorServico.toStringAsFixed(2);
-                    _valorTotalCtrl.text = (v.valorServico * duracao)
-                        .toStringAsFixed(2);
+                    _valorHoraCtrl.text = formatarMoedaCampo(v.valorServico);
+                    _valorTotalCtrl.text = formatarMoedaCampo(
+                      v.valorServico * duracao,
+                    );
                   }
                 });
               },

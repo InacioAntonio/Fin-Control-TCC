@@ -66,7 +66,7 @@ class _RecebimentoFormSheetState extends ConsumerState<RecebimentoFormSheet> {
   }
 
   static String _texto(double? v) =>
-      (v == null || v <= 0) ? '' : v.toStringAsFixed(2).replaceAll('.', ',');
+      (v == null || v <= 0) ? '' : formatarMoedaCampo(v);
 
   static String? _nulo(String s) => s.trim().isEmpty ? null : s.trim();
 

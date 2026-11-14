@@ -28,7 +28,7 @@ void main() {
         ),
       );
       expect(find.byType(PlantaoSkeletonCard), findsNWidgets(3));
-      expect(find.text('ÚLTIMOS PLANTÕES'), findsOneWidget);
+      expect(find.text('Últimos plantões'), findsOneWidget);
     });
 
     testWidgets('4. Data: renderiza um card por plantão', (t) async {
@@ -79,7 +79,7 @@ void main() {
         );
         expect(find.byType(ClinicalEmptyState), findsOneWidget);
         expect(find.text('Nenhum plantão registrado ainda'), findsOneWidget);
-        await t.tap(find.text('Ver todos →'));
+        await t.tap(find.text('Ver todos'));
         expect(verTodos, 1);
       },
     );

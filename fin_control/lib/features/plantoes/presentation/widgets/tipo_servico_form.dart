@@ -57,11 +57,11 @@ class _TipoServicoFormState extends State<TipoServicoForm> {
     _nomeCtrl = TextEditingController(text: tipo?.nome ?? '');
     _localCtrl = TextEditingController(text: tipo?.local ?? '');
     _valorCtrl = TextEditingController(
-      text: tipo != null ? tipo.valorServico.toStringAsFixed(2) : '',
+      text: tipo != null ? formatarMoedaCampo(tipo.valorServico) : '',
     );
     _descontoCtrl = TextEditingController(
       text: tipo != null && tipo.valorDesconto > 0
-          ? tipo.valorDesconto.toStringAsFixed(2)
+          ? formatarMoedaCampo(tipo.valorDesconto)
           : '',
     );
   }
