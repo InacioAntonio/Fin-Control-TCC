@@ -82,9 +82,7 @@ class ExportarRelatoriosPage extends StatelessWidget {
               corIcone: relatorio.corIcone,
               formatos: relatorio.formatos,
               destaque: relatorio == TipoRelatorio.completo,
-              onTap: relatorio.disponivel
-                  ? () => _abrirFiltros(context, relatorio)
-                  : null,
+              onTap: () => _abrirFiltros(context, relatorio),
             ),
             const SizedBox(height: 12),
           ],

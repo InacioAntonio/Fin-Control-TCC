@@ -61,15 +61,11 @@ void main() {
     );
   });
 
-  testWidgets('fatias 1 e 2 disponíveis; Por serviço e Completo "Em breve"', (
+  testWidgets('formatos: 5 relatórios em XLSX e CSV; Completo só XLSX', (
     tester,
   ) async {
     await _abrirCatalogo(tester);
-    // Os disponíveis mostram os formatos aceitos (os da 1ª tela).
-    expect(find.text('XLSX'), findsWidgets);
-    expect(find.text('CSV'), findsWidgets);
 
-    final disponiveis = <String>[];
     for (final titulo in [
       'Plantões',
       'Pagamentos e glosas',
@@ -85,15 +81,14 @@ void main() {
           matching: find.byType(RelatorioExportCard),
         ),
       );
-      if (card.onTap != null) disponiveis.add(titulo);
+      expect(
+        card.formatos,
+        titulo == 'Completo' ? ['Só XLSX'] : ['XLSX', 'CSV'],
+        reason: titulo,
+      );
+      expect(card.destaque, titulo == 'Completo', reason: titulo);
     }
-    expect(disponiveis, [
-      'Plantões',
-      'Pagamentos e glosas',
-      'Despesas',
-      'Balanço mensal',
-    ]);
-    expect(find.text('Em breve'), findsWidgets);
+    expect(find.text('Só XLSX'), findsOneWidget);
   });
 
   testWidgets('descrição em até 2 linhas, sem cortar em 1 (ajuste ao Stitch)', (
@@ -120,11 +115,17 @@ void main() {
     );
   });
 
-  testWidgets('tocar num relatório "Em breve" não abre nada', (tester) async {
+  testWidgets('tocar no Completo abre a folha dele', (tester) async {
     await _abrirCatalogo(tester);
-    await tester.tap(find.text('Por serviço'));
+    await tester.scrollUntilVisible(find.text('Completo'), 100);
+    await tester.tap(find.text('Completo'));
     await tester.pumpAndSettle();
-    expect(find.text('Gerar planilha'), findsNothing);
+
+    expect(find.text('Gerar planilha'), findsOneWidget);
+    expect(
+      find.text('Todas as tabelas em abas de um único arquivo'),
+      findsNWidgets(2), // card ao fundo + subtítulo da folha
+    );
   });
 
   test('rota recebe o mês de Relatórios como período padrão', () {

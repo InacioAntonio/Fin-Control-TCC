@@ -10,6 +10,7 @@ import 'package:fin_control/features/relatorios/domain/services/montar_tabela_ba
 import 'package:fin_control/features/relatorios/domain/services/montar_tabela_despesas.dart';
 import 'package:fin_control/features/relatorios/domain/services/montar_tabela_pagamentos.dart';
 import 'package:fin_control/features/relatorios/domain/services/montar_tabela_plantoes.dart';
+import 'package:fin_control/features/relatorios/domain/services/montar_tabela_por_servico.dart';
 
 /// Busca só os dados que o relatório escolhido usa, em paralelo, e monta as
 /// tabelas. Qualquer falha de busca derruba a exportação inteira (sem arquivo
@@ -35,18 +36,14 @@ class MontarExportacaoUseCase {
     if (erro != null) throw Exception(erro);
 
     final relatorio = filtro.relatorio;
-    if (relatorio == TipoRelatorio.porServico ||
-        relatorio == TipoRelatorio.completo) {
-      throw Exception(
-        'O relatório "${relatorio.label}" ainda não está disponível.',
-      );
-    }
-
+    final completo = relatorio == TipoRelatorio.completo;
     final usaPlantoes = relatorio != TipoRelatorio.despesas;
     final usaRecebimentos =
+        completo ||
         relatorio == TipoRelatorio.pagamentos ||
         relatorio == TipoRelatorio.balanco;
     final usaDespesas =
+        completo ||
         relatorio == TipoRelatorio.despesas ||
         relatorio == TipoRelatorio.balanco;
 
@@ -71,13 +68,14 @@ class MontarExportacaoUseCase {
     final recebimentos = buscas[1] as List<Recebimento>;
     final despesas = buscas[2] as List<Despesa>;
 
-    final tabela = switch (relatorio) {
+    TabelaExportacao montar(TipoRelatorio tipo) => switch (tipo) {
       TipoRelatorio.plantoes => montarTabelaPlantoes(plantoes, filtro),
       TipoRelatorio.pagamentos => montarTabelaPagamentos(
         recebimentos,
         plantoes,
         filtro,
       ),
+      TipoRelatorio.porServico => montarTabelaPorServico(plantoes, filtro),
       TipoRelatorio.despesas => montarTabelaDespesas(despesas, filtro),
       TipoRelatorio.balanco => montarTabelaBalanco(
         plantoes: plantoes,
@@ -85,13 +83,24 @@ class MontarExportacaoUseCase {
         recebimentos: recebimentos,
         filtro: filtro,
       ),
-      TipoRelatorio.porServico ||
-      TipoRelatorio.completo => throw StateError('tratado acima'),
+      TipoRelatorio.completo => throw StateError('Completo não é uma aba.'),
     };
 
     return PlanilhaExportacao(
       nomeArquivo: nomeArquivo(filtro),
-      tabelas: [tabela],
+      // Completo: uma aba por relatório, na ordem da spec (seção 8).
+      tabelas: completo
+          ? [
+              for (final tipo in const [
+                TipoRelatorio.balanco,
+                TipoRelatorio.plantoes,
+                TipoRelatorio.pagamentos,
+                TipoRelatorio.porServico,
+                TipoRelatorio.despesas,
+              ])
+                montar(tipo),
+            ]
+          : [montar(relatorio)],
       rodape: rodapeExportacao(filtro, geradoEm: _agora()),
     );
   }

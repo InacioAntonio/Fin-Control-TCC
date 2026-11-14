@@ -243,20 +243,61 @@ void main() {
       );
       verifyNever(() => servicos.buscarPorUsuario(any()));
     });
+  });
 
-    test('relatórios da fatia 3 ainda indisponíveis, sem busca', () async {
-      for (final r in [TipoRelatorio.porServico, TipoRelatorio.completo]) {
-        await expectLater(
-          useCase(usuarioId: 'u1', filtro: _filtro(r)),
-          throwsA(
-            isA<Exception>().having(
-              (e) => e.toString(),
-              'mensagem',
-              contains('ainda não está disponível'),
-            ),
+  group('Fatia 3', () {
+    test('Por serviço: só plantões', () async {
+      final p = await useCase(
+        usuarioId: 'u1',
+        filtro: _filtro(TipoRelatorio.porServico),
+      );
+
+      expect(p.tabelas.single.nome, 'Por serviço');
+      expect(p.tabelas.single.linhas.single.first.toString(), contains('UTI'));
+      verifyNever(() => recebimentos.listarPorCompetencia(any(), any()));
+      verifyNever(() => despesas.buscarPorUsuario(any()));
+    });
+
+    test('Completo: as 5 abas na ordem da spec, uma busca de cada', () async {
+      final p = await useCase(
+        usuarioId: 'u1',
+        filtro: FiltroExportacao(
+          relatorio: TipoRelatorio.completo,
+          mesInicial: DateTime(2026, 10),
+          mesFinal: DateTime(2026, 10),
+          formato: FormatoArquivo.xlsx,
+        ),
+      );
+
+      expect(p.tabelas.map((t) => t.nome), [
+        'Balanço',
+        'Plantões',
+        'Pagamentos',
+        'Por serviço',
+        'Despesas',
+      ]);
+      expect(p.nomeArquivo, 'fincontrol_completo_2026-10.xlsx');
+      expect(p.rodape.first, 'Fin-Control · Completo · out/2026');
+      verify(() => servicos.buscarPorUsuario('u1')).called(1);
+      verify(
+        () => recebimentos.listarPorCompetencia('u1', DateTime(2026, 10)),
+      ).called(1);
+      verify(() => despesas.buscarPorUsuario('u1')).called(1);
+    });
+
+    test('Completo em CSV é recusado antes de buscar', () async {
+      await expectLater(
+        useCase(
+          usuarioId: 'u1',
+          filtro: FiltroExportacao(
+            relatorio: TipoRelatorio.completo,
+            mesInicial: DateTime(2026, 10),
+            mesFinal: DateTime(2026, 10),
+            formato: FormatoArquivo.csv,
           ),
-        );
-      }
+        ),
+        throwsA(isA<Exception>()),
+      );
       verifyNever(() => servicos.buscarPorUsuario(any()));
     });
   });

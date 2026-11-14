@@ -1,5 +1,6 @@
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/relatorios/domain/entities/exportacao.dart';
+import 'package:fin_control/features/relatorios/domain/entities/soma_plantoes.dart';
 import 'package:fin_control/features/relatorios/domain/entities/tabela_exportacao.dart';
 
 /// Contrato das colunas do relatório Plantões (spec, seção 8). Também é o
@@ -80,27 +81,23 @@ List<CelulaExportacao> _linha(Servico p) => [
 ];
 
 List<CelulaExportacao> _total(List<Servico> plantoes) {
-  final validos = plantoes
-      .where((p) => p.status != StatusServico.cancelado)
-      .toList();
-  double soma(double Function(Servico) campo) =>
-      validos.fold(0.0, (total, p) => total + campo(p));
+  final soma = SomaPlantoes.calcular(plantoes);
   const vazia = CelulaVazia();
 
   return [
     CelulaTexto(
-      validos.length == plantoes.length ? 'Total' : 'Total (sem cancelados)',
+      soma.quantidade == plantoes.length ? 'Total' : 'Total (sem cancelados)',
     ),
     vazia,
     vazia,
     vazia,
     vazia,
-    CelulaNumero((soma((p) => p.quantidade) * 100).round() / 100),
-    CelulaMoeda(soma((p) => p.valorEsperado)),
-    CelulaMoeda(soma((p) => p.valorRecebidoReal)),
-    CelulaMoeda(soma((p) => p.glosa)),
-    CelulaMoeda(soma((p) => p.glosaContestada)),
-    CelulaMoeda(soma((p) => p.saldoAberto)),
+    CelulaNumero(soma.horas),
+    CelulaMoeda(soma.previsto),
+    CelulaMoeda(soma.recebido),
+    CelulaMoeda(soma.glosaReconhecida),
+    CelulaMoeda(soma.glosaContestada),
+    CelulaMoeda(soma.emAberto),
     vazia,
     vazia,
     vazia,

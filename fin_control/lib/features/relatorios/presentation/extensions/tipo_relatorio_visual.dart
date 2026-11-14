@@ -33,11 +33,6 @@ extension TipoRelatorioVisual on TipoRelatorio {
     _ => AppColors.primary,
   };
 
-  /// Relatórios entregues até agora (fatias 1 e 2). Os outros
-  /// aparecem no catálogo como "Em breve".
-  bool get disponivel =>
-      this != TipoRelatorio.porServico && this != TipoRelatorio.completo;
-
   List<String> get formatos =>
       aceitaCsv ? const ['XLSX', 'CSV'] : const ['Só XLSX'];
 }

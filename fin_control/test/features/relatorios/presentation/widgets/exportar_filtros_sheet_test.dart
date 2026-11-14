@@ -318,6 +318,14 @@ void main() {
     testWidgets('Balanço: só período e formato', (tester) async {
       await secoes(tester, TipoRelatorio.balanco, ['PERÍODO', 'FORMATO']);
     });
+
+    testWidgets('Por serviço: só período e formato', (tester) async {
+      await secoes(tester, TipoRelatorio.porServico, ['PERÍODO', 'FORMATO']);
+    });
+
+    testWidgets('Completo: só período (sempre Excel)', (tester) async {
+      await secoes(tester, TipoRelatorio.completo, ['PERÍODO']);
+    });
   });
 
   testWidgets('Pagamentos: envia serviço e "só com glosa"', (tester) async {
@@ -359,5 +367,18 @@ void main() {
     expect(f.categorias, {'Aluguel consultório': 'Aluguel consultório'});
     expect(f.servicos, isEmpty);
     expect(f.formato, FormatoArquivo.csv);
+  });
+
+  testWidgets('Completo: gera sempre em Excel', (tester) async {
+    final exportar = _FakeExportar(() async => _arquivo);
+    await _abrir(tester, exportar: exportar, relatorio: TipoRelatorio.completo);
+
+    await _gerar(tester);
+    await tester.pump();
+
+    final f = exportar.filtros.single;
+    expect(f.relatorio, TipoRelatorio.completo);
+    expect(f.formato, FormatoArquivo.xlsx);
+    expect(f.validar(), isNull);
   });
 }
