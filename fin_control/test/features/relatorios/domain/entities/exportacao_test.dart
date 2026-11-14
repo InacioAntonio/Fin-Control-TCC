@@ -214,6 +214,8 @@ void main() {
       expect(CelulaMoeda(0.1 + 0.2).valor, 0.3);
       expect(CelulaMoeda(1450.005).valor, 1450.01);
       expect(CelulaMoeda(-180).valor, -180.0);
+      // -0,001 arredondado não pode virar "-0,00" na planilha.
+      expect(CelulaMoeda(-0.001).valor.isNegative, isFalse);
     });
 
     test('NaN ou infinito é recusado (não vai para o Excel)', () {

@@ -47,16 +47,17 @@ Cada montador e cada codificador é testado nas 4 faixas abaixo. O teste compara
 - **Testes:** cenários da spec (serviço + A receber, competência ≠ data, cancelado, vazio, intervalo de meses), tipos de célula de cada coluna, falha de busca sem planilha.
 - **Commit:** `feat(relatorios): montador do relatório de plantões`
 
-### Fase 3: Codificadores e compartilhar
-- Pacotes: `excel`, `csv`, `share_plus`, `path_provider` (versões publicadas há mais de 2 semanas).
-- Interfaces no domínio: `ICodificadorPlanilha` (`List<TabelaExportacao>` → bytes), `ICompartilhadorArquivo`.
-- `CsvCodificador` (RN-08: BOM, `;`, decimal `,` sem milhar, sem `R$`, aspas, escape `'` em texto que começa com `= + - @`); `XlsxCodificador` (cabeçalho na linha 1, células numéricas/data com formato, texto sem escape, Total e rodapé); `CompartilhadorArquivo` (grava no temporário e abre o compartilhar).
-- `ExportarRelatorioUseCase` = montar → codificar → compartilhar. Registro no GetIt.
-- **Testes:** CSV byte a byte (BOM, separadores, aspas, escape, negativo continua número); XLSX relido com `excel` (abas, linha 1, **tipo de cada célula**, rodapé depois do Total); use case com mocktail (não compartilha se montar falhar).
-- **Commit:** `feat(relatorios): codificadores xlsx/csv e compartilhamento`
+### Fase 3: Codificadores (.xlsx e .csv)
+- Pacote: `excel` 4.0.6 (ago/2024). **CSV sem pacote**: poucas regras, escritas e testadas à mão.
+- Interface no domínio: `ICodificadorPlanilha` (`PlanilhaExportacao` → bytes).
+- `CsvCodificador` (RN-08: BOM, `;`, decimal `,` sem milhar, sem `R$`, aspas, escape `'` em texto que começa com `= + - @`); `XlsxCodificador` (cabeçalho na linha 1, números/datas nativos com formato, texto sem escape, Total, linha em branco e rodapé).
+- **Testes:** CSV linha a linha (BOM nos bytes, separadores, aspas, escape, negativo continua número, -0,001 não vira -0,00); XLSX relido com `excel` (abas, linha 1, **tipo de cada célula**, formato de moeda, soma da coluna == Total, rodapé depois do Total).
+- **Commit:** `feat(relatorios): codificadores xlsx e csv`
+- O compartilhar saiu desta fase e foi para a fase 9 (decisão do usuário, 14/11).
 
 ### Fase 4: Telas
-- `exportarRelatorioProvider` (`AsyncNotifier<void>` + `AsyncValue.guard`), único `getIt<ExportarRelatorioUseCase>()`.
+- `ExportarRelatorioUseCase` = montar → codificar pelo formato; devolve nome + bytes. Registro no GetIt.
+- `exportarRelatorioProvider` (`AsyncNotifier` + `AsyncValue.guard`), único `getIt<ExportarRelatorioUseCase>()`.
 - `ExportarRelatoriosPage` (catálogo; `ConsumerWidget`) com `RelatorioExportCard` puro; nesta fatia, os outros 5 cards aparecem desabilitados com "Em breve".
 - `ExportarFiltrosSheet` (casca Consumer) + campos puros: período, serviços, status, formato; botão com carregando do provider (Lei 3); sucesso fecha, erro mantém aberta com `mensagemAmigavel`.
 - Rota `AppRoutes.exportarRelatorios`; ícone "Exportar" no `ClinicalAppBar` de Relatórios (visível com mês vazio, Lei 4).
@@ -66,7 +67,7 @@ Cada montador e cada codificador é testado nas 4 faixas abaixo. O teste compara
 
 ### Fase 5: Validação da fatia 1 ⏸
 - Auditoria da Lei 5, `dart analyze`, testes por pasta.
-- ⏸ **Você testa no emulador:** exportar Plantões em `.xlsx` e `.csv`, abrir no Sheets/Excel do celular, conferir tipos (soma de coluna funciona) e acentos.
+- ⏸ **Você testa:** no emulador, o fluxo da tela (catálogo, filtros, carregando, erro); no PC, as amostras .xlsx/.csv geradas pelo mesmo código, abertas no Excel (soma de coluna, datas, acentos). O arquivo pelo app vem com o compartilhar (fase 9).
 
 ---
 
@@ -95,7 +96,13 @@ Cada montador e cada codificador é testado nas 4 faixas abaixo. O teste compara
 - **Testes:** cenário "Por serviço" da spec, invariante Σ Previsto == Balanço, abas do Completo, formato oculto na folha.
 - **Commit:** `feat(relatorios): relatórios por serviço e completo`
 
-### Fase 9: Fechamento ⏸
+### Fase 9: Compartilhar
+- Pacotes `share_plus` e `path_provider` (versões com mais de 2 semanas); `ICompartilhadorArquivo` no domínio, `CompartilhadorArquivo` no data (grava no temporário e abre o compartilhar).
+- O botão Exportar passa a entregar o arquivo; sucesso fecha a folha.
+- **Testes:** use case não compartilha se montar falhar; ajuste nativo no Android conferido com `flutter run`.
+- **Commit:** `feat(relatorios): compartilhar o arquivo exportado`
+
+### Fase 10: Fechamento ⏸
 - Auditoria da Lei 5, `dart analyze`, todos os testes (por pasta), checklist do `RULES.md`.
 - ⏸ **Você valida no emulador** (WhatsApp, Drive, "Salvar em arquivos").
 - Spec → Implementada; merge em `teste-fases-1`.
@@ -121,3 +128,4 @@ Sem banco: reverter os commits da branch (ou não mergear). Nenhum dado é alter
 | 2026-11-14 | — | Spec aprovada; plano criado |
 | 2026-11-14 | 1 | Entidades de exportação (0fcd0f1). 26 testes |
 | 2026-11-14 | 2 | Montador de Plantões + use case. Filtro guarda id→nome de serviços/categorias (rodapé sem consulta extra). Rótulo de status (`StatusServicoLabel`) movido para o domínio (`servico.dart`), mesmos textos. Total soma as colunas exibidas (não usa `TotaisPlantoes.recebido`, que ignora divergentes); invariantes de previsto e em aberto testadas. Paralelismo adiado para a fase 6. 50 testes no domínio; plantões/dashboard/relatórios verdes (falhas só do crash intermitente, conferidas com stash) |
+| 2026-11-14 | 3 | Codificadores xlsx (pacote excel 4.0.6) e csv (sem pacote). 87 testes em relatórios. Achados: `utf8.decode` descarta o BOM (teste confere nos bytes); o leitor do excel devolve 1500.0 como Int (no .xlsx todo número é número); -0,001 normalizado para 0,00. Amostras geradas para abrir no Excel do PC. Compartilhar movido para a fase 9 |

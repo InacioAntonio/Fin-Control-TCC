@@ -30,7 +30,8 @@ final class CelulaMoeda extends CelulaExportacao {
 
   static double _centavos(num v) {
     if (!v.isFinite) throw ArgumentError.value(v, 'valor', 'Valor inválido');
-    return (v * 100).round() / 100;
+    // `+ 0.0` normaliza -0.0 (ex.: -0,001 arredondado) para 0.0.
+    return (v * 100).round() / 100 + 0.0;
   }
 
   @override
