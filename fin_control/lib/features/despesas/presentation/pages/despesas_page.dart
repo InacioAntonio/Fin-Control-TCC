@@ -136,7 +136,8 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
       onRefresh: () => ref.read(despesasMesProvider.notifier).recarregar(),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(24),
+        // Fundo maior: o último item rola acima do botão "+" (FAB).
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/shared/widgets/molecules/resumo_mes_cards.dart';
 import 'package:fin_control/features/dashboard/domain/entities/resumo_financeiro_entity.dart';
 
 class ResumoCardsSection extends StatelessWidget {
@@ -160,79 +161,22 @@ class ResumoCardsSection extends StatelessWidget {
     final qtdPlantoes = resumo.quantidadePlantoes;
     final qtdDespesas = resumo.quantidadeDespesas;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _buildInfoCard(
-            'Previsto em $nomeMes',
+    return ResumoMesCardsPar(
+      esquerda: ResumoMesCard(
+        titulo: 'Previsto em $nomeMes',
+        valor: format.format(resumo.totalPlantoesMes),
+        subtitulo:
             '${qtdPlantoes == 1 ? '1 plantão' : '$qtdPlantoes plantões'}'
-                ' · ${format.format(resumo.totalRecebidoMes)} recebidos',
-            format.format(resumo.totalPlantoesMes),
-            Icons.work_outline,
-            AppColors.primary,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildInfoCard(
-            'Despesas em $nomeMes',
-            qtdDespesas == 1 ? '1 despesa' : '$qtdDespesas despesas',
-            format.format(resumo.totalDespesasMes),
-            Icons.receipt_long_outlined,
-            AppColors.error,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInfoCard(
-    String title,
-    String subtitle,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
+            ' · ${format.format(resumo.totalRecebidoMes)} recebidos',
+        icone: Icons.work_outline,
+        cor: AppColors.primary,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 20, color: color),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppTypography.label.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: AppTypography.headlineSm.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppColors.onSurface,
-            ),
-          ),
-          Text(
-            subtitle,
-            style: AppTypography.label.copyWith(
-              color: AppColors.onSurfaceVariant,
-            ),
-          ),
-        ],
+      direita: ResumoMesCard(
+        titulo: 'Despesas em $nomeMes',
+        valor: format.format(resumo.totalDespesasMes),
+        subtitulo: qtdDespesas == 1 ? '1 despesa' : '$qtdDespesas despesas',
+        icone: Icons.receipt_long_outlined,
+        cor: AppColors.error,
       ),
     );
   }

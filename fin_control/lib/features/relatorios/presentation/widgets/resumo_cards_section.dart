@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/shared/widgets/molecules/resumo_mes_cards.dart';
 import 'package:fin_control/features/relatorios/domain/entities/relatorio_despesas_entity.dart';
 import 'package:fin_control/features/relatorios/domain/entities/relatorio_plantoes_entity.dart';
 
@@ -37,29 +38,23 @@ class ResumoCardsSection extends StatelessWidget {
       children: [
         _buildSaldoCard(currencyFormat, saldo, nomeMes),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _buildInfoCard(
-                'Previsto em $nomeMes',
-                currencyFormat.format(relatorioPlantoes.total),
+        ResumoMesCardsPar(
+          esquerda: ResumoMesCard(
+            titulo: 'Previsto em $nomeMes',
+            valor: currencyFormat.format(relatorioPlantoes.total),
+            subtitulo:
                 '${qtdPlantoes == 1 ? '1 plantão' : '$qtdPlantoes plantões'}'
-                    ' · ${currencyFormat.format(relatorioPlantoes.totalRecebido)} recebidos',
-                Icons.work_outline,
-                AppColors.primary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildInfoCard(
-                'Despesas em $nomeMes',
-                currencyFormat.format(relatorioDespesas.total),
-                qtdDespesas == 1 ? '1 despesa' : '$qtdDespesas despesas',
-                Icons.receipt_long_outlined,
-                AppColors.error,
-              ),
-            ),
-          ],
+                ' · ${currencyFormat.format(relatorioPlantoes.totalRecebido)} recebidos',
+            icone: Icons.work_outline,
+            cor: AppColors.primary,
+          ),
+          direita: ResumoMesCard(
+            titulo: 'Despesas em $nomeMes',
+            valor: currencyFormat.format(relatorioDespesas.total),
+            subtitulo: qtdDespesas == 1 ? '1 despesa' : '$qtdDespesas despesas',
+            icone: Icons.receipt_long_outlined,
+            cor: AppColors.error,
+          ),
         ),
       ],
     );
@@ -96,54 +91,6 @@ class ResumoCardsSection extends StatelessWidget {
             style: AppTypography.headline.copyWith(
               color: AppColors.onPrimary,
               fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoCard(
-    String title,
-    String value,
-    String subtitle,
-    IconData icon,
-    Color color,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 20, color: color),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: AppTypography.label.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: AppTypography.headlineSm.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppColors.onSurface,
-            ),
-          ),
-          Text(
-            subtitle,
-            style: AppTypography.label.copyWith(
-              color: AppColors.onSurfaceVariant,
             ),
           ),
         ],
