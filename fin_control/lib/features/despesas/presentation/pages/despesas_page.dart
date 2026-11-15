@@ -1,3 +1,4 @@
+import 'package:fin_control/core/theme/spacing.dart';
 import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,7 @@ import 'package:fin_control/shared/widgets/molecules/clinical_app_bar.dart';
 import 'package:fin_control/shared/widgets/molecules/clinical_empty_state.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
 import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 class DespesasPage extends ConsumerStatefulWidget {
   const DespesasPage({super.key});
@@ -50,9 +52,7 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(e))));
+        ScaffoldMessenger.of(context).mostrarErro(mensagemAmigavel(e));
       }
     }
   }
@@ -136,7 +136,7 @@ class _DespesasPageState extends ConsumerState<DespesasPage>
       onRefresh: () => ref.read(despesasMesProvider.notifier).recarregar(),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(24),
+        padding: AppSpacing.listaComFab,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

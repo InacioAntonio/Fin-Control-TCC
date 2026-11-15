@@ -152,7 +152,7 @@ void main() {
         () => updateProfile(nome: 'Dra. Ana Maria', avatarPath: null),
       ).called(1);
       expect(find.byType(ProfilePage), findsNothing);
-      expect(find.text('Perfil atualizado com sucesso'), findsOneWidget);
+      expect(find.text('Perfil atualizado'), findsOneWidget);
     });
 
     testWidgets('erro ao salvar: mantém a tela e mostra mensagem amigável', (

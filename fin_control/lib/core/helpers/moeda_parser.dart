@@ -1,3 +1,11 @@
+import 'package:intl/intl.dart';
+
+final _formatoCampo = NumberFormat('#,##0.00', 'pt_BR');
+
+/// Texto para pré-preencher um campo de valor em pt-BR: 1234.5 → "1.234,50".
+/// Inverso de [tryParseMoeda].
+String formatarMoedaCampo(double valor) => _formatoCampo.format(valor);
+
 double? tryParseMoeda(String texto) {
   final trimmed = texto.trim();
   if (trimmed.isEmpty) return null;

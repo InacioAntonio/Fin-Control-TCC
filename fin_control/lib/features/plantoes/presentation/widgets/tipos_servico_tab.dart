@@ -1,3 +1,4 @@
+import 'package:fin_control/core/theme/spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
@@ -10,6 +11,7 @@ import 'package:fin_control/features/plantoes/presentation/widgets/service_card.
 import 'package:fin_control/features/plantoes/presentation/widgets/registrar_plantao_sheet.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/tipo_servico_sheet.dart';
 import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 class TiposServicoTab extends ConsumerWidget {
   final bool enableNavigationToPendentes;
@@ -47,10 +49,8 @@ class TiposServicoTab extends ConsumerWidget {
       await ref.read(tiposServicoProvider.notifier).deletar(id);
       notificarMutacaoFinanceira(ref);
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Não foi possível remover o serviço. Tente novamente.'),
-        ),
+      messenger.mostrarErro(
+        'Não foi possível remover o serviço. Tente novamente.',
       );
     }
   }
@@ -96,7 +96,7 @@ class TiposServicoTab extends ConsumerWidget {
                 onRefresh: () =>
                     ref.read(tiposServicoProvider.notifier).recarregar(),
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(24),
+                  padding: AppSpacing.listaComFab,
                   itemCount: tipos.length,
                   itemBuilder: (_, i) => ServiceCard(
                     tipoServico: tipos[i],

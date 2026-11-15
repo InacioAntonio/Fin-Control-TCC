@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 class LoginBiometricButton extends StatelessWidget {
   const LoginBiometricButton({super.key});
 
-  void _showError(BuildContext context) =>
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Autenticação Biométrica indisponível no momento.'),
-        ),
-      );
+  void _showError(BuildContext context) => ScaffoldMessenger.of(
+    context,
+  ).mostrarAviso('Entrar com biometria ainda não está disponível.');
 
   @override
   Widget build(BuildContext context) => OutlinedButton(

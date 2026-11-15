@@ -101,7 +101,7 @@ void main() {
 
       // Duração inicial é 12
       // Digita 1200 no Valor Total do Plantão
-      final totalField = find.widgetWithText(TextField, '1200.00');
+      final totalField = find.widgetWithText(TextField, '1.200,00');
       expect(totalField, findsOneWidget);
 
       // Altera o valor total para 2400
@@ -109,7 +109,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Valor/hora deve atualizar para 200.00 (2400 / 12)
-      final horaField = find.widgetWithText(TextField, '200.00');
+      final horaField = find.widgetWithText(TextField, '200,00');
       expect(horaField, findsOneWidget);
     },
   );
@@ -120,7 +120,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget(servico: tipoServico));
       await tester.pumpAndSettle();
 
-      final horaField = find.widgetWithText(TextField, '100.00');
+      final horaField = find.widgetWithText(TextField, '100,00');
       expect(horaField, findsOneWidget);
 
       // Altera valor/hora para 150
@@ -128,7 +128,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Valor Total deve atualizar para 1800.00 (150 * 12)
-      final totalField = find.widgetWithText(TextField, '1800.00');
+      final totalField = find.widgetWithText(TextField, '1.800,00');
       expect(totalField, findsOneWidget);
     },
   );

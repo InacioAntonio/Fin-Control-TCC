@@ -17,6 +17,7 @@ import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/molecules/clinical_app_bar.dart';
 import 'package:fin_control/shared/widgets/molecules/clinical_empty_state.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 /// Recebimentos de um plantão: resumo, histórico de pagamentos e o botão para
 /// lançar um novo. Substitui a antiga tela de "registrar recebimento" na mesma
@@ -49,9 +50,7 @@ class RecebimentosPlantaoPage extends ConsumerWidget {
     final estado = ref.read(recebimentoAcoesProvider);
     final erro = estado.error;
     if (estado.hasError && erro != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(erro))));
+      ScaffoldMessenger.of(context).mostrarErro(mensagemAmigavel(erro));
     }
   }
 

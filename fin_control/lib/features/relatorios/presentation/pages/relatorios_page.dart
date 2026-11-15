@@ -1,4 +1,5 @@
 import 'package:fin_control/core/errors/mensagem_erro.dart';
+import 'package:fin_control/core/router/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/theme/colors.dart';
@@ -20,7 +21,23 @@ class RelatoriosPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const ClinicalAppBar(title: 'Relatórios', showBackButton: true),
+      appBar: ClinicalAppBar(
+        title: 'Relatórios',
+        showBackButton: true,
+        // LEI 4: exportar fica disponível mesmo com o mês vazio ou carregando.
+        actions: [
+          IconButton(
+            tooltip: 'Exportar',
+            icon: const Icon(Icons.ios_share),
+            onPressed: () => Navigator.of(context).pushNamed(
+              AppRoutes.exportarRelatorios,
+              arguments:
+                  relatoriosAsync.value?.mesSelecionado ??
+                  DateTime(DateTime.now().year, DateTime.now().month),
+            ),
+          ),
+        ],
+      ),
       body: relatoriosAsync.when(
         loading: () => const LoadingView(),
         error: (error, _) => ErrorView(

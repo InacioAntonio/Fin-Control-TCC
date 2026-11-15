@@ -72,6 +72,23 @@ Divergência de valor entre telas → crie `docs/specs/AAAA-MM-DD-<nome>.md` a p
 2. Regra correta (referenciando o R2).
 3. Cenário Gherkin com números concretos.
 
+## R10 — Vírgula decimal (padrão pt-BR) em todo número visível
+
+Todo número que o usuário **vê ou digita** usa vírgula decimal e ponto de milhar: `1.234,56`, `12,5`, `33,3%`. Nunca `1234.56`, `12.5` ou `33.3%`.
+
+| Momento | Como fazer | Proibido |
+| :-- | :-- | :-- |
+| Exibir dinheiro | `NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$')` (R8) | `toStringAsFixed`, `'R\$ $valor'` |
+| Exibir número com casas decimais | `NumberFormat.decimalPattern('pt_BR')` | `toString()`, `'$valor'` |
+| Exibir percentual | `NumberFormat.decimalPercentPattern(locale: 'pt_BR', decimalDigits: 1)` | `'${pct.toStringAsFixed(1)}%'` |
+| Pré-preencher campo de valor | `formatarMoedaCampo(valor)` (`lib/core/helpers/moeda_parser.dart`) | `valor.toStringAsFixed(2)` |
+| Ler campo digitado | `tryParseMoeda` / `parseMoeda` (mesmo arquivo) | `double.parse` / `double.tryParse` no texto |
+
+- Exceção: inteiro garantido pode usar `toStringAsFixed(0)` (`12h`, `40%`).
+- Dica e erro de campo também com vírgula: "Ex.: 1.500,00", "Informe um valor maior que 0,00".
+- Não se aplica a dado interno que não aparece na tela (JSON do Supabase, arredondamento no domínio), onde o `double` usa ponto.
+- Vale também para exportação (CSV/XLSX/PDF) quando o valor for texto destinado ao usuário.
+
 ---
 
 ## Checklist de PR (números)
@@ -80,4 +97,5 @@ Divergência de valor entre telas → crie `docs/specs/AAAA-MM-DD-<nome>.md` a p
 - [ ] Nenhum `fold`/soma de dinheiro em `presentation/` (R3). Verificar com `grep -rn "fold(" lib/features/*/presentation`.
 - [ ] Nenhum agrupamento por `.data.month` / `format(s.data)` para mês (R5).
 - [ ] Invariantes do R6 afetados têm teste.
+- [ ] Número visível ou pré-preenchido com vírgula decimal; campo lido por `tryParseMoeda` (R10). Verificar com `grep -rn "toStringAsFixed" lib/features/*/presentation`.
 - [ ] Design conferido com o Stitch (*Doctor Shift Dashboard*) quando a tela tiver referência lá.

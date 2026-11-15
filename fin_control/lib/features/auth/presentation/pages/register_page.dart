@@ -6,6 +6,7 @@ import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/auth/presentation/widgets/login_header.dart';
 import 'package:fin_control/features/auth/presentation/widgets/register_form.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 class RegisterPage extends ConsumerWidget {
   const RegisterPage({super.key});
@@ -15,9 +16,7 @@ class RegisterPage extends ConsumerWidget {
     final signUp = ref.watch(signUpProvider);
     ref.listen(signUpProvider, (prev, next) {
       if (next is AsyncError) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(next.error))));
+        ScaffoldMessenger.of(context).mostrarErro(mensagemAmigavel(next.error));
       } else if (prev is AsyncLoading && next is AsyncData) {
         Navigator.of(context).pop();
       }

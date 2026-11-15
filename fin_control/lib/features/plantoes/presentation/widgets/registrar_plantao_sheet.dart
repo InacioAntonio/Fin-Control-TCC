@@ -5,12 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
-import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/validation/zod.dart';
 import 'package:intl/intl.dart';
 import 'package:fin_control/features/plantoes/domain/entities/resultado_registro_plantao.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
-import 'package:fin_control/features/plantoes/presentation/extensions/status_servico_extension.dart';
 import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
 import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
@@ -19,6 +17,7 @@ import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/plantao_form_widgets.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 final _plantaoSchema = z.object({
   'tipoServico': z.required<TipoServico>(
@@ -69,10 +68,10 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
     final valorHoraBase = _tipoSelecionado?.valorServico ?? 0.0;
     if (valorHoraBase > 0) {
       _valorHoraCtrl = TextEditingController(
-        text: valorHoraBase.toStringAsFixed(2),
+        text: formatarMoedaCampo(valorHoraBase),
       );
       _valorTotalCtrl = TextEditingController(
-        text: (valorHoraBase * 12).toStringAsFixed(2),
+        text: formatarMoedaCampo(valorHoraBase * 12),
       );
     } else {
       _valorHoraCtrl = TextEditingController();
@@ -85,7 +84,7 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
     final horas = parseMoeda(_quantidadeCtrl.text);
     if (horas > 0 && total > 0) {
       final hora = total / horas;
-      _valorHoraCtrl.text = hora.toStringAsFixed(2);
+      _valorHoraCtrl.text = formatarMoedaCampo(hora);
     } else if (text.trim().isEmpty) {
       _valorHoraCtrl.text = '';
     }
@@ -96,7 +95,7 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
     final horas = parseMoeda(_quantidadeCtrl.text);
     if (horas > 0 && hora > 0) {
       final total = hora * horas;
-      _valorTotalCtrl.text = total.toStringAsFixed(2);
+      _valorTotalCtrl.text = formatarMoedaCampo(total);
     } else if (text.trim().isEmpty) {
       _valorTotalCtrl.text = '';
     }
@@ -109,9 +108,9 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
 
     if (horas > 0) {
       if (hora > 0) {
-        _valorTotalCtrl.text = (hora * horas).toStringAsFixed(2);
+        _valorTotalCtrl.text = formatarMoedaCampo(hora * horas);
       } else if (total > 0) {
-        _valorHoraCtrl.text = (total / horas).toStringAsFixed(2);
+        _valorHoraCtrl.text = formatarMoedaCampo(total / horas);
       }
     }
   }
@@ -169,13 +168,8 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
 
     if (validation.hasErrors) {
       setState(() => _errors = validation.errors);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            validation.firstErrorMessage ?? 'Preencha os campos obrigatórios',
-          ),
-          backgroundColor: AppColors.error,
-        ),
+      ScaffoldMessenger.of(context).mostrarErro(
+        validation.firstErrorMessage ?? 'Preencha os campos obrigatórios',
       );
       return;
     }
@@ -256,7 +250,7 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
       final messenger = ScaffoldMessenger.of(context);
       final erro = next.error;
       if (next.hasError && erro != null) {
-        messenger.showSnackBar(SnackBar(content: Text(mensagemAmigavel(erro))));
+        messenger.mostrarErro(mensagemAmigavel(erro));
         return;
       }
       if (prev is! AsyncLoading) return;
@@ -266,12 +260,7 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
         case PlantaoRegistrado():
           widget.onSalvo?.call();
           Navigator.of(context).pop();
-          messenger.showSnackBar(
-            const SnackBar(
-              content: Text('Plantão registrado com sucesso!'),
-              backgroundColor: AppColors.secondary,
-            ),
-          );
+          messenger.mostrarSucesso('Plantão registrado');
         case null:
           break;
       }
@@ -310,9 +299,10 @@ class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
                   if (v != null && v.valorServico > 0) {
                     final horas = parseMoeda(_quantidadeCtrl.text);
                     final duracao = horas > 0 ? horas : 12.0;
-                    _valorHoraCtrl.text = v.valorServico.toStringAsFixed(2);
-                    _valorTotalCtrl.text = (v.valorServico * duracao)
-                        .toStringAsFixed(2);
+                    _valorHoraCtrl.text = formatarMoedaCampo(v.valorServico);
+                    _valorTotalCtrl.text = formatarMoedaCampo(
+                      v.valorServico * duracao,
+                    );
                   }
                 });
               },

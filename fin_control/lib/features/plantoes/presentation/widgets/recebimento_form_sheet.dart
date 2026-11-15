@@ -9,6 +9,7 @@ import 'package:fin_control/features/plantoes/domain/entities/recebimento.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/recebimento_form_fields.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
 /// Formulário de um pagamento (novo ou edição). Casca Consumer (LEI 1); o
 /// carregamento e o erro vêm do [recebimentoAcoesProvider] (LEI 3).
@@ -65,7 +66,7 @@ class _RecebimentoFormSheetState extends ConsumerState<RecebimentoFormSheet> {
   }
 
   static String _texto(double? v) =>
-      (v == null || v <= 0) ? '' : v.toStringAsFixed(2).replaceAll('.', ',');
+      (v == null || v <= 0) ? '' : formatarMoedaCampo(v);
 
   static String? _nulo(String s) => s.trim().isEmpty ? null : s.trim();
 
@@ -132,9 +133,7 @@ class _RecebimentoFormSheetState extends ConsumerState<RecebimentoFormSheet> {
     ref.listen(recebimentoAcoesProvider, (prev, next) {
       final erro = next.error;
       if (next.hasError && erro != null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(mensagemAmigavel(erro))));
+        ScaffoldMessenger.of(context).mostrarErro(mensagemAmigavel(erro));
       } else if (prev is AsyncLoading && next is AsyncData) {
         Navigator.of(context).pop();
       }
