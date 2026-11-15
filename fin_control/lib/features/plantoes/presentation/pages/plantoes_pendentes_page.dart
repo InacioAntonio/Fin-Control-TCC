@@ -91,6 +91,14 @@ class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
         title: widget.tipoServico != null
             ? 'Plantões — ${widget.tipoServico!.nome}'
             : 'Histórico de Plantões',
+        actions: [
+          IconButton(
+            tooltip: 'Importar',
+            icon: const Icon(Icons.upload_file_outlined),
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRoutes.importarPlantoes),
+          ),
+        ],
       ),
       body: plantoesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
