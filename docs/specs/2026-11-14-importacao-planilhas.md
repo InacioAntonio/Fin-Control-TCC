@@ -1,6 +1,6 @@
 # Spec: Importação de plantões por planilha (.xlsx e .csv)
 
-> **Status:** Em revisão
+> **Status:** Aprovada (14/11, com as etapas pedidas pelo usuário)
 > **Autor:** Inácio Antônio
 > **Data:** 2026-11-14
 > **Feature/Módulo:** `plantoes` (lê o contrato de colunas de `relatorios`)
@@ -23,6 +23,7 @@ A maioria dos plantonistas chega ao app com meses de plantões numa planilha. Ca
 - [ ] **Serviços (locais)** que não existem são criados automaticamente, e a pré-visualização avisa quais.
 - [ ] **Duplicados** (mesmo serviço e mesma data de um plantão existente) ficam de fora por padrão, com opção de incluir.
 - [ ] Importar a mesma planilha duas vezes não duplica nada (por padrão).
+- [ ] Planilhas próprias com colunas em outra ordem e com outros nomes ("Hospital", "Honorário") são reconhecidas sozinhas (auto-mapeamento por similaridade do cabeçalho).
 - [ ] Ou entra tudo o que foi confirmado, ou nada: se a gravação falhar no meio, o que já foi gravado é desfeito.
 
 ### Fora de Escopo
@@ -49,17 +50,17 @@ A maioria dos plantonistas chega ao app com meses de plantões numa planilha. Ca
 | :-- | :-- | :-- | :-- |
 | RF-01 | Ícone "Importar" no topo do **Histórico de Plantões** abre a página **Importar plantões** | Must | US-01 |
 | RF-02 | A página tem "Escolher planilha" (`.xlsx`/`.csv` pelo seletor do celular) e "Baixar planilha modelo" | Must | US-01, US-04 |
-| RF-03 | Ao escolher o arquivo, o app lê e mostra a **pré-visualização**: resumo (quantas linhas entram, duplicadas, com erro, serviços novos) e a lista de linhas com o motivo de cada erro | Must | US-02 |
+| RF-03 | Ao escolher o arquivo, o app lê e mostra a **pré-visualização (dry-run, nada gravado)**: resumo ("38 plantões prontos para importar", com a **soma prevista**; "2 serviços novos serão criados", com os nomes; "2 linhas ficam de fora", duplicadas ou com erro), as **colunas reconhecidas** ("Hospital → Serviço (local)") e a lista de linhas com o motivo de cada erro e o número da linha | Must | US-02 |
 | RF-04 | Linhas duplicadas aparecem marcadas e desmarcadas; o médico pode marcar para importar mesmo assim | Must | US-02 |
 | RF-05 | Botão **"Importar N plantões"** (N = linhas válidas + duplicadas marcadas); desabilitado com N = 0 | Must | US-01 |
 | RF-06 | Ao confirmar: cria os serviços novos → os plantões → os lançamentos de pagamento. Falha em qualquer passo desfaz o que foi gravado e mostra o erro | Must | US-01 |
 | RF-07 | Ao terminar: aviso "N plantões importados", volta ao Histórico e as telas se atualizam (Home, Histórico, Financeiro, Relatórios) | Must | — |
-| RF-08 | "Baixar planilha modelo" gera um `.xlsx` só com o cabeçalho do relatório Plantões e uma linha de exemplo, e abre o compartilhar | Should | US-04 |
+| RF-08 | "Baixar planilha modelo" compartilha o arquivo `assets/templates/modelo_plantoes.xlsx` (empacotado no app): cabeçalho do relatório Plantões e uma linha de exemplo. O arquivo é gerado pelo `XlsxCodificador` e um teste garante que o cabeçalho é igual a `colunasPlantoes` | Should | US-04 |
 | RF-09 | Arquivo inválido (não é planilha, sem cabeçalho reconhecível, vazio, acima do limite) mostra erro claro e não abre a pré-visualização | Must | — |
 
 ## 5. Requisitos Não Funcionais
 
-- **Desempenho:** 500 linhas leem e validam em < 2 s no emulador; a gravação usa inserção em lote (uma requisição para plantões, uma para lançamentos).
+- **Desempenho:** 500 linhas leem e validam em < 2 s no emulador; a gravação usa inserção em lote: no máximo **3 requisições** (serviços novos, plantões, lançamentos), nunca um `for` com uma requisição por linha.
 - **Limite:** até **1.000 linhas** por arquivo (acima disso, RF-09).
 - **Segurança:** só grava no usuário logado (RLS existente). O arquivo não sai do aparelho.
 - **LGPD:** a coluna Observações passa pelo `ValidarObservacaoLgpdUseCase`; linha reprovada vira erro.
@@ -74,7 +75,7 @@ A maioria dos plantonistas chega ao app com meses de plantões numa planilha. Ca
 | RN-02 | **Horas:** opcional; vazia = 12. Deve ser > 0. Valor/hora = Valor esperado ÷ Horas | 1.500,00 em 12 h → 125,00/h |
 | RN-03 | **Competência:** opcional (MM/AAAA); vazia = mês da data | Data 30/09, Competência 10/2026 → conta em outubro |
 | RN-04 | **Serviço novo:** comparado sem diferenciar maiúsculas, acentos e espaços extras. Se não existir, é criado com valor-base = valor/hora da primeira linha dele | "uti walfredo" casa com "UTI Walfredo" |
-| RN-05 | **Duplicado:** já existe plantão não cancelado do usuário no mesmo serviço e na mesma data (mesma regra do aviso de plantão parecido), **ou** a própria planilha repete essa combinação. Fica desmarcado por padrão | Importar a mesma planilha 2x: na segunda, todas as linhas são duplicadas |
+| RN-05 | **Duplicado:** já existe plantão não cancelado do usuário no mesmo serviço, na mesma data **e no mesmo turno** (Tipo de plantão), **ou** a própria planilha repete essa combinação. Turno vazio em qualquer um dos dois casa com qualquer turno (mesma regra do aviso de plantão parecido). Fica desmarcado por padrão | Importar a mesma planilha 2x: na segunda, todas as linhas são duplicadas. Diurno e Noturno no mesmo dia e local: os dois entram |
 | RN-06 | **Pagamento:** Recebido > 0 ou Glosa reconhecida > 0 → um lançamento (valor recebido + glosa reconhecida). Glosa contestada > 0 → outro lançamento só com a glosa contestada, motivo "Contestada na planilha importada". Competência do lançamento = a do plantão; data do pagamento vazia. O status do plantão sai do gatilho (PAGO/PARCIAL/DIVERGENTE) | Esperado 2.400, Recebido 2.000, Glosa reconhecida 400 → 1 lançamento, plantão PAGO |
 | RN-07 | **Status:** a coluna Status só é usada para **CANCELADO** (plantão importado cancelado, sem lançamento). Os outros status são recalculados; a coluna Em aberto é ignorada | Status "PAGO" sem Recebido → entra PENDENTE |
 | RN-08 | **Tudo ou nada:** se criar plantões ou lançamentos falhar, o app exclui os plantões e serviços criados nesta importação (lançamentos saem junto por `ON DELETE CASCADE`) | Sem internet no meio → nada fica gravado |
@@ -83,8 +84,17 @@ A maioria dos plantonistas chega ao app com meses de plantões numa planilha. Ca
 
 ## 7. Formato aceito (contrato com a exportação)
 
-- **Cabeçalho:** a primeira linha não vazia. As colunas são reconhecidas **pelo nome**, em qualquer ordem, sem diferenciar maiúsculas/acentos, usando os nomes de `colunasPlantoes` (relatório Plantões): `Data`, `Competência`, `Serviço (local)`, `Tipo de plantão`, `Origem`, `Horas`, `Valor esperado`, `Recebido`, `Glosa reconhecida`, `Glosa contestada`, `Em aberto`, `Status`, `Nota fiscal`, `Observações`. Colunas desconhecidas são ignoradas.
-- **Sinônimos** (planilhas próprias): `Local`/`Hospital`/`Serviço` → Serviço (local); `Valor`/`Valor previsto` → Valor esperado; `Turno` → Tipo de plantão; `Mês` → Competência.
+- **Cabeçalho:** a primeira linha, entre as 10 primeiras não vazias, que tenha as três colunas obrigatórias (planilhas próprias costumam ter um título em cima). As colunas são reconhecidas **pelo nome**, em qualquer ordem, sem diferenciar maiúsculas/acentos/pontuação, usando os nomes de `colunasPlantoes` (relatório Plantões): `Data`, `Competência`, `Serviço (local)`, `Tipo de plantão`, `Origem`, `Horas`, `Valor esperado`, `Recebido`, `Glosa reconhecida`, `Glosa contestada`, `Em aberto`, `Status`, `Nota fiscal`, `Observações`. Colunas desconhecidas são ignoradas.
+- **Auto-mapeamento por similaridade** (planilhas próprias), na ordem: (1) nome igual a um sinônimo; (2) o nome **contém** um sinônimo como palavra inteira ("Valor do plantão (R$)" → Valor esperado); o sinônimo mais longo vence e cada coluna vai para um só campo.
+  - Serviço (local): `Serviço`, `Local`, `Hospital`, `Unidade`, `Instituição`, `Clínica`, `Estabelecimento`, `Local do plantão`
+  - Valor esperado: `Valor`, `Valor previsto`, `Valor bruto`, `Valor do plantão`, `Honorário(s)`, `Previsto`
+  - Data: `Data`, `Dia`, `Data do plantão`
+  - Competência: `Competência`, `Mês`, `Mês de referência`, `Referência`
+  - Tipo de plantão: `Tipo`, `Turno`, `Período`
+  - Horas: `Horas`, `Carga horária`, `Duração`, `CH`
+  - Recebido: `Recebido`, `Valor recebido`, `Valor pago`, `Pago`
+  - Glosa reconhecida: `Glosa`, `Glosa reconhecida`; Glosa contestada: `Glosa contestada`, `Contestada`
+  - Status: `Status`, `Situação`; Nota fiscal: `Nota fiscal`, `NF`; Observações: `Observação`, `Obs`, `Anotações`
 - **Linhas ignoradas:** vazias; a linha **Total** e o **rodapé** do arquivo exportado (texto na coluna Data que não é data: "Total…", "Fin-Control · …", "Gerado em …").
 - `.xlsx`: lê a **primeira aba** (no Completo exportado, procura a aba "Plantões"). Datas como célula de data ou texto; valores como número ou texto.
 - `.csv`: separador `;` ou `,` (detectado pelo cabeçalho), aspas, BOM opcional.
@@ -197,3 +207,4 @@ Mesma matriz da exportação (melhor caso, bordas, dados sujos, pior caso):
 | Data | Autor | Mudança |
 | :-- | :-- | :-- |
 | 2026-11-14 | Inácio Antônio | Rascunho com as decisões: só plantões; Recebido vira lançamento; serviço novo criado automaticamente; duplicados de fora por padrão, com opção de incluir |
+| 2026-11-14 | Inácio Antônio | Aprovada com as etapas: modelo em `assets/templates/`; auto-mapeamento por similaridade (sinônimos ampliados, cabeçalho nas 10 primeiras linhas); revisão com soma prevista e colunas reconhecidas; duplicado considera o turno; gravação em lote (máx. 3 requisições) |
