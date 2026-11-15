@@ -1,6 +1,6 @@
 # Spec: Exportação de relatórios em planilha (.xlsx e .csv)
 
-> **Status:** Aprovada
+> **Status:** Implementada
 > **Autor:** Inácio Antônio
 > **Data:** 2026-11-14
 > **Feature/Módulo:** `relatorios` (lê de `plantoes`, `despesas`, `financeiro_dashboard`)
@@ -251,3 +251,4 @@ Cenário: Falha de rede
 | 2026-11-14 | Inácio Antônio | Plantões ganha `Tipo de plantão` e `Origem`; cabeçalho sempre na linha 1 (metadados no rodapé do .xlsx); busca de meses em paralelo (`Future.wait`); tipos de célula obrigatórios (RN-08); escape contra fórmula no CSV (RN-08) |
 | 2026-11-14 | Inácio Antônio | Aprovada; plano em `docs/plans/2026-11-14-exportacao-planilhas.md` |
 | 2026-11-14 | Inácio Antônio | Pagamentos: "Situação da glosa" sem glosa sai como célula vazia (em vez de "—"), como as demais colunas opcionais |
+| 2026-11-14 | Inácio Antônio | Implementada: 6 relatórios em .xlsx/.csv, catálogo + folha de filtros, compartilhar pelo celular. Testada no emulador com dados reais |

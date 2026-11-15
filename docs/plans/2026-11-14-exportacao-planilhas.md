@@ -2,7 +2,7 @@
 
 > **Spec:** [`docs/specs/2026-11-14-exportacao-planilhas.md`](../specs/2026-11-14-exportacao-planilhas.md)
 > **Branch:** `feat/exportacao-planilhas` (a partir de `teste-fases-1`)
-> **Status:** Planejado
+> **Status:** Concluído
 > **Design:** Stitch, telas `3dea1908b62b43f583a8fd2b1c6fbaaa` (catálogo) e `53d60ec6fdde47aeb406d97149133029` (filtros)
 
 ---
@@ -134,3 +134,4 @@ Sem banco: reverter os commits da branch (ou não mergear). Nenhum dado é alter
 | 2026-11-14 | 7 | Pagamentos, Despesas e Balanço habilitados; cada folha mostra só os seus filtros (Glosa reaproveita o segmentado; Categorias reaproveita os chips). Emulador: o banco tem cópias de categorias do sistema na conta do usuário (Lazer, Moradia, Outros, Saúde, Transporte em dobro; 5 despesas de Transporte divididas). Exportação passa a mostrar um chip por nome e filtrar pelo nome, para não perder despesas. Os 3 relatórios geraram arquivo com dados reais. 142+ testes em relatórios. Fora de escopo: limpar as categorias duplicadas no banco e nas outras telas |
 | 2026-11-14 | 8 | Por serviço (ordenado por previsto) e Completo (5 abas na ordem da spec, só .xlsx). `SomaPlantoes`: soma única das colunas, usada no Total de Plantões e nas linhas de Por serviço (invariante testada, com cancelado e divergente). Estado "Em breve" removido do card (sem uso). 158 testes em relatórios (por subpasta; a pasta inteira de uma vez cai no crash do flutter_tester, sem nenhuma asserção falhando). Emulador: Por serviço e Completo gerados com dados reais |
 | 2026-11-14 | 9 | Compartilhar: share_plus 13.3.1 + path_provider 2.1.6. ICompartilhadorArquivo (domínio) e CompartilhadorArquivo (grava no temporário e abre o compartilhar). Fechar o compartilhar sem escolher mantém a folha aberta (use case devolve null). Emulador: compartilhar abriu com fincontrol_plantoes_2026-11.xlsx (Drive, Gmail, Quick Share...); voltar mantém a folha |
+| 2026-11-14 | 10 | Fechamento: auditoria Lei 5 limpa, dart analyze 0, suíte inteira verde (por pasta), spec → Implementada, merge em teste-fases-1 |
