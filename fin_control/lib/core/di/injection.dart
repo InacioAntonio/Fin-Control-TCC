@@ -47,6 +47,7 @@ import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_
 import 'package:fin_control/features/relatorios/domain/usecases/gerar_relatorio_plantoes_usecase.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/comparar_meses_usecase.dart';
 import 'package:fin_control/features/relatorios/data/codificadores/csv_codificador.dart';
+import 'package:fin_control/features/relatorios/data/compartilhador_arquivo.dart';
 import 'package:fin_control/features/relatorios/data/codificadores/xlsx_codificador.dart';
 import 'package:fin_control/features/relatorios/domain/entities/exportacao.dart';
 import 'package:fin_control/features/relatorios/domain/usecases/exportar_relatorio_usecase.dart';
@@ -265,6 +266,6 @@ void setupDependencies() {
     () => ExportarRelatorioUseCase(getIt<MontarExportacaoUseCase>(), const {
       FormatoArquivo.xlsx: XlsxCodificador(),
       FormatoArquivo.csv: CsvCodificador(),
-    }),
+    }, const CompartilhadorArquivo()),
   );
 }

@@ -5,8 +5,9 @@ import 'package:fin_control/features/relatorios/domain/entities/tabela_exportaca
 import 'package:fin_control/features/relatorios/domain/usecases/exportar_relatorio_usecase.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Geração do arquivo exportado. `data(null)` = ocioso; `data(arquivo)` =
-/// gerado; `loading` e `error` vêm do `AsyncValue.guard`.
+/// Exportação do arquivo. `data(null)` = ocioso ou compartilhar fechado sem
+/// escolher; `data(arquivo)` = enviado;
+/// `loading` e `error` vêm do `AsyncValue.guard`.
 class ExportarRelatorioNotifier extends AsyncNotifier<ArquivoExportado?> {
   @override
   Future<ArquivoExportado?> build() async => null;

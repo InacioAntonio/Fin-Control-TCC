@@ -43,7 +43,7 @@ class _FakeCategorias extends CategoriasDespesaNotifier {
 }
 
 class _FakeExportar extends ExportarRelatorioNotifier {
-  final Future<ArquivoExportado> Function() resposta;
+  final Future<ArquivoExportado?> Function() resposta;
   final filtros = <FiltroExportacao>[];
   _FakeExportar(this.resposta);
 
@@ -381,4 +381,19 @@ void main() {
     expect(f.formato, FormatoArquivo.xlsx);
     expect(f.validar(), isNull);
   });
+
+  testWidgets(
+    'fechou o compartilhar sem escolher: folha continua aberta, sem aviso',
+    (tester) async {
+      final exportar = _FakeExportar(() async => null);
+      await _abrir(tester, exportar: exportar);
+
+      await _gerar(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Gerar planilha'), findsOneWidget);
+      expect(find.textContaining('Planilha gerada'), findsNothing);
+      expect(exportar.filtros, hasLength(1));
+    },
+  );
 }
