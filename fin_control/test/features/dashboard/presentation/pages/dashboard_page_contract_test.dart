@@ -201,10 +201,10 @@ void main() {
 
       // docs/RULES.md R1: cards dizem período e significado.
       final nomeMes = DateFormat('MMMM', 'pt_BR').format(DateTime.now());
-      expect(find.text('Previsto em $nomeMes'), findsOneWidget);
-      expect(find.text('Despesas em $nomeMes'), findsOneWidget);
-      expect(find.text('A receber · todos os meses'), findsOneWidget);
-      expect(find.textContaining('3 plantões ·'), findsOneWidget);
+      expect(find.text('Plantões'), findsOneWidget);
+      expect(find.text('3 previstos em $nomeMes'), findsOneWidget);
+      expect(find.text('Despesas'), findsOneWidget);
+      expect(find.text('Saldo pendente (a receber)'), findsOneWidget);
     });
   });
 }

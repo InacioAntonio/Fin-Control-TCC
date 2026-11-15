@@ -180,3 +180,4 @@ Cenário: Usuário sem plantões
 | :-- | :-- | :-- |
 | 2026-11-11 | Inácio Antônio | Criação a partir dos prints Home × Histórico |
 | 2026-11-11 | Inácio Antônio | Implementada. A Home também passou a dizer o mês em "Saldo de <mês>" e "Despesas em <mês>", e "Saldo pendente" virou "A receber · todos os meses", o mesmo texto do Histórico |
+| 2026-11-14 | Inácio Antônio | Home volta aos títulos curtos do visual original ("Plantões", "Despesas", "Saldo pendente (a receber)"); o mês fica no texto de apoio ("3 previstos em novembro", "2 em novembro"), mantendo a R1. Cards de baixo com a mesma altura |

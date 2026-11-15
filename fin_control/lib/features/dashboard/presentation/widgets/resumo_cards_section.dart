@@ -128,7 +128,7 @@ class ResumoCardsSection extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'A receber · todos os meses',
+                'Saldo pendente (a receber)',
                 style: AppTypography.label.copyWith(
                   color: AppColors.onSurfaceVariant,
                 ),
@@ -160,30 +160,34 @@ class ResumoCardsSection extends StatelessWidget {
     final qtdPlantoes = resumo.quantidadePlantoes;
     final qtdDespesas = resumo.quantidadeDespesas;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _buildInfoCard(
-            'Previsto em $nomeMes',
-            '${qtdPlantoes == 1 ? '1 plantão' : '$qtdPlantoes plantões'}'
-                ' · ${format.format(resumo.totalRecebidoMes)} recebidos',
-            format.format(resumo.totalPlantoesMes),
-            Icons.work_outline,
-            AppColors.primary,
+    // IntrinsicHeight + stretch: os dois cards sempre com a mesma altura.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _buildInfoCard(
+              'Plantões',
+              qtdPlantoes == 1
+                  ? '1 previsto em $nomeMes'
+                  : '$qtdPlantoes previstos em $nomeMes',
+              format.format(resumo.totalPlantoesMes),
+              Icons.work_outline,
+              AppColors.primary,
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildInfoCard(
-            'Despesas em $nomeMes',
-            qtdDespesas == 1 ? '1 despesa' : '$qtdDespesas despesas',
-            format.format(resumo.totalDespesasMes),
-            Icons.receipt_long_outlined,
-            AppColors.error,
+          const SizedBox(width: 12),
+          Expanded(
+            child: _buildInfoCard(
+              'Despesas',
+              qtdDespesas == 1 ? '1 em $nomeMes' : '$qtdDespesas em $nomeMes',
+              format.format(resumo.totalDespesasMes),
+              Icons.receipt_long_outlined,
+              AppColors.error,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
