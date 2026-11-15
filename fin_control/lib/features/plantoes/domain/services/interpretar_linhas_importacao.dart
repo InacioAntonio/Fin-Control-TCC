@@ -264,6 +264,13 @@ class _Leitor {
       if (vazio != null) erros.add(vazio);
       return null;
     }
+    if (c is String && c.trimLeft().startsWith('=')) {
+      erros.add(
+        '${campo.rotulo} é uma fórmula; no Excel, copie a coluna e cole '
+        'como valores',
+      );
+      return null;
+    }
     final double? numero = switch (c) {
       num n => n.toDouble(),
       String s when RegExp(r'^\s*(-|\()').hasMatch(s) => -1,

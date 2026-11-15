@@ -47,25 +47,22 @@ LinhaImportacao _uma(
 void main() {
   group('melhor caso', () {
     test('linha do relatório exportado entra completa', () {
-      final linha = _uma(
-        [
-          DateTime(2026, 10, 12),
-          DateTime(2026, 10),
-          'UTI Walfredo',
-          'Noturno',
-          'Fixo',
-          24,
-          2400.0,
-          2000.0,
-          400.0,
-          0.0,
-          0.0,
-          'PAGO',
-          '123',
-          'Troca com Dra. Ana',
-        ],
-        cabecalho: colunasPlantoes,
-      );
+      final linha = _uma([
+        DateTime(2026, 10, 12),
+        DateTime(2026, 10),
+        'UTI Walfredo',
+        'Noturno',
+        'Fixo',
+        24,
+        2400.0,
+        2000.0,
+        400.0,
+        0.0,
+        0.0,
+        'PAGO',
+        '123',
+        'Troca com Dra. Ana',
+      ], cabecalho: colunasPlantoes);
       expect(linha.situacao, SituacaoLinha.nova);
       expect(linha.data, DateTime(2026, 10, 12));
       expect(linha.competencia, DateTime(2026, 10));
@@ -95,7 +92,10 @@ void main() {
       final selecao = previa.selecionar({});
       expect(selecao.quantidade, 4);
       expect(selecao.somaPrevista, 4700);
-      expect(selecao.servicosNovos, ['Plantão UTI 12h', 'Sobreaviso Cirúrgico']);
+      expect(selecao.servicosNovos, [
+        'Plantão UTI 12h',
+        'Sobreaviso Cirúrgico',
+      ]);
       expect(selecao.ficamDeFora, 1);
       expect(previa.comErro, 1);
     });
@@ -264,13 +264,10 @@ void main() {
     const cab = ['Data', 'Serviço (local)', 'Valor esperado', 'Status'];
 
     test('CANCELADO entra cancelado e fora da soma prevista', () {
-      final previa = _ler(
-        [
-          ['01/10/2026', 'UTI Walfredo', 1500, 'cancelado'],
-          ['02/10/2026', 'UTI Walfredo', 1000, 'PAGO'],
-        ],
-        cabecalho: cab,
-      );
+      final previa = _ler([
+        ['01/10/2026', 'UTI Walfredo', 1500, 'cancelado'],
+        ['02/10/2026', 'UTI Walfredo', 1000, 'PAGO'],
+      ], cabecalho: cab);
       expect(previa.linhas.first.cancelado, isTrue);
       expect(previa.linhas.last.cancelado, isFalse);
       expect(previa.selecionar({}).somaPrevista, 1000);

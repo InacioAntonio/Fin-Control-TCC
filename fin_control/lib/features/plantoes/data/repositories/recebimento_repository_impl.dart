@@ -43,6 +43,14 @@ class RecebimentoRepositoryImpl implements IRecebimentoRepository {
   }
 
   @override
+  Future<void> criarEmLote(List<Recebimento> recebimentos) async {
+    if (recebimentos.isEmpty) return;
+    await _client.from('recebimento').insert([
+      for (final r in recebimentos) RecebimentoModel.toJson(r),
+    ]);
+  }
+
+  @override
   Future<void> atualizar(Recebimento recebimento) async {
     await _client
         .from('recebimento')

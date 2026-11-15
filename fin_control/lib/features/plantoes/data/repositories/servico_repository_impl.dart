@@ -105,6 +105,20 @@ class ServicoRepositoryImpl implements IServicoRepository {
     }
   }
 
+  @override
+  Future<void> registrarEmLote(List<Servico> servicos) async {
+    if (servicos.isEmpty) return;
+    await _client.from('servico').insert([
+      for (final s in servicos) _criarModelo(s).toJson(),
+    ]);
+  }
+
+  @override
+  Future<void> excluirVarios(List<String> ids) async {
+    if (ids.isEmpty) return;
+    await _client.from('servico').delete().inFilter('id', ids);
+  }
+
   List<Servico> _converter(List<dynamic> data) {
     return data
         .map((json) => ServicoModel.fromJson(json as Map<String, dynamic>))

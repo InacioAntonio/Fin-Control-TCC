@@ -43,6 +43,10 @@ class RecebimentosDePlantoesFake implements IRecebimentoRepository {
       throw UnimplementedError('somente leitura');
 
   @override
+  Future<void> criarEmLote(List<Recebimento> recebimentos) =>
+      throw UnimplementedError('somente leitura');
+
+  @override
   Future<void> atualizar(Recebimento recebimento) =>
       throw UnimplementedError('somente leitura');
 

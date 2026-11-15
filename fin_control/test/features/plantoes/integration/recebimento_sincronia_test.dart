@@ -74,6 +74,13 @@ class BancoEmMemoria implements IRecebimentoRepository {
       .toList();
 
   @override
+  Future<void> criarEmLote(List<Recebimento> rs) async {
+    for (final r in rs) {
+      await criar(r);
+    }
+  }
+
+  @override
   Future<void> criar(Recebimento r) async {
     lancamentos.add(
       Recebimento(

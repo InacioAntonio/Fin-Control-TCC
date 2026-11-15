@@ -48,4 +48,18 @@ class SupabaseTipoServicoRepository implements TipoServicoRepository {
   Future<void> deleteTipoServico(String id) async {
     await _client.from('tipo_servico').delete().eq('id', id);
   }
+
+  @override
+  Future<void> criarEmLote(List<TipoServico> tipos) async {
+    if (tipos.isEmpty) return;
+    await _client.from('tipo_servico').insert([
+      for (final t in tipos) TipoServicoModel.fromEntity(t).toJson(),
+    ]);
+  }
+
+  @override
+  Future<void> excluirVarios(List<String> ids) async {
+    if (ids.isEmpty) return;
+    await _client.from('tipo_servico').delete().inFilter('id', ids);
+  }
 }

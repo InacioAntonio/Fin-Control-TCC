@@ -17,7 +17,10 @@ void main() {
         expect(mapa[campo], colunasPlantoes.indexOf(campo.rotulo));
       }
       // "Em aberto" é calculado: nunca é lido.
-      expect(mapa.values, isNot(contains(colunasPlantoes.indexOf('Em aberto'))));
+      expect(
+        mapa.values,
+        isNot(contains(colunasPlantoes.indexOf('Em aberto'))),
+      );
     });
   });
 
