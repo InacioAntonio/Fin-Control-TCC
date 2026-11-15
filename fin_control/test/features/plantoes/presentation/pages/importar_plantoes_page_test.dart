@@ -45,7 +45,7 @@ final _previa = PreviaImportacao(
       SituacaoLinha.nova,
       servico: 'Sobreaviso Cirúrgico',
       existente: null,
-      valor: 800,
+      valor: 840,
     ),
     _linha(4, SituacaoLinha.duplicada),
     _linha(5, SituacaoLinha.erro, erros: const ['Informe a data do plantão']),
@@ -188,11 +188,11 @@ void main() {
 
       expect(find.text('2 plantões'), findsOneWidget);
       expect(find.text('prontos para importar'), findsOneWidget);
-      expect(find.textContaining('2.300,00'), findsOneWidget);
+      expect(find.textContaining('2.340,00'), findsOneWidget);
       expect(find.text('1 serviço novo será criado'), findsOneWidget);
       expect(find.text('Sobreaviso Cirúrgico'), findsWidgets);
       expect(find.text('2 linhas ficam de fora'), findsOneWidget);
-      expect(find.text('1 já cadastrada e 1 com erro'), findsOneWidget);
+      expect(find.text('1 duplicada e 1 com erro'), findsOneWidget);
       expect(find.text('Hospital → Serviço (local)'), findsOneWidget);
 
       await tester.scrollUntilVisible(find.textContaining('Linha 5'), 200);

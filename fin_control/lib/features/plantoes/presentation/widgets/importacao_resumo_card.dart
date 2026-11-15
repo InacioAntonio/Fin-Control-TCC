@@ -92,8 +92,8 @@ class ImportacaoResumoCard extends StatelessWidget {
               detalhe: [
                 if (duplicadasDeFora > 0)
                   duplicadasDeFora == 1
-                      ? '1 já cadastrada'
-                      : '$duplicadasDeFora já cadastradas',
+                      ? '1 duplicada'
+                      : '$duplicadasDeFora duplicadas',
                 if (comErro > 0)
                   comErro == 1 ? '1 com erro' : '$comErro com erro',
               ].join(' e '),

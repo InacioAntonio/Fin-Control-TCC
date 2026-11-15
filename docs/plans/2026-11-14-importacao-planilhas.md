@@ -2,7 +2,7 @@
 
 > **Spec:** `docs/specs/2026-11-14-importacao-planilhas.md` (Aprovada)
 > **Branch:** `feat/importacao-planilhas`
-> **Status:** Em andamento
+> **Status:** Concluído (tarefas 1–6; tarefa 7 no emulador)
 
 Cada tarefa termina com `dart analyze` limpo e os testes da pasta verdes.
 

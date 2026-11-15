@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:fin_control/features/plantoes/domain/entities/importacao.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
@@ -119,6 +120,25 @@ LinhaImportacao _interpretar(
       l.valor(CampoImportacao.horas, erros: erros) ?? horasPadraoImportacao;
   if (horas <= 0 && !l.vazio(CampoImportacao.horas)) {
     erros.add('As horas devem ser maiores que 0');
+  }
+
+  // O banco guarda o valor/hora com 2 casas: avisa quando a divisão não fecha.
+  if (valorEsperado != null && valorEsperado > 0 && horas > 0) {
+    final teste = LinhaImportacao(
+      numero: numero,
+      valorEsperado: valorEsperado,
+      horas: horas,
+      situacao: SituacaoLinha.nova,
+    );
+    if (teste.valorArredondado) {
+      avisos.add(
+        'R\$ ${formatarMoedaCampo(valorEsperado)} em '
+        '${NumberFormat.decimalPattern('pt_BR').format(horas)} h não fecha em '
+        'centavos por hora: o plantão fica com '
+        'R\$ ${formatarMoedaCampo(teste.valorGravado)} '
+        '(R\$ ${formatarMoedaCampo(teste.valorHora)}/h)',
+      );
+    }
   }
 
   // RN-10: valores do pagamento.

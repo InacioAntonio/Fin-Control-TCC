@@ -85,13 +85,13 @@ void main() {
       final previa = _ler([
         ['01/10/2026', 'UTI Walfredo', '1.500,00'],
         ['02/10/2026', 'Plantão UTI 12h', '1.200,00'],
-        ['03/10/2026', 'Sobreaviso Cirúrgico', '800,00'],
+        ['03/10/2026', 'Sobreaviso Cirúrgico', '840,00'],
         ['04/10/2026', 'plantão uti 12H', '1.200,00'],
         ['', 'UTI Walfredo', '1.500,00'], // sem data
       ]);
       final selecao = previa.selecionar({});
       expect(selecao.quantidade, 4);
-      expect(selecao.somaPrevista, 4700);
+      expect(selecao.somaPrevista, 4740);
       expect(selecao.servicosNovos, [
         'Plantão UTI 12h',
         'Sobreaviso Cirúrgico',
@@ -266,11 +266,11 @@ void main() {
     test('CANCELADO entra cancelado e fora da soma prevista', () {
       final previa = _ler([
         ['01/10/2026', 'UTI Walfredo', 1500, 'cancelado'],
-        ['02/10/2026', 'UTI Walfredo', 1000, 'PAGO'],
+        ['02/10/2026', 'UTI Walfredo', 1200, 'PAGO'],
       ], cabecalho: cab);
       expect(previa.linhas.first.cancelado, isTrue);
       expect(previa.linhas.last.cancelado, isFalse);
-      expect(previa.selecionar({}).somaPrevista, 1000);
+      expect(previa.selecionar({}).somaPrevista, 1200);
     });
   });
 

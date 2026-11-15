@@ -125,8 +125,8 @@ class LinhaImportacaoItem extends StatelessWidget {
         if (_duplicada)
           Text(
             incluida
-                ? 'Já existe um plantão igual; vai entrar mesmo assim'
-                : 'Já existe um plantão neste local, dia e turno',
+                ? 'Vai entrar mesmo sendo duplicada'
+                : 'Mesmo local, dia e turno de um plantão do app ou de outra linha',
             style: cinza,
           ),
         for (final erro in linha.erros)

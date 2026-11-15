@@ -105,8 +105,17 @@ class LinhaImportacao {
     this.avisos = const [],
   });
 
-  /// Valor/hora gravado no plantão (RN-02).
-  double get valorHora => (valorEsperado ?? 0) / horas;
+  /// Valor/hora gravado no plantão (RN-02), em centavos: o banco guarda o
+  /// valor/hora com 2 casas.
+  double get valorHora => ((valorEsperado ?? 0) / horas * 100).round() / 100;
+
+  /// Valor esperado que o plantão terá depois de gravado (valor/hora ×
+  /// horas). Difere da planilha quando a divisão não fecha em centavos.
+  double get valorGravado => (valorHora * horas * 100).round() / 100;
+
+  /// A divisão por horas não fecha: o plantão fica com [valorGravado].
+  bool get valorArredondado =>
+      valorEsperado != null && (valorGravado - valorEsperado!).abs() >= 0.005;
 
   /// Mês a que o plantão pertence: competência ou mês da data.
   DateTime get mesReferencia {
@@ -157,10 +166,11 @@ class SelecaoImportacao {
   /// Linhas lidas que ficam de fora (erro ou duplicada não marcada).
   int get ficamDeFora => _totalDeLinhas - linhas.length;
 
-  /// Soma do valor esperado dos plantões que entram, sem os cancelados.
+  /// Soma do valor que será gravado nos plantões que entram, sem os
+  /// cancelados.
   double get somaPrevista => linhas
       .where((l) => !l.cancelado)
-      .fold(0.0, (soma, l) => soma + (l.valorEsperado ?? 0));
+      .fold(0.0, (soma, l) => soma + l.valorGravado);
 
   /// Serviços (locais) que serão criados, na grafia da primeira linha de cada
   /// um, em ordem de aparição (RN-04).
