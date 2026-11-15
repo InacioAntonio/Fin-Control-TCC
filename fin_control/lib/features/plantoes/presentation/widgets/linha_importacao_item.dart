@@ -147,14 +147,14 @@ class LinhaImportacaoItem extends StatelessWidget {
   }
 
   (String, Color, Color) get _rotulo => switch (linha.situacao) {
-    SituacaoLinha.nova => ('Nova', AppColors.pagoBg, AppColors.pagoText),
+    SituacaoLinha.nova => ('NOVA', AppColors.pagoBg, AppColors.pagoText),
     SituacaoLinha.duplicada => (
-      'Duplicada',
+      'DUPLICADA',
       AppColors.pendenteBg,
       AppColors.pendenteText,
     ),
     SituacaoLinha.erro => (
-      'Erro',
+      'ERRO',
       AppColors.divergenteBg,
       AppColors.divergenteText,
     ),

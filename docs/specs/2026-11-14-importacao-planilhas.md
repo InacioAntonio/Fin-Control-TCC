@@ -72,13 +72,13 @@ A maioria dos plantonistas chega ao app com meses de plantões numa planilha. Ca
 | ID | Regra | Exemplo |
 | :-- | :-- | :-- |
 | RN-01 | **Obrigatórias:** Data, Serviço (local) e Valor esperado. Faltando uma, a linha é erro | Linha sem data → "Informe a data do plantão" |
-| RN-02 | **Horas:** opcional; vazia = 12. Deve ser > 0. Valor/hora = Valor esperado ÷ Horas | 1.500,00 em 12 h → 125,00/h |
-| RN-03 | **Competência:** opcional (MM/AAAA); vazia = mês da data | Data 30/09, Competência 10/2026 → conta em outubro |
+| RN-02 | **Horas:** opcional; vazia = 12. Deve ser > 0. Valor/hora = Valor esperado ÷ Horas, **em centavos** (o banco guarda o valor/hora com 2 casas). Se a divisão não fechar, a linha ganha um **aviso** com o valor que será gravado, e a soma prevista usa esse valor | 1.500,00 em 12 h → 125,00/h. 800,00 em 12 h → 66,67/h e o plantão fica com 800,04 (aviso) |
+| RN-03 | **Competência:** opcional (MM/AAAA, AAAA-MM ou data); vazia = mês da data. Ilegível ("outubro") vira **aviso** e vale o mês da data | Data 30/09, Competência 10/2026 → conta em outubro |
 | RN-04 | **Serviço novo:** comparado sem diferenciar maiúsculas, acentos e espaços extras. Se não existir, é criado com valor-base = valor/hora da primeira linha dele | "uti walfredo" casa com "UTI Walfredo" |
 | RN-05 | **Duplicado:** já existe plantão não cancelado do usuário no mesmo serviço, na mesma data **e no mesmo turno** (Tipo de plantão), **ou** a própria planilha repete essa combinação. Turno vazio em qualquer um dos dois casa com qualquer turno (mesma regra do aviso de plantão parecido). Fica desmarcado por padrão | Importar a mesma planilha 2x: na segunda, todas as linhas são duplicadas. Diurno e Noturno no mesmo dia e local: os dois entram |
 | RN-06 | **Pagamento:** Recebido > 0 ou Glosa reconhecida > 0 → um lançamento (valor recebido + glosa reconhecida). Glosa contestada > 0 → outro lançamento só com a glosa contestada, motivo "Contestada na planilha importada". Competência do lançamento = a do plantão; data do pagamento vazia. O status do plantão sai do gatilho (PAGO/PARCIAL/DIVERGENTE) | Esperado 2.400, Recebido 2.000, Glosa reconhecida 400 → 1 lançamento, plantão PAGO |
 | RN-07 | **Status:** a coluna Status só é usada para **CANCELADO** (plantão importado cancelado, sem lançamento). Os outros status são recalculados; a coluna Em aberto é ignorada | Status "PAGO" sem Recebido → entra PENDENTE |
-| RN-08 | **Tudo ou nada:** se criar plantões ou lançamentos falhar, o app exclui os plantões e serviços criados nesta importação (lançamentos saem junto por `ON DELETE CASCADE`) | Sem internet no meio → nada fica gravado |
+| RN-08 | **Tudo ou nada:** cada lote é um único insert (atômico). Se o lote de plantões ou de lançamentos falhar, o app exclui os plantões e serviços criados nesta importação (lançamentos saem junto por `ON DELETE CASCADE`). Os ids de serviços novos e plantões são gerados no app (UUID v4), então os lançamentos sabem a que plantão pertencem sem depender da ordem de retorno. Se a exclusão também falhar, a mensagem diz quantos plantões ficaram gravados | Sem internet no meio → nada fica gravado |
 | RN-09 | **Tipo de plantão / Origem:** aceitam os rótulos do app sem diferenciar maiúsculas e acentos ("noturno", "Extra"); valor desconhecido fica vazio e gera **aviso** (não erro) | "Plantão noite" → vazio + aviso |
 | RN-10 | **Valores:** número da célula do Excel ou texto em formato BR/EN (`tryParseMoeda`). Negativo é erro | "R$ 1.450,00" → 1450,00 |
 
@@ -129,7 +129,7 @@ class PreviaImportacao {
 | :-- | :-- | :-- |
 | Domain | `LinhaImportacao`, `PreviaImportacao`; `LerPlanilhaImportacao` (bytes + nome → linhas brutas, `.xlsx`/`.csv`); `ValidarLinhasImportacao` (puro: RN-01..RN-10) | Reaproveita `tryParseMoeda`, `ValidarObservacaoLgpdUseCase`, rótulos de `TipoPlantaoLabel`/`OrigemPlantaoLabel`, `colunasPlantoes` |
 | Domain | `PrepararImportacaoUseCase` (lê + busca serviços e plantões do usuário + valida → `PreviaImportacao`); `ConfirmarImportacaoUseCase` (cria serviços, plantões em lote, lançamentos em lote; compensação RN-08) | — |
-| Data | `IServicoRepository.registrarEmLote` (devolve ids na ordem) e `excluirVarios`; `IRecebimentoRepository.criarEmLote`; leitor `.xlsx` com o pacote `excel` (já instalado); `.csv` sem pacote | Pacote novo: `file_picker` 13.3.0 (26/10/2026) |
+| Data | `IServicoRepository.registrarEmLote` e `excluirVarios`; `TipoServicoRepository.criarEmLote` e `excluirVarios`; `IRecebimentoRepository.criarEmLote` (um insert por lote, ids gerados no app); leitor `.xlsx` com o pacote `excel` (já instalado; não calcula fórmulas: célula com fórmula vira erro na linha) e `.csv` sem pacote (UTF-8 ou Latin-1); planilha modelo em `assets/templates/` | Pacote novo: `file_picker` 13.3.0 (26/10/2026) |
 | Presentation | `importacaoProvider` (`AsyncNotifier` com estados: ocioso, lendo, prévia, importando, concluído, erro) | Único ponto com `getIt` (Lei 2) |
 | Presentation | `ImportarPlantoesPage` (`ConsumerWidget`) + widgets puros: resumo, item de linha (badge Nova/Duplicada/Erro), botão de confirmação | Sem `_isLoading` (Lei 3); ícone no Histórico |
 
@@ -197,10 +197,10 @@ Mesma matriz da exportação (melhor caso, bordas, dados sujos, pior caso):
 
 | # | Risco | Mitigação |
 | :-- | :-- | :-- |
-| 1 | Inserção em lote não devolver ids na ordem | `insert(...).select('id')` com os dados na mesma ordem; teste de integração no emulador; plano B: inserir um por um |
+| 1 | Inserção em lote não devolver ids na ordem | **Resolvido:** ids gerados no app (UUID v4) antes do insert |
 | 2 | Compensação falhar (sem rede no meio) | Mensagem diz quantos plantões ficaram gravados; o médico pode excluí-los pelo Histórico. Raro: falha e compensação no mesmo segundo |
 | 3 | Planilhas próprias muito diferentes do modelo | Sinônimos + mensagem clara de colunas faltando + planilha modelo |
-| 4 | `file_picker` exigir ajuste nativo | Conferir no emulador na fase do seletor |
+| 4 | `file_picker` exigir ajuste nativo | **Conferido** no emulador (15/11): seletor nativo filtrando .xlsx/.csv, sem ajuste |
 
 ## 13. Histórico de Alterações
 
@@ -208,3 +208,4 @@ Mesma matriz da exportação (melhor caso, bordas, dados sujos, pior caso):
 | :-- | :-- | :-- |
 | 2026-11-14 | Inácio Antônio | Rascunho com as decisões: só plantões; Recebido vira lançamento; serviço novo criado automaticamente; duplicados de fora por padrão, com opção de incluir |
 | 2026-11-14 | Inácio Antônio | Aprovada com as etapas: modelo em `assets/templates/`; auto-mapeamento por similaridade (sinônimos ampliados, cabeçalho nas 10 primeiras linhas); revisão com soma prevista e colunas reconhecidas; duplicado considera o turno; gravação em lote (máx. 3 requisições) |
+| 2026-11-15 | Inácio Antônio | Revisão pós-implementação: valor/hora em centavos com aviso (RN-02), competência ilegível vira aviso (RN-03), ids no app e mensagem de compensação (RN-08), badges em maiúsculas (RULES R8) |
