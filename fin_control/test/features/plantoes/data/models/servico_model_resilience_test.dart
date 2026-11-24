@@ -12,7 +12,8 @@ void main() {
           'usuario_id': 'user-1',
           'tipo_servico_id': 'tipo-999',
           'tipo': null,
-          'data': '2026-10-17T12:00:00.000Z',
+          // Data de hoje: pendente há mais de 30 dias viraria ATRASADO.
+          'data': DateTime.now().toUtc().toIso8601String(),
           'valor_hora': 150.0,
           'quantidade': 12.0,
           'valor_recebido_real': null,

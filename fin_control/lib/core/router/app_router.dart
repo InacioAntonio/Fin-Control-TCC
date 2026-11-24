@@ -10,6 +10,7 @@ import 'package:fin_control/features/plantoes/presentation/pages/recebimentos_pl
 import 'package:fin_control/features/plantoes/presentation/pages/tipos_servico_page.dart';
 import 'package:fin_control/features/plantoes/presentation/pages/divergencias_page.dart';
 import 'package:fin_control/features/plantoes/presentation/pages/plantoes_pendentes_page.dart';
+import 'package:fin_control/features/plantoes/presentation/pages/importar_plantoes_page.dart';
 import 'package:fin_control/features/relatorios/presentation/pages/relatorios_page.dart';
 import 'package:fin_control/features/relatorios/presentation/pages/exportar_relatorios_page.dart';
 import 'package:fin_control/features/financeiro_dashboard/presentation/pages/financeiro_dashboard_page.dart';
@@ -26,6 +27,7 @@ abstract class AppRoutes {
   static const plantoesPendentes = '/plantoes/pendentes';
   static const registrarRecebimento = '/plantoes/registrar-recebimento';
   static const plantoesDivergencias = '/plantoes/divergencias';
+  static const importarPlantoes = '/plantoes/importar';
   static const relatorios = '/relatorios';
   static const exportarRelatorios = '/relatorios/exportar';
   static const financeiroDashboard = '/financeiro-dashboard';
@@ -82,6 +84,8 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (_) => const FinanceiroDashboardPage(),
         );
+      case AppRoutes.importarPlantoes:
+        return MaterialPageRoute(builder: (_) => const ImportarPlantoesPage());
       case AppRoutes.servicos:
         return MaterialPageRoute(builder: (_) => const ServicosPage());
       case AppRoutes.profile:

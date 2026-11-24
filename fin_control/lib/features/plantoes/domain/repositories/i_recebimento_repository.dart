@@ -11,6 +11,9 @@ abstract class IRecebimentoRepository {
   );
 
   Future<void> criar(Recebimento recebimento);
+
+  /// Cria vários lançamentos numa única requisição (importação, RF-06).
+  Future<void> criarEmLote(List<Recebimento> recebimentos);
   Future<void> atualizar(Recebimento recebimento);
   Future<void> excluir(String recebimentoId);
 }

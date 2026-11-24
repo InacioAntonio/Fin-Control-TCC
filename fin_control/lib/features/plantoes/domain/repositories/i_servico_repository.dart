@@ -18,4 +18,11 @@ abstract class IServicoRepository {
     required DateTime data,
   });
   Future<void> registrar(Servico servico);
+
+  /// Grava vários plantões numa única requisição. Cada um já vem com o `id`
+  /// gerado no app (importação, RF-06).
+  Future<void> registrarEmLote(List<Servico> servicos);
+
+  /// Exclui vários plantões numa única requisição (compensação, RN-08).
+  Future<void> excluirVarios(List<String> ids);
 }

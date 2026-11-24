@@ -69,6 +69,11 @@ import 'package:fin_control/features/plantoes/domain/usecases/calcular_retencoes
 import 'package:fin_control/features/plantoes/domain/usecases/buscar_valor_vigente_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/validar_observacao_lgpd_usecase.dart';
 import 'package:fin_control/features/plantoes/domain/usecases/calcular_conciliacao_mensal_usecase.dart';
+import 'package:fin_control/features/plantoes/data/importacao/leitor_planilha_impl.dart';
+import 'package:fin_control/features/plantoes/data/importacao/modelo_planilha_asset.dart';
+import 'package:fin_control/features/plantoes/data/importacao/seletor_planilha.dart';
+import 'package:fin_control/features/plantoes/domain/services/leitor_planilha.dart';
+import 'package:fin_control/features/plantoes/domain/usecases/importacao_usecases.dart';
 
 final getIt = GetIt.instance;
 
@@ -267,5 +272,30 @@ void setupDependencies() {
       FormatoArquivo.xlsx: XlsxCodificador(),
       FormatoArquivo.csv: CsvCodificador(),
     }, const CompartilhadorArquivo()),
+  );
+
+  // Importação de plantões
+  getIt.registerLazySingleton<ILeitorPlanilha>(() => const LeitorPlanilha());
+  getIt.registerLazySingleton<ISeletorPlanilha>(() => const SeletorPlanilha());
+  getIt.registerLazySingleton(
+    () => PrepararImportacaoUseCase(
+      getIt<ILeitorPlanilha>(),
+      getIt<TipoServicoRepository>(),
+      getIt<IServicoRepository>(),
+      getIt<ValidarObservacaoLgpdUseCase>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => ConfirmarImportacaoUseCase(
+      getIt<TipoServicoRepository>(),
+      getIt<IServicoRepository>(),
+      getIt<IRecebimentoRepository>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => const CompartilharModeloUseCase(
+      ModeloPlanilhaAsset(),
+      CompartilhadorArquivo(),
+    ),
   );
 }

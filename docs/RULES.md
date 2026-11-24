@@ -25,6 +25,7 @@ Se dois números da mesma tela, ou de telas vizinhas, podem ser diferentes, os r
 | **Saldo do mês** | Recebido − Despesas, por competência (ADR-0005) | `ResultadoMensal.saldo` / `ResultadoMensal.saldoDe(...)` |
 | **Despesas** | Σ `Despesa.valor` do mês | `TotaisDespesas.total` / `ResultadoMensal.totalDespesas` |
 | **Maior gasto** | Categoria com maior Σ no mês (ignora filtros da tela) | `TotaisDespesas.categoriaMaiorGasto` |
+| **Previsto dos plantões importados** | Σ do valor que será gravado (valor/hora em centavos × horas) nas linhas que entram na importação, sem cancelados | `SelecaoImportacao.somaPrevista` |
 
 `valorLiquidoPrevisto` é apenas um alias de `valorEsperado`. Em código novo, use `valorEsperado`.
 
