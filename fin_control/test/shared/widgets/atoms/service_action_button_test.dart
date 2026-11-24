@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fin_control/shared/widgets/atoms/service_action_button.dart';
 
 void main() {
-  testWidgets('deve renderizar ServiceActionButton com ícone correto', (WidgetTester tester) async {
+  testWidgets('deve renderizar ServiceActionButton com ícone correto', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -21,7 +23,9 @@ void main() {
     expect(find.byType(ServiceActionButton), findsOneWidget);
   });
 
-  testWidgets('deve chamar onPressed quando clicado', (WidgetTester tester) async {
+  testWidgets('deve chamar onPressed quando clicado', (
+    WidgetTester tester,
+  ) async {
     var wasPressed = false;
 
     await tester.pumpWidget(

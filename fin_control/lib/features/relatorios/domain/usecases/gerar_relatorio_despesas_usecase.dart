@@ -6,24 +6,33 @@ class GerarRelatorioDespesasUseCase {
 
   GerarRelatorioDespesasUseCase(this._obterDespesas);
 
-  Future<RelatorioDespesasEntity> call(String usuarioId, {DateTime? mes}) async {
+  Future<RelatorioDespesasEntity> call(
+    String usuarioId, {
+    DateTime? mes,
+  }) async {
     final mesReferencia = mes ?? DateTime.now();
-    final despesas = await _obterDespesas(usuarioId, mesReferencia: mesReferencia);
+    final despesas = await _obterDespesas(
+      usuarioId,
+      mesReferencia: mesReferencia,
+    );
 
     final porCategoria = <String, double>{};
     final itens = <ItemDespesaRelatorio>[];
 
     for (final despesa in despesas) {
       final categoriaNome = despesa.categoria.nome;
-      porCategoria[categoriaNome] = (porCategoria[categoriaNome] ?? 0) + despesa.valor;
+      porCategoria[categoriaNome] =
+          (porCategoria[categoriaNome] ?? 0) + despesa.valor;
 
-      itens.add(ItemDespesaRelatorio(
-        id: despesa.id,
-        descricao: despesa.descricao,
-        categoria: categoriaNome,
-        valor: despesa.valor,
-        data: despesa.data,
-      ));
+      itens.add(
+        ItemDespesaRelatorio(
+          id: despesa.id,
+          descricao: despesa.descricao,
+          categoria: categoriaNome,
+          valor: despesa.valor,
+          data: despesa.data,
+        ),
+      );
     }
 
     final total = despesas.fold<double>(0, (sum, d) => sum + d.valor);

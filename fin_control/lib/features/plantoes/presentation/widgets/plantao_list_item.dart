@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 class PlantaoListItem extends StatelessWidget {
   static final _dateFmt = DateFormat('dd/MM/yyyy');
+  static final _mesFmt = DateFormat('MMM/yyyy', 'pt_BR');
 
   final Servico servico;
   final NumberFormat currencyFmt;
@@ -64,6 +65,9 @@ class PlantaoListItem extends StatelessWidget {
   }
 
   Widget _buildInfo(String dataFmt) {
+    final hospital = servico.tipo.local?.trim();
+    final temHospital = hospital != null && hospital.isNotEmpty;
+
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,16 +80,37 @@ class PlantaoListItem extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            '$dataFmt • ${servico.quantidade.toStringAsFixed(0)}h'
-            '${servico.tipoPlantao != null ? ' • ${servico.tipoPlantao!.label}' : ''}',
+            '${temHospital ? '$hospital • ' : ''}$dataFmt • ${servico.quantidade.toStringAsFixed(0)}h'
+            '${servico.tipoPlantao != null ? ' • ${servico.tipoPlantao!.label}' : ''}'
+            '${servico.origemPlantao != null ? ' • ${servico.origemPlantao!.label}' : ''}',
             style: AppTypography.body.copyWith(
               color: AppColors.onSurfaceVariant,
               fontSize: 12,
             ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
+          if (_competenciaDiferenteDaData) ...[
+            const SizedBox(height: 3),
+            Text(
+              'competência ${_mesFmt.format(servico.mesReferencia).replaceAll('.', '')}',
+              style: AppTypography.label.copyWith(
+                color: AppColors.primary,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ],
       ),
     );
+  }
+
+  /// O plantão conta num mês diferente do da data (docs/RULES.md, R5).
+  bool get _competenciaDiferenteDaData {
+    final ref = servico.mesReferencia;
+    final data = servico.data.isUtc ? servico.data.toLocal() : servico.data;
+    return ref.year != data.year || ref.month != data.month;
   }
 
   Widget _buildTrailing() {

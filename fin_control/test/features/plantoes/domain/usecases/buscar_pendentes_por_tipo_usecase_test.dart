@@ -35,34 +35,42 @@ void main() {
   );
 
   group('BuscarPendentesPorTipoUseCase', () {
-    test('deve chamar repository.buscarPendentesPorTipo com parâmetros corretos', () async {
-      when(() => mockRepository.buscarPendentesPorTipo('user-1', 'tipo-1'))
-          .thenAnswer((_) async => [servicoPendente]);
+    test(
+      'deve chamar repository.buscarPendentesPorTipo com parâmetros corretos',
+      () async {
+        when(
+          () => mockRepository.buscarPendentesPorTipo('user-1', 'tipo-1'),
+        ).thenAnswer((_) async => [servicoPendente]);
 
-      final resultado = await useCase('user-1', 'tipo-1');
+        final resultado = await useCase('user-1', 'tipo-1');
 
-      expect(resultado.length, 1);
-      expect(resultado.first.id, 'servico-1');
-      verify(() => mockRepository.buscarPendentesPorTipo('user-1', 'tipo-1')).called(1);
-    });
+        expect(resultado.length, 1);
+        expect(resultado.first.id, 'servico-1');
+        verify(
+          () => mockRepository.buscarPendentesPorTipo('user-1', 'tipo-1'),
+        ).called(1);
+      },
+    );
 
-    test('deve retornar lista vazia quando nao ha plantões pendentes do tipo', () async {
-      when(() => mockRepository.buscarPendentesPorTipo('user-1', 'tipo-1'))
-          .thenAnswer((_) async => []);
+    test(
+      'deve retornar lista vazia quando nao ha plantões pendentes do tipo',
+      () async {
+        when(
+          () => mockRepository.buscarPendentesPorTipo('user-1', 'tipo-1'),
+        ).thenAnswer((_) async => []);
 
-      final resultado = await useCase('user-1', 'tipo-1');
+        final resultado = await useCase('user-1', 'tipo-1');
 
-      expect(resultado, isEmpty);
-    });
+        expect(resultado, isEmpty);
+      },
+    );
 
     test('deve propagar erro do repository', () async {
-      when(() => mockRepository.buscarPendentesPorTipo(any(), any()))
-          .thenThrow(Exception('Erro de rede'));
+      when(
+        () => mockRepository.buscarPendentesPorTipo(any(), any()),
+      ).thenThrow(Exception('Erro de rede'));
 
-      expect(
-        () => useCase('user-1', 'tipo-1'),
-        throwsA(isA<Exception>()),
-      );
+      expect(() => useCase('user-1', 'tipo-1'), throwsA(isA<Exception>()));
     });
   });
 }

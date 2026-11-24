@@ -19,6 +19,16 @@ class ServiceHeader extends StatelessWidget {
 
   IconData _getIconForServiceName(String name) {
     final n = name.toLowerCase();
+    if (n.contains('plant') ||
+        n.contains('uti') ||
+        n.contains('urg') ||
+        n.contains('emerg') ||
+        n.contains('hosp') ||
+        n.contains('médic') ||
+        n.contains('saúde') ||
+        n.contains('clínic')) {
+      return Icons.local_hospital_outlined;
+    }
     if (n.contains('software') || n.contains('dev') || n.contains('código')) {
       return Icons.laptop_mac;
     }
@@ -28,7 +38,7 @@ class ServiceHeader extends StatelessWidget {
     if (n.contains('mentoria') || n.contains('aula') || n.contains('curso')) {
       return Icons.school;
     }
-    return Icons.work_outline;
+    return Icons.medical_services_outlined;
   }
 
   @override
@@ -53,18 +63,22 @@ class ServiceHeader extends StatelessWidget {
               Row(
                 children: [
                   const Icon(
-                    Icons.person_outline,
+                    Icons.location_on_outlined,
                     size: 14,
                     color: AppColors.outline,
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    local != null && local!.isNotEmpty
-                        ? 'Cliente: $local'
-                        : 'Remoto',
-                    style: AppTypography.body.copyWith(
-                      color: AppColors.onSurfaceVariant,
-                      fontSize: 12,
+                  Flexible(
+                    child: Text(
+                      local != null && local!.isNotEmpty
+                          ? 'Local: $local'
+                          : 'Local não informado',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ],

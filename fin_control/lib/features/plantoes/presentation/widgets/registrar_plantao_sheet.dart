@@ -1,78 +1,140 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:fin_control/core/di/injection.dart';
-import 'package:fin_control/core/theme/colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fin_control/core/errors/mensagem_erro.dart';
+import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
+import 'package:fin_control/core/validation/zod.dart';
+import 'package:intl/intl.dart';
+import 'package:fin_control/features/plantoes/domain/entities/resultado_registro_plantao.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
+import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/registrar_plantao_usecase.dart';
-import 'package:fin_control/features/plantoes/domain/usecases/get_tipos_servico_usecase.dart';
-import 'package:fin_control/features/auth/domain/usecases/get_usuario_atual_usecase.dart';
+import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/tipo_servico_sheet.dart';
+import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:fin_control/shared/widgets/atoms/clinical_text_field.dart';
 import 'package:fin_control/core/helpers/moeda_parser.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/plantao_form_widgets.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
-class RegistrarPlantaoSheet extends StatefulWidget {
+final _plantaoSchema = z.object({
+  'tipoServico': z.required<TipoServico>(
+    'Selecione um hospital ou local de trabalho',
+  ),
+  'quantidade': z
+      .number('Informe a duração do plantão')
+      .positive('A duração do plantão deve ser maior que zero (ex: 12h)'),
+  'valor': z
+      .number('Preencha o valor do plantão')
+      .positive('Preencha o valor do plantão (total ou por hora)'),
+});
+
+class RegistrarPlantaoSheet extends ConsumerStatefulWidget {
   final TipoServico? tipoServico;
   final VoidCallback? onSalvo;
   const RegistrarPlantaoSheet({super.key, this.tipoServico, this.onSalvo});
 
   @override
-  State<RegistrarPlantaoSheet> createState() => _RegistrarPlantaoSheetState();
+  ConsumerState<RegistrarPlantaoSheet> createState() =>
+      _RegistrarPlantaoSheetState();
 }
 
-class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
-  final _registrarPlantao = getIt<RegistrarPlantaoUseCase>();
-  final _getTiposServico = getIt<GetTiposServicoUseCase>();
-  final _getUsuarioAtual = getIt<GetUsuarioAtualUseCase>();
+class _RegistrarPlantaoSheetState extends ConsumerState<RegistrarPlantaoSheet> {
+  late final TextEditingController _valorTotalCtrl;
   late final TextEditingController _valorHoraCtrl;
   late final TextEditingController _quantidadeCtrl;
+  final _colegaCtrl = TextEditingController();
   final _obsCtrl = TextEditingController();
   DateTime _dataSelecionada = DateTime.now();
   TipoPlantao? _tipoPlantao;
+  OrigemPlantao _origemPlantao = OrigemPlantao.fixo;
   TipoServico? _tipoSelecionado;
-  List<TipoServico> _tiposDisponiveis = [];
-  bool _isSaving = false;
-  bool _isLoadingTipos = false;
+  Map<String, String> _errors = {};
+
+  void _clearError(String field) {
+    if (_errors.containsKey(field)) {
+      setState(() => _errors.remove(field));
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     _tipoSelecionado = widget.tipoServico;
-    _valorHoraCtrl = TextEditingController(text: _tipoSelecionado?.valorServico.toStringAsFixed(2) ?? '');
     _quantidadeCtrl = TextEditingController(text: '12');
-    if (widget.tipoServico == null) _carregarTiposServico();
+
+    final valorHoraBase = _tipoSelecionado?.valorServico ?? 0.0;
+    if (valorHoraBase > 0) {
+      _valorHoraCtrl = TextEditingController(
+        text: formatarMoedaCampo(valorHoraBase),
+      );
+      _valorTotalCtrl = TextEditingController(
+        text: formatarMoedaCampo(valorHoraBase * 12),
+      );
+    } else {
+      _valorHoraCtrl = TextEditingController();
+      _valorTotalCtrl = TextEditingController();
+    }
   }
 
-  Future<void> _carregarTiposServico() async {
-    setState(() => _isLoadingTipos = true);
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      final usuario = await _getUsuarioAtual();
-      if (usuario == null) {
-        if (mounted) setState(() => _isLoadingTipos = false);
-        return;
-      }
-      final tipos = await _getTiposServico(usuario.id);
-      if (mounted) {
-        setState(() {
-          _tiposDisponiveis = tipos;
-          _isLoadingTipos = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _isLoadingTipos = false);
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Não foi possível carregar os serviços.')),
-        );
+  void _onTotalChanged(String text) {
+    final total = parseMoeda(text);
+    final horas = parseMoeda(_quantidadeCtrl.text);
+    if (horas > 0 && total > 0) {
+      final hora = total / horas;
+      _valorHoraCtrl.text = formatarMoedaCampo(hora);
+    } else if (text.trim().isEmpty) {
+      _valorHoraCtrl.text = '';
+    }
+  }
+
+  void _onHoraChanged(String text) {
+    final hora = parseMoeda(text);
+    final horas = parseMoeda(_quantidadeCtrl.text);
+    if (horas > 0 && hora > 0) {
+      final total = hora * horas;
+      _valorTotalCtrl.text = formatarMoedaCampo(total);
+    } else if (text.trim().isEmpty) {
+      _valorTotalCtrl.text = '';
+    }
+  }
+
+  void _onQuantidadeChanged(String text) {
+    final horas = parseMoeda(text);
+    final hora = parseMoeda(_valorHoraCtrl.text);
+    final total = parseMoeda(_valorTotalCtrl.text);
+
+    if (horas > 0) {
+      if (hora > 0) {
+        _valorTotalCtrl.text = formatarMoedaCampo(hora * horas);
+      } else if (total > 0) {
+        _valorHoraCtrl.text = formatarMoedaCampo(total / horas);
       }
     }
   }
 
+  void _abrirCadastroServico() {
+    context.showAppBottomSheet<void>(
+      title: 'Novo Serviço',
+      child: TipoServicoSheet(
+        onSave: () {
+          ref.invalidate(tiposServicoProvider);
+          notificarMutacaoFinanceira(ref);
+        },
+      ),
+    );
+  }
+
+  static void _noop(TipoServico? _) {}
+
   @override
   void dispose() {
+    _valorTotalCtrl.dispose();
     _valorHoraCtrl.dispose();
     _quantidadeCtrl.dispose();
+    _colegaCtrl.dispose();
     _obsCtrl.dispose();
     super.dispose();
   }
@@ -90,74 +152,161 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
 
   Future<void> _salvar() async {
     final tipoServico = widget.tipoServico ?? _tipoSelecionado;
-    if (tipoServico == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione um hospital/local de trabalho')),
-      );
-      return;
-    }
-    final valorHora = parseMoeda(_valorHoraCtrl.text);
     final quantidade = parseMoeda(_quantidadeCtrl.text);
-    if (valorHora <= 0 || quantidade <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha valor/hora e quantidade válidos')),
+    var valorHora = parseMoeda(_valorHoraCtrl.text);
+    final valorTotal = parseMoeda(_valorTotalCtrl.text);
+
+    if (valorHora <= 0 && valorTotal > 0 && quantidade > 0) {
+      valorHora = valorTotal / quantidade;
+    }
+
+    final validation = _plantaoSchema.safeParse({
+      'tipoServico': tipoServico,
+      'quantidade': quantidade,
+      'valor': valorTotal > 0 ? valorTotal : valorHora,
+    });
+
+    if (validation.hasErrors) {
+      setState(() => _errors = validation.errors);
+      ScaffoldMessenger.of(context).mostrarErro(
+        validation.firstErrorMessage ?? 'Preencha os campos obrigatórios',
       );
       return;
     }
-    setState(() => _isSaving = true);
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    try {
-      await _registrarPlantao(
-        tipoServico: tipoServico,
-        data: _dataSelecionada,
-        quantidade: quantidade,
-        valorHora: valorHora,
-        tipoPlantao: _tipoPlantao,
-        percentualDesconto: tipoServico.valorDesconto.round(),
-        observacoes: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
-      );
-      widget.onSalvo?.call();
-      if (mounted) {
-        navigator.pop();
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Plantão registrado com sucesso!'),
-            backgroundColor: AppColors.secondary,
-          ),
-        );
+
+    if (tipoServico == null) return;
+
+    final obsTexto = _obsCtrl.text.trim();
+    final colegaTexto = _colegaCtrl.text.trim();
+    String? observacoesFinais;
+
+    if (_origemPlantao == OrigemPlantao.troca && colegaTexto.isNotEmpty) {
+      if (obsTexto.isNotEmpty) {
+        observacoesFinais = '$obsTexto (Troca/Cobertura com: $colegaTexto)';
+      } else {
+        observacoesFinais = 'Troca/Cobertura com: $colegaTexto';
       }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _isSaving = false);
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Não foi possível registrar o plantão. Tente novamente.'),
-          ),
-        );
-      }
+    } else if (obsTexto.isNotEmpty) {
+      observacoesFinais = obsTexto;
     }
+
+    // Guarda a chamada para reenviar com confirmação se o usuário aceitar o
+    // aviso de plantão parecido. É só uma closure, não estado de carregamento.
+    _registrar = ({required bool confirmarSemelhante}) => ref
+        .read(registrarPlantaoProvider.notifier)
+        .registrar(
+          tipoServico: tipoServico,
+          data: _dataSelecionada,
+          quantidade: quantidade,
+          valorHora: valorHora,
+          tipoPlantao: _tipoPlantao,
+          origemPlantao: _origemPlantao,
+          percentualDesconto: tipoServico.valorDesconto.round(),
+          observacoes: observacoesFinais,
+          confirmarSemelhante: confirmarSemelhante,
+        );
+    unawaited(_registrar!(confirmarSemelhante: false));
+  }
+
+  Future<void> Function({required bool confirmarSemelhante})? _registrar;
+
+  Future<void> _avisarPlantaoSemelhante(List<Servico> semelhantes) async {
+    final confirmou = await context.showWarningConfirmation(
+      title: 'Plantão parecido já cadastrado',
+      description: _descricaoSemelhantes(semelhantes),
+      confirmText: 'Cadastrar mesmo assim',
+    );
+    if (confirmou && mounted) {
+      unawaited(_registrar?.call(confirmarSemelhante: true));
+    }
+  }
+
+  static String _descricaoSemelhantes(List<Servico> semelhantes) {
+    final dataFmt = DateFormat('dd/MM/yyyy');
+    final moeda = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
+    final primeiro = semelhantes.first;
+    final itens = semelhantes
+        .take(3)
+        .map((s) {
+          final status = s.status.label.toLowerCase();
+          final statusCapitalizado =
+              status[0].toUpperCase() + status.substring(1);
+          return '• ${s.quantidade.toStringAsFixed(0)}h · '
+              '${moeda.format(s.valorEsperado)} · $statusCapitalizado';
+        })
+        .join('\n');
+    final extras = semelhantes.length > 3
+        ? '\ne mais ${semelhantes.length - 3}'
+        : '';
+    return 'Você já tem um plantão em ${dataFmt.format(primeiro.data)} '
+        'no ${primeiro.tipo.nome}:\n$itens$extras\n\n'
+        'Quer cadastrar outro mesmo assim?';
   }
 
   @override
   Widget build(BuildContext context) {
+    final isSaving = ref.watch(registrarPlantaoProvider).isLoading;
+    ref.listen(registrarPlantaoProvider, (prev, next) {
+      final messenger = ScaffoldMessenger.of(context);
+      final erro = next.error;
+      if (next.hasError && erro != null) {
+        messenger.mostrarErro(mensagemAmigavel(erro));
+        return;
+      }
+      if (prev is! AsyncLoading) return;
+      switch (next.value) {
+        case PlantaoSemelhanteEncontrado(:final semelhantes):
+          unawaited(_avisarPlantaoSemelhante(semelhantes));
+        case PlantaoRegistrado():
+          widget.onSalvo?.call();
+          Navigator.of(context).pop();
+          messenger.mostrarSucesso('Plantão registrado');
+        case null:
+          break;
+      }
+    });
+    final tiposAsync = widget.tipoServico == null
+        ? ref.watch(tiposServicoProvider)
+        : null;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (widget.tipoServico == null) ...[
-          PlantaoTipoServicoDropdown(
-            value: _tipoSelecionado,
-            tiposDisponiveis: _tiposDisponiveis,
-            isLoading: _isLoadingTipos,
-            onChanged: (v) {
-              setState(() {
-                _tipoSelecionado = v;
-                if (v != null) {
-                  _valorHoraCtrl.text = v.valorServico.toStringAsFixed(2);
-                }
-              });
-            },
+        if (widget.tipoServico == null && tiposAsync != null) ...[
+          tiposAsync.when(
+            loading: () => const PlantaoTipoServicoDropdown(
+              tiposDisponiveis: [],
+              onChanged: _noop,
+              isLoading: true,
+            ),
+            error: (err, _) => PlantaoTipoServicoDropdown(
+              tiposDisponiveis: const [],
+              onChanged: _noop,
+              errorMessage: 'Erro ao carregar hospitais.',
+              onRetry: () =>
+                  ref.read(tiposServicoProvider.notifier).recarregar(),
+            ),
+            data: (tipos) => PlantaoTipoServicoDropdown(
+              value: _tipoSelecionado,
+              tiposDisponiveis: tipos,
+              errorText: _errors['tipoServico'],
+              onCadastrarNovo: _abrirCadastroServico,
+              onChanged: (v) {
+                _clearError('tipoServico');
+                setState(() {
+                  _tipoSelecionado = v;
+                  if (v != null && v.valorServico > 0) {
+                    final horas = parseMoeda(_quantidadeCtrl.text);
+                    final duracao = horas > 0 ? horas : 12.0;
+                    _valorHoraCtrl.text = formatarMoedaCampo(v.valorServico);
+                    _valorTotalCtrl.text = formatarMoedaCampo(
+                      v.valorServico * duracao,
+                    );
+                  }
+                });
+              },
+            ),
           ),
           const SizedBox(height: 16),
         ],
@@ -171,6 +320,21 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
           onChanged: (v) => setState(() => _tipoPlantao = v),
         ),
         const SizedBox(height: 16),
+        PlantaoOrigemSelector(
+          value: _origemPlantao,
+          onChanged: (v) => setState(() => _origemPlantao = v),
+        ),
+        if (_origemPlantao == OrigemPlantao.troca) ...[
+          const SizedBox(height: 12),
+          ClinicalTextField(
+            controller: _colegaCtrl,
+            labelText: 'Médico(a) Substituído(a) / Colega',
+            hintText: 'Ex: Dr. João, Dra. Maria...',
+            helperText: 'Com quem você trocou ou quem você está cobrindo',
+            icon: Icons.person_outline,
+          ),
+        ],
+        const SizedBox(height: 16),
         ClinicalTextField(
           controller: _quantidadeCtrl,
           labelText: 'Duração do Plantão',
@@ -178,22 +342,52 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
           helperText: 'Carga horária total cumprida no turno',
           suffixText: 'horas',
           icon: Icons.access_time,
+          errorText: _errors['quantidade'],
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
           ],
+          onChanged: (v) {
+            _clearError('quantidade');
+            _onQuantidadeChanged(v);
+          },
+        ),
+        const SizedBox(height: 16),
+        ClinicalTextField(
+          controller: _valorTotalCtrl,
+          labelText: 'Valor Total do Plantão (Pacote)',
+          hintText: 'Ex: 1200.00',
+          helperText:
+              'Valor fechado do plantão (R\$) — atualiza o valor/hora automaticamente',
+          icon: Icons.payments_outlined,
+          errorText: _errors['valor'],
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+          ],
+          onChanged: (v) {
+            _clearError('valor');
+            _onTotalChanged(v);
+          },
         ),
         const SizedBox(height: 16),
         ClinicalTextField(
           controller: _valorHoraCtrl,
           labelText: 'Valor por Hora',
-          hintText: 'Ex: 120.00',
-          helperText: 'Valor acordado por hora para este plantão (R\$)',
-          icon: Icons.attach_money,
+          hintText: 'Ex: 100.00',
+          helperText:
+              'Valor calculado da hora (R\$/h) — ou informe manual para calcular o total',
+          suffixText: 'R\$/h',
+          icon: Icons.schedule,
+          errorText: _errors['valor'],
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
           ],
+          onChanged: (v) {
+            _clearError('valor');
+            _onHoraChanged(v);
+          },
         ),
         const SizedBox(height: 16),
         TextField(
@@ -201,12 +395,12 @@ class _RegistrarPlantaoSheetState extends State<RegistrarPlantaoSheet> {
           maxLines: 2,
           decoration: const InputDecoration(
             labelText: 'Observações Clínicas / Escala (opcional)',
-            hintText: 'Ex: Cobertura de plantão, troca de escala, setor...',
-            helperText: 'Anotações sobre o plantão ou intercorrências',
+            hintText: 'Ex: Setor, intercorrências, aviso de escala...',
+            helperText: 'Anotações gerais sobre o plantão',
           ),
         ),
         const SizedBox(height: 24),
-        PlantaoSalvarButton(isSaving: _isSaving, onPressed: _salvar),
+        PlantaoSalvarButton(isSaving: isSaving, onPressed: _salvar),
         const SizedBox(height: 16),
       ],
     );

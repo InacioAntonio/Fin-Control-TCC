@@ -5,10 +5,7 @@ import 'package:fin_control/core/theme/typography.dart';
 class ServiceTag extends StatelessWidget {
   final String text;
 
-  const ServiceTag({
-    super.key,
-    required this.text,
-  });
+  const ServiceTag({super.key, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +17,8 @@ class ServiceTag extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: AppTypography.label.copyWith(
+        style: AppTypography.labelSm.copyWith(
           color: AppColors.onSurfaceVariant,
-          fontSize: 11,
-          fontWeight: FontWeight.w500,
         ),
       ),
     );

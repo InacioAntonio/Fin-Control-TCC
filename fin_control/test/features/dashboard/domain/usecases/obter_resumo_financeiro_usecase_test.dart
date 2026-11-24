@@ -1,3 +1,4 @@
+import 'package:fin_control/features/plantoes/domain/usecases/recebimento_usecases.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:fin_control/features/dashboard/domain/usecases/obter_resumo_financeiro_usecase.dart';
@@ -14,17 +15,29 @@ class MockObterDespesasMensaisUseCase extends Mock
 class MockObterPlantoesMensaisUseCase extends Mock
     implements ObterPlantoesMensaisUseCase {}
 
+class MockObterRecebimentosDoMesUseCase extends Mock
+    implements ObterRecebimentosDoMesUseCase {}
+
 void main() {
   late ObterResumoFinanceiroUseCase useCase;
   late MockObterDespesasMensaisUseCase mockDespesasUseCase;
   late MockObterPlantoesMensaisUseCase mockPlantoesUseCase;
+  late MockObterRecebimentosDoMesUseCase mockRecebimentosUseCase;
 
   setUp(() {
     mockDespesasUseCase = MockObterDespesasMensaisUseCase();
     mockPlantoesUseCase = MockObterPlantoesMensaisUseCase();
+    mockRecebimentosUseCase = MockObterRecebimentosDoMesUseCase();
+    when(
+      () => mockRecebimentosUseCase(
+        any(),
+        mesReferencia: any(named: 'mesReferencia'),
+      ),
+    ).thenAnswer((_) async => []);
     useCase = ObterResumoFinanceiroUseCase(
       obterDespesasMensaisUseCase: mockDespesasUseCase,
       obterPlantoesMensaisUseCase: mockPlantoesUseCase,
+      obterRecebimentosDoMesUseCase: mockRecebimentosUseCase,
     );
   });
 
@@ -88,7 +101,7 @@ void main() {
           data: DateTime(2024, 6, 10),
           valorHora: 100.0,
           quantidade: 2,
-          valorRecebidoReal: 200.0,
+          valorRecebidoReal: 0,
           status: StatusServico.pendente,
         ),
       ];

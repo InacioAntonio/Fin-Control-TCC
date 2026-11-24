@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/core/theme/shadows.dart';
 import 'package:fin_control/core/theme/typography.dart';
 
 class RegisterButton extends StatelessWidget {
   final bool isLoading;
   final VoidCallback? onPressed;
 
-  const RegisterButton({super.key, required this.isLoading, required this.onPressed});
+  const RegisterButton({
+    super.key,
+    required this.isLoading,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,9 +23,7 @@ class RegisterButton extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(color: AppColors.onSurface.withValues(alpha: 0.06), blurRadius: 24, offset: const Offset(0, 8)),
-        ],
+        boxShadow: AppShadows.ambient,
       ),
       child: Material(
         color: Colors.transparent,
@@ -33,11 +36,28 @@ class RegisterButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (isLoading)
-                  const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.onPrimary, strokeWidth: 2))
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      color: AppColors.onPrimary,
+                      strokeWidth: 2,
+                    ),
+                  )
                 else ...[
-                  Text('Cadastrar', style: AppTypography.label.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Cadastrar',
+                    style: AppTypography.label.copyWith(
+                      color: AppColors.onPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward, color: AppColors.onPrimary, size: 16),
+                  const Icon(
+                    Icons.arrow_forward,
+                    color: AppColors.onPrimary,
+                    size: 16,
+                  ),
                 ],
               ],
             ),

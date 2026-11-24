@@ -1,75 +1,53 @@
+import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
-import 'package:fin_control/core/di/injection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:fin_control/core/reactive/financeiro_sync_bridge.dart';
 import 'package:fin_control/core/router/app_router.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
 import 'package:fin_control/features/plantoes/domain/entities/servico.dart';
 import 'package:fin_control/features/plantoes/domain/entities/tipo_servico.dart';
-import 'package:fin_control/features/plantoes/presentation/controllers/plantoes_historico_controller.dart';
 import 'package:fin_control/features/plantoes/presentation/extensions/status_servico_extension.dart';
+import 'package:fin_control/features/plantoes/presentation/providers/plantoes_providers.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_empty_section.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_error_section.dart';
+import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_mes_header.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/plantao_list_item.dart';
 import 'package:fin_control/features/plantoes/presentation/widgets/plantoes_totalizador_card.dart';
-import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_mes_header.dart';
-import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_error_section.dart';
-import 'package:fin_control/features/plantoes/presentation/widgets/pendentes_empty_section.dart';
+import 'package:fin_control/shared/widgets/molecules/clinical_app_bar.dart';
 import 'package:fin_control/shared/widgets/organisms/bottom_nav_bar_organism.dart';
-import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
-import 'package:intl/intl.dart';
 
-class PlantoesPendentesPage extends StatefulWidget {
+class PlantoesPendentesPage extends ConsumerStatefulWidget {
   final TipoServico? tipoServico;
   const PlantoesPendentesPage({super.key, this.tipoServico});
+
   @override
-  State<PlantoesPendentesPage> createState() => _PlantoesPendentesPageState();
+  ConsumerState<PlantoesPendentesPage> createState() =>
+      _PlantoesPendentesPageState();
 }
 
-class _PlantoesPendentesPageState extends State<PlantoesPendentesPage>
-    with AuthenticatedUserMixin {
-  final _controller = getIt<PlantoesHistoricoController>();
+class _PlantoesPendentesPageState extends ConsumerState<PlantoesPendentesPage> {
   final _searchCtrl = TextEditingController();
   final _currencyFmt = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
 
   @override
   void initState() {
     super.initState();
-    _searchCtrl.addListener(() => _controller.setBusca(_searchCtrl.text));
-    _controller.addListener(_onStateChanged);
-    _carregar();
-  }
-
-  Future<void> _carregar() async {
-    try {
-      final userId = await getUserId();
-      await _controller.carregarServicos(
-        userId,
-        tipoServicoId: widget.tipoServico?.id,
-      );
-    } catch (_) {
-      if (mounted) Navigator.pushReplacementNamed(context, AppRoutes.login);
-    }
+    _searchCtrl.addListener(_onSearchChanged);
   }
 
   @override
   void dispose() {
+    _searchCtrl.removeListener(_onSearchChanged);
     _searchCtrl.dispose();
-    _controller.removeListener(_onStateChanged);
     super.dispose();
   }
 
-  void _onStateChanged() {
-    if (mounted) setState(() {});
-  }
-
-  Future<void> _recarregar() async {
-    try {
-      final userId = await getUserId();
-      await _controller.carregarServicos(
-        userId,
-        tipoServicoId: widget.tipoServico?.id,
-      );
-    } catch (_) {
-      if (mounted) Navigator.pushReplacementNamed(context, AppRoutes.login);
-    }
+  void _onSearchChanged() {
+    ref
+        .read(plantoesPendentesProvider(widget.tipoServico?.id).notifier)
+        .setBusca(_searchCtrl.text);
   }
 
   void _abrirRecebimento(Servico servico) {
@@ -77,16 +55,22 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage>
       context,
       AppRoutes.registrarRecebimento,
       arguments: servico,
-    ).then((_) => _recarregar());
+    ).then((_) => notificarMutacaoFinanceira(ref));
   }
 
+  /// Agrupa pela competência (`mesReferencia`), igual a Home, Financeiro e
+  /// Relatórios (docs/RULES.md, R5).
   Map<String, List<Servico>> _agruparPorMes(List<Servico> lista) {
-    final sorted = [...lista]..sort((a, b) => b.data.compareTo(a.data));
+    final sorted = [...lista]
+      ..sort((a, b) {
+        final porMes = b.mesReferencia.compareTo(a.mesReferencia);
+        return porMes != 0 ? porMes : b.data.compareTo(a.data);
+      });
     final map = <String, List<Servico>>{};
     for (final s in sorted) {
       map
           .putIfAbsent(
-            DateFormat('MMMM yyyy', 'pt_BR').format(s.data),
+            DateFormat('MMMM yyyy', 'pt_BR').format(s.mesReferencia),
             () => [],
           )
           .add(s);
@@ -96,70 +80,59 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage>
 
   @override
   Widget build(BuildContext context) {
-    final state = _controller.state;
+    final plantoesAsync = ref.watch(
+      plantoesPendentesProvider(widget.tipoServico?.id),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        automaticallyImplyLeading: widget.tipoServico != null,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: false,
-        iconTheme: const IconThemeData(color: AppColors.onSurface),
-        title: Text(
-          widget.tipoServico != null
-              ? 'Plantões — ${widget.tipoServico!.nome}'
-              : 'Histórico de Plantões',
-          style: AppTypography.headline.copyWith(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
+      appBar: ClinicalAppBar(
+        showBackButton: widget.tipoServico != null,
+        title: widget.tipoServico != null
+            ? 'Plantões — ${widget.tipoServico!.nome}'
+            : 'Histórico de Plantões',
+        actions: [
+          IconButton(
+            tooltip: 'Importar',
+            icon: const Icon(Icons.upload_file_outlined),
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRoutes.importarPlantoes),
           ),
-        ),
+        ],
       ),
-      body: switch (state) {
-        PlantoesHistoricoLoading() => const Center(
-          child: CircularProgressIndicator(),
+      body: plantoesAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (erro, _) => PendentesErrorSection(
+          erro: mensagemAmigavel(erro),
+          onRetry: () => ref
+              .read(plantoesPendentesProvider(widget.tipoServico?.id).notifier)
+              .recarregar(),
         ),
-        PlantoesHistoricoFailure(:final message) => PendentesErrorSection(
-          erro: message,
-          onRetry: _recarregar,
-        ),
-        PlantoesHistoricoEmpty() => const PendentesEmptySection(),
-        PlantoesHistoricoSuccess(:final filtrados, :final todos) => _buildBody(
-          filtrados,
-          todos,
-        ),
-      },
+        data: _buildBody,
+      ),
       bottomNavigationBar: const BottomNavBarOrganism(currentIndex: 2),
     );
   }
 
-  Widget _buildBody(List<Servico> filtrados, List<Servico> todos) {
-    final total = filtrados.fold(0.0, (s, v) => s + v.valorLiquidoPrevisto);
+  Widget _buildBody(PlantoesPendentesState state) {
+    final filtrados = state.filtrados;
     final grupos = _agruparPorMes(filtrados);
 
     final items = <Widget>[
       _buildSearchBar(),
       const SizedBox(height: 12),
-      _buildStatusChips(),
+      _buildStatusChips(state.filtroStatus),
       const SizedBox(height: 16),
-      PlantaesTotalizadorCard(total: total, currencyFmt: _currencyFmt),
+      PlantoesTotalizadorCard(
+        totais: state.totais,
+        filtroStatus: state.filtroStatus,
+        buscaAtiva: state.busca.trim().isNotEmpty,
+        currencyFmt: _currencyFmt,
+      ),
     ];
 
     if (filtrados.isEmpty) {
-      items.add(
-        Padding(
-          padding: const EdgeInsets.only(top: 48),
-          child: Center(
-            child: Text(
-              'Nenhum plantão com os filtros atuais.',
-              style: AppTypography.body.copyWith(
-                color: AppColors.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ),
-      );
+      items.add(PendentesEmptySection(porFiltro: state.todos.isNotEmpty));
     } else {
       for (final e in grupos.entries) {
         items.add(PendentesMesHeader(mes: e.key));
@@ -177,7 +150,9 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage>
     items.add(const SizedBox(height: 24));
 
     return RefreshIndicator(
-      onRefresh: _recarregar,
+      onRefresh: () => ref
+          .read(plantoesPendentesProvider(widget.tipoServico?.id).notifier)
+          .recarregar(),
       child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         itemCount: items.length,
@@ -203,11 +178,11 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage>
             : null,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -218,7 +193,7 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage>
     );
   }
 
-  Widget _buildStatusChips() {
+  Widget _buildStatusChips(StatusServico? filtroAtual) {
     const allStatuses = StatusServico.values;
 
     return SingleChildScrollView(
@@ -226,24 +201,25 @@ class _PlantoesPendentesPageState extends State<PlantoesPendentesPage>
       child: Row(
         children: [
           _buildChip(
-            label: 'Todos',
-            selected:
-                _controller.state is PlantoesHistoricoSuccess &&
-                (_controller.state as PlantoesHistoricoSuccess).filtroStatus ==
-                    null,
-            onTap: () => _controller.setFiltroStatus(null),
+            label: 'TODOS',
+            selected: filtroAtual == null,
+            onTap: () => ref
+                .read(
+                  plantoesPendentesProvider(widget.tipoServico?.id).notifier,
+                )
+                .setFiltroStatus(null),
           ),
           for (final status in allStatuses)
             _buildChip(
               label: status.label,
               backgroundColor: status.bgColor,
               selectedColor: status.textColor,
-              selected:
-                  _controller.state is PlantoesHistoricoSuccess &&
-                  (_controller.state as PlantoesHistoricoSuccess)
-                          .filtroStatus ==
-                      status,
-              onTap: () => _controller.setFiltroStatus(status),
+              selected: filtroAtual == status,
+              onTap: () => ref
+                  .read(
+                    plantoesPendentesProvider(widget.tipoServico?.id).notifier,
+                  )
+                  .setFiltroStatus(status),
             ),
         ],
       ),

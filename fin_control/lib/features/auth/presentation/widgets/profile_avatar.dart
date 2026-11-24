@@ -22,7 +22,12 @@ class ProfileAvatar extends StatelessWidget {
     Widget imageWidget;
     if (selectedImage != null) {
       imageWidget = ClipOval(
-        child: Image.file(selectedImage!, width: 96, height: 96, fit: BoxFit.cover),
+        child: Image.file(
+          selectedImage!,
+          width: 96,
+          height: 96,
+          fit: BoxFit.cover,
+        ),
       );
     } else if (currentAvatarUrl != null && currentAvatarUrl!.isNotEmpty) {
       imageWidget = CircleAvatar(
@@ -35,7 +40,13 @@ class ProfileAvatar extends StatelessWidget {
       imageWidget = CircleAvatar(
         radius: 48,
         backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-        child: Text(initials, style: AppTypography.headline.copyWith(color: AppColors.primary, fontSize: 36)),
+        child: Text(
+          initials,
+          style: AppTypography.headline.copyWith(
+            color: AppColors.primary,
+            fontSize: 36,
+          ),
+        ),
       );
     }
 
@@ -45,15 +56,21 @@ class ProfileAvatar extends StatelessWidget {
         children: [
           imageWidget,
           Positioned(
-            right: 0, bottom: 0,
+            right: 0,
+            bottom: 0,
             child: Container(
-              width: 32, height: 32,
+              width: 32,
+              height: 32,
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.surface, width: 2),
               ),
-              child: const Icon(Icons.camera_alt, color: AppColors.onPrimary, size: 16),
+              child: const Icon(
+                Icons.camera_alt,
+                color: AppColors.onPrimary,
+                size: 16,
+              ),
             ),
           ),
         ],

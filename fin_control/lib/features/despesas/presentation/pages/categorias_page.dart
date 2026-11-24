@@ -1,150 +1,115 @@
-import 'package:fin_control/core/di/injection.dart';
+import 'package:fin_control/core/theme/spacing.dart';
+import 'package:fin_control/core/errors/mensagem_erro.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fin_control/core/theme/colors.dart';
 import 'package:fin_control/core/theme/typography.dart';
-import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
-import 'package:fin_control/shared/mixins/authenticated_user_mixin.dart';
 import 'package:fin_control/features/despesas/domain/entities/categoria_despesa.dart';
-import 'package:fin_control/features/despesas/domain/usecases/get_categorias_usecase.dart';
-import 'package:fin_control/features/despesas/domain/usecases/delete_categoria_usecase.dart';
-import 'package:fin_control/features/despesas/presentation/widgets/add_categoria_form.dart';
+import 'package:fin_control/features/despesas/presentation/providers/despesas_providers.dart';
+import 'package:fin_control/features/despesas/presentation/widgets/add_categoria_sheet.dart';
+import 'package:fin_control/features/despesas/presentation/widgets/categoria_item_card.dart';
+import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
+import 'package:fin_control/shared/widgets/molecules/clinical_app_bar.dart';
+import 'package:fin_control/shared/widgets/molecules/clinical_empty_state.dart';
+import 'package:fin_control/shared/widgets/molecules/confirmation_modal.dart';
+import 'package:fin_control/shared/widgets/molecules/app_feedback.dart';
 
-class CategoriasPage extends StatefulWidget {
+class CategoriasPage extends ConsumerWidget {
   const CategoriasPage({super.key});
-  @override
-  State<CategoriasPage> createState() => _CategoriasPageState();
-}
 
-class _CategoriasPageState extends State<CategoriasPage>
-    with AuthenticatedUserMixin {
-  final _getCategorias = getIt<GetCategoriasUseCase>();
-  final _deleteCategoria = getIt<DeleteCategoriaUseCase>();
-
-  List<CategoriaDespesa> _categorias = [];
-  bool _isLoading = true;
-  String? _erro;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadCategorias();
-  }
-
-  Future<void> _loadCategorias() async {
-    setState(() {
-      _isLoading = true;
-      _erro = null;
-    });
-    try {
-      final userId = await getUserId();
-      final data = await _getCategorias(userId);
-      if (mounted) setState(() => _categorias = data);
-    } catch (e) {
-      if (mounted) setState(() => _erro = e.toString());
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  void _showAddModal() {
-    context
-        .showAppBottomSheet<void>(
-          title: 'Nova Categoria',
-          child: const AddCategoriaForm(),
-        )
-        .then((_) => _loadCategorias());
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.surface,
-    appBar: AppBar(
-      title: Text(
-        'Categorias',
-        style: AppTypography.headline.copyWith(fontSize: 20),
-      ),
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      iconTheme: const IconThemeData(color: AppColors.onSurface),
-    ),
-    body: _isLoading
-        ? const Center(child: CircularProgressIndicator())
-        : _buildList(),
-    floatingActionButton: FloatingActionButton(
-      onPressed: _showAddModal,
-      backgroundColor: AppColors.primary,
-      child: const Icon(Icons.add, color: AppColors.onPrimary),
-    ),
-  );
-
-  Widget _buildList() {
-    if (_erro != null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Erro ao carregar categorias',
-              style: AppTypography.body.copyWith(color: AppColors.error),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton.icon(
-              onPressed: _loadCategorias,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Tentar novamente'),
-            ),
-          ],
-        ),
-      );
-    }
-    if (_categorias.isEmpty) {
-      return Center(
-        child: Text(
-          'Nenhuma categoria encontrada.',
-          style: AppTypography.body.copyWith(color: AppColors.onSurfaceVariant),
-        ),
-      );
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.all(24),
-      itemCount: _categorias.length,
-      itemBuilder: (_, i) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              _categorias[i].nome,
-              style: AppTypography.label.copyWith(
-                color: AppColors.onSurface,
-                fontSize: 16,
-              ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline, color: AppColors.error),
-              onPressed: () => _delete(_categorias[i].id),
-            ),
-          ],
-        ),
-      ),
+  void _showAddModal(BuildContext context) {
+    context.showAppBottomSheet<void>(
+      title: 'Nova Categoria',
+      child: const AddCategoriaSheet(),
     );
   }
 
-  Future<void> _delete(String id) async {
-    try {
-      await _deleteCategoria(id);
-      await _loadCategorias();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Erro ao deletar: $e')));
+  Future<void> _confirmarDelete(
+    BuildContext context,
+    WidgetRef ref,
+    CategoriaDespesa categoria,
+  ) async {
+    final confirmed = await context.showDeleteConfirmationBottomSheet(
+      itemName: 'categoria "${categoria.nome}"',
+    );
+    if (confirmed) {
+      try {
+        await ref
+            .read(categoriasDespesaProvider.notifier)
+            .deletarCategoria(categoria.id);
+      } catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).mostrarErro(mensagemAmigavel(e));
+        }
       }
     }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final categoriasAsync = ref.watch(categoriasDespesaProvider);
+
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: const ClinicalAppBar(title: 'Categorias', showBackButton: true),
+      body: categoriasAsync.when(
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+        error: (error, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  mensagemAmigavel(error),
+                  textAlign: TextAlign.center,
+                  style: AppTypography.body.copyWith(color: AppColors.error),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: () =>
+                      ref.read(categoriasDespesaProvider.notifier).recarregar(),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Tentar novamente'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        data: (categorias) {
+          if (categorias.isEmpty) {
+            return const Center(
+              child: ClinicalEmptyState(
+                message: 'Nenhuma categoria encontrada.',
+              ),
+            );
+          }
+
+          return RefreshIndicator(
+            onRefresh: () =>
+                ref.read(categoriasDespesaProvider.notifier).recarregar(),
+            child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: AppSpacing.listaComFab,
+              itemCount: categorias.length,
+              itemBuilder: (context, index) {
+                final cat = categorias[index];
+                return CategoriaItemCard(
+                  categoria: cat,
+                  onDelete: () => _confirmarDelete(context, ref, cat),
+                );
+              },
+            ),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showAddModal(context),
+        backgroundColor: AppColors.primary,
+        child: const Icon(Icons.add, color: AppColors.onPrimary),
+      ),
+    );
   }
 }

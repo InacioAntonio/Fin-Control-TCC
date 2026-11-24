@@ -24,13 +24,17 @@ void main() {
     valorDesconto: 5.0,
   );
 
-  test('deve chamar repository.updateTipoServico com os dados corretos', () async {
-    when(() => mockRepository.updateTipoServico(tServico))
-        .thenAnswer((_) async => tServico);
+  test(
+    'deve chamar repository.updateTipoServico com os dados corretos',
+    () async {
+      when(
+        () => mockRepository.updateTipoServico(tServico),
+      ).thenAnswer((_) async => tServico);
 
-    final result = await useCase(tServico);
+      final result = await useCase(tServico);
 
-    expect(result, tServico);
-    verify(() => mockRepository.updateTipoServico(tServico)).called(1);
-  });
+      expect(result, tServico);
+      verify(() => mockRepository.updateTipoServico(tServico)).called(1);
+    },
+  );
 }

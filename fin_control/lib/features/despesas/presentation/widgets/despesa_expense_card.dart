@@ -110,9 +110,9 @@ class DespesaExpenseCard extends StatelessWidget {
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 6),
-                child: const Text(
+                child: Text(
                   '•',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     color: AppColors.outlineVariant,
                   ),
@@ -133,9 +133,11 @@ class DespesaExpenseCard extends StatelessWidget {
   }
 
   Widget _buildValor() {
-    final valorFormatado = despesa.valor
-        .toStringAsFixed(2)
-        .replaceAll('.', ',');
+    // Separador de milhar pt-BR (docs/RULES.md, R8); o "R$" vem no Text acima.
+    final valorFormatado = NumberFormat.decimalPatternDigits(
+      locale: 'pt_BR',
+      decimalDigits: 2,
+    ).format(despesa.valor);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [

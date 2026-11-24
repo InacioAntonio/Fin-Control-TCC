@@ -7,7 +7,14 @@ import 'package:fin_control/features/dashboard/domain/entities/resumo_financeiro
 class ResumoCardsSection extends StatelessWidget {
   final ResumoFinanceiroEntity resumo;
 
-  const ResumoCardsSection({super.key, required this.resumo});
+  /// Mês a que o resumo se refere (os cards dizem o período, docs/RULES.md R1).
+  final DateTime mes;
+
+  const ResumoCardsSection({
+    super.key,
+    required this.resumo,
+    required this.mes,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -57,11 +64,14 @@ class ResumoCardsSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.account_balance_wallet_outlined,
-                  color: Colors.white70, size: 18),
+              const Icon(
+                Icons.account_balance_wallet_outlined,
+                color: Colors.white70,
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Text(
-                'Saldo do Mês',
+                'Saldo de ${DateFormat('MMMM', 'pt_BR').format(mes)}',
                 style: AppTypography.label.copyWith(
                   color: AppColors.onPrimary.withValues(alpha: 0.9),
                 ),
@@ -111,11 +121,14 @@ class ResumoCardsSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.hourglass_empty,
-                  color: AppColors.tertiary, size: 18),
+              const Icon(
+                Icons.hourglass_empty,
+                color: AppColors.tertiary,
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Text(
-                'Saldo Pendente (a receber)',
+                'Saldo pendente (a receber)',
                 style: AppTypography.label.copyWith(
                   color: AppColors.onSurfaceVariant,
                 ),
@@ -132,7 +145,7 @@ class ResumoCardsSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '${resumo.quantidadePlantoes} plantões no total',
+            '${resumo.quantidadePendentes} plantões a receber',
             style: AppTypography.label.copyWith(
               color: AppColors.onSurfaceVariant,
             ),
@@ -143,34 +156,44 @@ class ResumoCardsSection extends StatelessWidget {
   }
 
   Widget _buildSecondaryCards(NumberFormat format) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildInfoCard(
-            'Plantões',
-            resumo.quantidadePlantoes.toString(),
-            format.format(resumo.totalPlantoesMes),
-            Icons.work_outline,
-            AppColors.primary,
+    final nomeMes = DateFormat('MMMM', 'pt_BR').format(mes);
+    final qtdPlantoes = resumo.quantidadePlantoes;
+    final qtdDespesas = resumo.quantidadeDespesas;
+
+    // IntrinsicHeight + stretch: os dois cards sempre com a mesma altura.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _buildInfoCard(
+              'Plantões',
+              qtdPlantoes == 1
+                  ? '1 previsto em $nomeMes'
+                  : '$qtdPlantoes previstos em $nomeMes',
+              format.format(resumo.totalPlantoesMes),
+              Icons.work_outline,
+              AppColors.primary,
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildInfoCard(
-            'Despesas',
-            resumo.quantidadeDespesas.toString(),
-            format.format(resumo.totalDespesasMes),
-            Icons.receipt_long_outlined,
-            AppColors.error,
+          const SizedBox(width: 12),
+          Expanded(
+            child: _buildInfoCard(
+              'Despesas',
+              qtdDespesas == 1 ? '1 em $nomeMes' : '$qtdDespesas em $nomeMes',
+              format.format(resumo.totalDespesasMes),
+              Icons.receipt_long_outlined,
+              AppColors.error,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildInfoCard(
     String title,
-    String count,
+    String subtitle,
     String value,
     IconData icon,
     Color color,
@@ -189,10 +212,12 @@ class ResumoCardsSection extends StatelessWidget {
             children: [
               Icon(icon, size: 20, color: color),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: AppTypography.label.copyWith(
-                  color: AppColors.onSurfaceVariant,
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
@@ -206,7 +231,7 @@ class ResumoCardsSection extends StatelessWidget {
             ),
           ),
           Text(
-            '$count registros',
+            subtitle,
             style: AppTypography.label.copyWith(
               color: AppColors.onSurfaceVariant,
             ),

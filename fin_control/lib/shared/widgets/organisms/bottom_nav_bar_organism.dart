@@ -67,7 +67,6 @@ class BottomNavBarOrganism extends StatelessWidget {
             ],
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _buildNavItem(
                 context: context,
@@ -115,60 +114,69 @@ class BottomNavBarOrganism extends StatelessWidget {
   }) {
     final isActive = index == currentIndex;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => _onItemTapped(context, index),
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          decoration: isActive
-              ? BoxDecoration(
-                  color: AppColors.primaryContainer.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(16),
-                )
-              : null,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(
-                    icon,
-                    color: isActive ? AppColors.primary : AppColors.outline,
-                    size: 24,
-                  ),
-                  if (hasBadge)
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: AppColors.error,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.surfaceContainerLowest,
-                            width: 1.5,
+    // Expanded: os 5 itens dividem a largura por igual, em qualquer tela.
+    return Expanded(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => _onItemTapped(context, index),
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            decoration: isActive
+                ? BoxDecoration(
+                    color: AppColors.primaryContainer.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(16),
+                  )
+                : null,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Icon(
+                      icon,
+                      color: isActive ? AppColors.primary : AppColors.outline,
+                      size: 24,
+                    ),
+                    if (hasBadge)
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: AppColors.error,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.surfaceContainerLowest,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label.toUpperCase(),
-                style: AppTypography.label.copyWith(
-                  color: isActive ? AppColors.primary : AppColors.outline,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.8,
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 4),
+                // Fonte grande (acessibilidade): o rótulo diminui em vez de
+                // estourar a largura do item.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label.toUpperCase(),
+                    maxLines: 1,
+                    style: AppTypography.label.copyWith(
+                      color: isActive ? AppColors.primary : AppColors.outline,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

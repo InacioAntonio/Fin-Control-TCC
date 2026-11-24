@@ -9,19 +9,20 @@ abstract class IServicoRepository {
     String tipoServicoId,
   );
   Future<List<Servico>> buscarDivergencias(String usuarioId);
-  Future<void> registrar(Servico servico);
-  Future<void> atualizarStatus(
-    String servicoId,
-    StatusServico novoStatus,
-    double valorRecebidoReal,
-  );
-  Future<void> atualizarRecebimento({
-    required String servicoId,
-    required double valorRecebidoReal,
-    required double glosa,
-    required StatusServico novoStatus,
-    String? observacoes,
-    String? notaFiscal,
-    DateTime? mesCompetencia,
+
+  /// Plantões do mesmo usuário, no mesmo local e no mesmo dia, exceto
+  /// cancelados. Base do aviso de plantão parecido (RN-01 da spec).
+  Future<List<Servico>> buscarSemelhantes({
+    required String usuarioId,
+    required String tipoServicoId,
+    required DateTime data,
   });
+  Future<void> registrar(Servico servico);
+
+  /// Grava vários plantões numa única requisição. Cada um já vem com o `id`
+  /// gerado no app (importação, RF-06).
+  Future<void> registrarEmLote(List<Servico> servicos);
+
+  /// Exclui vários plantões numa única requisição (compensação, RN-08).
+  Future<void> excluirVarios(List<String> ids);
 }

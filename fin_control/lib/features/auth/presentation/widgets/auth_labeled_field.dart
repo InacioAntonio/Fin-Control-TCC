@@ -10,6 +10,8 @@ class AuthLabeledField extends StatelessWidget {
   final TextEditingController controller;
   final bool obscureText;
   final VoidCallback? onToggle;
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
 
   const AuthLabeledField({
     super.key,
@@ -19,6 +21,8 @@ class AuthLabeledField extends StatelessWidget {
     required this.controller,
     this.obscureText = false,
     this.onToggle,
+    this.errorText,
+    this.onChanged,
   });
 
   @override
@@ -26,11 +30,14 @@ class AuthLabeledField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTypography.label.copyWith(
-          color: AppColors.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 1.2,
-        )),
+        Text(
+          label,
+          style: AppTypography.label.copyWith(
+            color: AppColors.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.2,
+          ),
+        ),
         const SizedBox(height: 6),
         ClinicalTextField(
           controller: controller,
@@ -39,6 +46,8 @@ class AuthLabeledField extends StatelessWidget {
           isPassword: onToggle != null,
           obscureText: obscureText,
           onTogglePassword: onToggle,
+          errorText: errorText,
+          onChanged: onChanged,
         ),
       ],
     );

@@ -31,4 +31,19 @@ void main() {
       expect(tryParseMoeda('R\$ '), isNull);
     });
   });
+
+  group('formatarMoedaCampo', () {
+    test('usa vírgula decimal e ponto de milhar (pt-BR)', () {
+      expect(formatarMoedaCampo(1234.5), '1.234,50');
+      expect(formatarMoedaCampo(0), '0,00');
+      expect(formatarMoedaCampo(150), '150,00');
+      expect(formatarMoedaCampo(1000000), '1.000.000,00');
+    });
+
+    test('o texto formatado volta ao mesmo valor pelo parser', () {
+      for (final v in [0.0, 0.5, 99.99, 1200.0, 1234.56, 1000000.0]) {
+        expect(parseMoeda(formatarMoedaCampo(v)), v);
+      }
+    });
+  });
 }

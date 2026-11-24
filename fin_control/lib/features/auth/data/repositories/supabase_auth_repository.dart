@@ -74,16 +74,20 @@ class SupabaseAuthRepository implements AuthRepository {
     if (avatarPath != null) {
       final ext = avatarPath.split('.').last;
       final uploadPath = '$userId/avatar.$ext';
-      await _client.storage.from('avatars').upload(uploadPath, File(avatarPath),
-          fileOptions: const FileOptions(upsert: true));
-      final avatarUrl = _client.storage.from('avatars').getPublicUrl(uploadPath);
+      await _client.storage
+          .from('avatars')
+          .upload(
+            uploadPath,
+            File(avatarPath),
+            fileOptions: const FileOptions(upsert: true),
+          );
+      final avatarUrl = _client.storage
+          .from('avatars')
+          .getPublicUrl(uploadPath);
       data['avatar_url'] = avatarUrl;
     }
 
-    await _client.from('profiles').upsert({
-      'id': userId,
-      ...data,
-    });
+    await _client.from('profiles').upsert({'id': userId, ...data});
 
     await _client.auth.updateUser(UserAttributes(data: {'nome': nome}));
   }

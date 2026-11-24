@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fin_control/core/theme/colors.dart';
+import 'package:fin_control/core/theme/shadows.dart';
 import 'package:fin_control/core/theme/typography.dart';
 
 class LoginHeader extends StatelessWidget {
@@ -35,13 +36,7 @@ class LoginHeader extends StatelessWidget {
     return BoxDecoration(
       color: AppColors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(16),
-      boxShadow: [
-        BoxShadow(
-          color: AppColors.onSurface.withValues(alpha: 0.06),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-      ],
+      boxShadow: AppShadows.ambient,
     );
   }
 

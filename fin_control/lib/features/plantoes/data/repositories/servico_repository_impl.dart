@@ -70,47 +70,53 @@ class ServicoRepositoryImpl implements IServicoRepository {
   }
 
   @override
+  Future<List<Servico>> buscarSemelhantes({
+    required String usuarioId,
+    required String tipoServicoId,
+    required DateTime data,
+  }) async {
+    final dia = data.toIso8601String().substring(0, 10);
+    final response = await _client
+        .from('servico')
+        .select('*, tipo:tipo_servico(*)')
+        .eq('usuario_id', usuarioId)
+        .eq('tipo_servico_id', tipoServicoId)
+        .eq('data', dia)
+        .neq('status', ServicoModel.statusToDb(StatusServico.cancelado));
+
+    return _converter(response);
+  }
+
+  @override
   Future<void> registrar(Servico servico) async {
     final model = _criarModelo(servico);
-    await _client.from('servico').insert(model.toJson());
-  }
-
-  @override
-  Future<void> atualizarStatus(
-    String id,
-    StatusServico novo,
-    double valor,
-  ) async {
-    await _client
-        .from('servico')
-        .update({
-          'status': ServicoModel.statusToDb(novo),
-          'valor_recebido_real': valor,
-        })
-        .eq('id', id);
-  }
-
-  @override
-  Future<void> atualizarRecebimento({
-    required String servicoId,
-    required double valorRecebidoReal,
-    required double glosa,
-    required StatusServico novoStatus,
-    String? observacoes,
-    String? notaFiscal,
-    DateTime? mesCompetencia,
-  }) async {
-    final data = <String, dynamic>{
-      'valor_recebido_real': valorRecebidoReal,
-      'glosa': glosa,
-      'status': ServicoModel.statusToDb(novoStatus),
-    };
-    if (observacoes != null) data['observacoes'] = observacoes;
-    if (notaFiscal != null) data['nota_fiscal'] = notaFiscal;
-    if (mesCompetencia != null) {
-      data['mes_competencia'] = mesCompetencia.toIso8601String();
+    final data = model.toJson();
+    try {
+      await _client.from('servico').insert(data);
+    } on PostgrestException catch (e) {
+      if (e.message.contains('origem_plantao') &&
+          data.containsKey('origem_plantao')) {
+        final fallback = Map<String, dynamic>.from(data)
+          ..remove('origem_plantao');
+        await _client.from('servico').insert(fallback);
+      } else {
+        rethrow;
+      }
     }
-    await _client.from('servico').update(data).eq('id', servicoId);
+  }
+
+  @override
+  Future<void> registrarEmLote(List<Servico> servicos) async {
+    if (servicos.isEmpty) return;
+    await _client.from('servico').insert([
+      for (final s in servicos) _criarModelo(s).toJson(),
+    ]);
+  }
+
+  @override
+  Future<void> excluirVarios(List<String> ids) async {
+    if (ids.isEmpty) return;
+    await _client.from('servico').delete().inFilter('id', ids);
   }
 
   List<Servico> _converter(List<dynamic> data) {
@@ -132,6 +138,7 @@ class ServicoRepositoryImpl implements IServicoRepository {
       glosa: servico.glosa,
       status: servico.status,
       tipoPlantao: servico.tipoPlantao,
+      origemPlantao: servico.origemPlantao,
       observacoes: servico.observacoes,
       notaFiscal: servico.notaFiscal,
       mesCompetencia: servico.mesCompetencia,

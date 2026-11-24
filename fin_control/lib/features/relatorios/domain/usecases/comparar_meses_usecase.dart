@@ -36,6 +36,7 @@ class CompararMesesUseCase {
           mes: mes,
           totalDespesas: relatorioDespesas.total,
           totalPlantoes: relatorioPlantoes.total,
+          totalRecebido: relatorioPlantoes.totalRecebido,
           quantidadeDespesas: relatorioDespesas.quantidade,
           quantidadePlantoes: relatorioPlantoes.quantidade,
         ),

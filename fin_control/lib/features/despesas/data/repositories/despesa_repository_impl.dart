@@ -21,8 +21,15 @@ class DespesaRepositoryImpl implements IDespesaRepository {
 
   @override
   Future<void> registrar(Despesa despesa) async {
+    final usuarioId = despesa.usuarioId.trim().isNotEmpty
+        ? despesa.usuarioId
+        : (_client.auth.currentUser?.id ?? '');
+    if (usuarioId.isEmpty) {
+      throw Exception('ID do usuário não fornecido para registrar despesa.');
+    }
+
     await _client.from('despesa').insert({
-      'usuario_id': despesa.usuarioId,
+      'usuario_id': usuarioId,
       'categoria_id': despesa.categoria.id,
       'descricao': despesa.descricao,
       'valor': despesa.valor,
@@ -32,21 +39,30 @@ class DespesaRepositoryImpl implements IDespesaRepository {
 
   @override
   Future<void> atualizar(Despesa despesa) async {
-    await _client
-        .from('despesa')
-        .update({
-          'usuario_id': despesa.usuarioId,
-          'categoria_id': despesa.categoria.id,
-          'descricao': despesa.descricao,
-          'valor': despesa.valor,
-          'data': despesa.data.toIso8601String(),
-        })
-        .eq('id', despesa.id);
+    final payload = <String, dynamic>{
+      'categoria_id': despesa.categoria.id,
+      'descricao': despesa.descricao,
+      'valor': despesa.valor,
+      'data': despesa.data.toIso8601String(),
+    };
+
+    final usuarioId = despesa.usuarioId.trim().isNotEmpty
+        ? despesa.usuarioId
+        : _client.auth.currentUser?.id;
+    if (usuarioId != null && usuarioId.isNotEmpty) {
+      payload['usuario_id'] = usuarioId;
+    }
+
+    await _client.from('despesa').update(payload).eq('id', despesa.id);
   }
 
   @override
   Future<void> deletar(String id) async {
-    await _client.from('despesa').delete().eq('id', id);
+    final cleanId = id.trim();
+    if (cleanId.isEmpty) {
+      throw Exception('ID inválido para deletar despesa.');
+    }
+    await _client.from('despesa').delete().eq('id', cleanId);
   }
 
   List<Despesa> _converter(List<dynamic> data) {

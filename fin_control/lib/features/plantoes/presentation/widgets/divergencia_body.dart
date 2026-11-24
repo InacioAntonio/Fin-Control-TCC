@@ -38,28 +38,50 @@ class DivergenciaBody extends StatelessWidget {
     if (isLoading) return const Center(child: CircularProgressIndicator());
     if (erro != null) return DivergenciaErrorView(onRetry: onRetry);
 
-    return Column(children: [
-      DivergenciaSearchBar(controller: searchCtrl),
-      Expanded(child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const SizedBox(height: 8),
-          DivergenciaTotalCard(totalFormatado: totalFormatado, quantidadeAfetados: filtradas.length),
-          const SizedBox(height: 24),
-          DivergenciaSegmentControl(selected: segmento, onChanged: onSegmentChanged),
-          const SizedBox(height: 20),
-          filtradas.isEmpty
-              ? DivergenciaEmptyView(query: searchCtrl.text, segmento: segmento)
-              : Column(children: filtradas.map((s) => Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: DivergenciaItemCard(
-                    servico: s,
-                    onContestar: () => onContestar(s),
-                    onDetalhes: () => onDetalhes(s),
-                  ),
-                )).toList()),
-        ]),
-      )),
-    ]);
+    return Column(
+      children: [
+        DivergenciaSearchBar(controller: searchCtrl),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 8),
+                DivergenciaTotalCard(
+                  totalFormatado: totalFormatado,
+                  quantidadeAfetados: filtradas.length,
+                ),
+                const SizedBox(height: 24),
+                DivergenciaSegmentControl(
+                  selected: segmento,
+                  onChanged: onSegmentChanged,
+                ),
+                const SizedBox(height: 20),
+                filtradas.isEmpty
+                    ? DivergenciaEmptyView(
+                        query: searchCtrl.text,
+                        segmento: segmento,
+                      )
+                    : Column(
+                        children: filtradas
+                            .map(
+                              (s) => Padding(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: DivergenciaItemCard(
+                                  servico: s,
+                                  onContestar: () => onContestar(s),
+                                  onDetalhes: () => onDetalhes(s),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
