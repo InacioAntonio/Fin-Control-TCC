@@ -200,7 +200,7 @@ Mesma matriz da exportação (melhor caso, bordas, dados sujos, pior caso):
 | 1 | Inserção em lote não devolver ids na ordem | **Resolvido:** ids gerados no app (UUID v4) antes do insert |
 | 2 | Compensação falhar (sem rede no meio) | Mensagem diz quantos plantões ficaram gravados; o médico pode excluí-los pelo Histórico. Raro: falha e compensação no mesmo segundo |
 | 3 | Planilhas próprias muito diferentes do modelo | Sinônimos + mensagem clara de colunas faltando + planilha modelo |
-| 4 | `file_picker` exigir ajuste nativo | **Conferido** no emulador (15/11): seletor nativo filtrando .xlsx/.csv, sem ajuste |
+| 4 | Seletor bloquear planilha válida | **Ajustado** (24/11, falta confirmar em celular real): o filtro por extensão vira filtro por MIME no Android, e o MIME depende da origem do arquivo. O seletor abre sem filtro; o formato é validado pelo leitor (RF-09) |
 
 ## 13. Histórico de Alterações
 
@@ -209,3 +209,4 @@ Mesma matriz da exportação (melhor caso, bordas, dados sujos, pior caso):
 | 2026-11-14 | Inácio Antônio | Rascunho com as decisões: só plantões; Recebido vira lançamento; serviço novo criado automaticamente; duplicados de fora por padrão, com opção de incluir |
 | 2026-11-14 | Inácio Antônio | Aprovada com as etapas: modelo em `assets/templates/`; auto-mapeamento por similaridade (sinônimos ampliados, cabeçalho nas 10 primeiras linhas); revisão com soma prevista e colunas reconhecidas; duplicado considera o turno; gravação em lote (máx. 3 requisições) |
 | 2026-11-15 | Inácio Antônio | Revisão pós-implementação: valor/hora em centavos com aviso (RN-02), competência ilegível vira aviso (RN-03), ids no app e mensagem de compensação (RN-08), badges em maiúsculas (RULES R8) |
+| 2026-11-24 | Inácio Antônio | Seletor sem filtro de tipo: planilhas válidas ficavam bloqueadas no celular; o leitor recusa outros formatos (RF-09) |
