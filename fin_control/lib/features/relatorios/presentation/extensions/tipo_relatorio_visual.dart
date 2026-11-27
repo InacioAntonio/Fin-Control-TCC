@@ -13,7 +13,7 @@ extension TipoRelatorioVisual on TipoRelatorio {
       'Quanto cada local rendeu: plantões, previsto, recebido e em aberto',
     TipoRelatorio.despesas => 'Cada despesa por data e categoria',
     TipoRelatorio.balanco => 'Mês a mês: previsto, recebido, despesas e saldo',
-    TipoRelatorio.completo => 'Todas as tabelas em abas de um único arquivo',
+    TipoRelatorio.completo => 'Tudo do período num arquivo, em 5 abas',
   };
 
   IconData get icone => switch (this) {

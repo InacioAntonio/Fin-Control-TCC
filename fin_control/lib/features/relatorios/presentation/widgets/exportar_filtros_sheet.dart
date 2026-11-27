@@ -6,6 +6,7 @@ import 'package:fin_control/features/plantoes/presentation/providers/plantoes_pr
 import 'package:fin_control/features/relatorios/domain/entities/exportacao.dart';
 import 'package:fin_control/features/relatorios/presentation/providers/exportacao_providers.dart';
 import 'package:fin_control/features/relatorios/presentation/widgets/exportar_filtros_campos.dart';
+import 'package:fin_control/features/relatorios/presentation/widgets/seletor_mes_dialog.dart';
 import 'package:fin_control/shared/widgets/atoms/form_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,8 +51,18 @@ class _ExportarFiltrosSheetState extends ConsumerState<ExportarFiltrosSheet> {
     _ate = _de;
   }
 
-  DateTime _somar(DateTime mes, int meses) =>
-      DateTime(mes.year, mes.month + meses);
+  /// O calendário já bloqueia o que deixaria o "até" antes do "de".
+  Future<void> _escolherMes({required bool inicial}) async {
+    final escolhido = await mostrarSeletorMes(
+      context,
+      titulo: inicial ? 'De qual mês?' : 'Até qual mês?',
+      selecionado: inicial ? _de : _ate,
+      primeiroMes: inicial ? null : _de,
+      ultimoMes: inicial ? _ate : null,
+    );
+    if (escolhido == null || !mounted) return;
+    setState(() => inicial ? _de = escolhido : _ate = escolhido);
+  }
 
   FiltroExportacao get _filtro => FiltroExportacao(
     relatorio: _relatorio,
@@ -90,10 +101,7 @@ class _ExportarFiltrosSheetState extends ConsumerState<ExportarFiltrosSheet> {
                 child: SeletorMesCampo(
                   rotulo: 'De',
                   mes: rotuloMesAbreviado(_de),
-                  onAnterior: () => setState(() => _de = _somar(_de, -1)),
-                  onProximo: _de.isBefore(_ate)
-                      ? () => setState(() => _de = _somar(_de, 1))
-                      : null,
+                  onTap: () => _escolherMes(inicial: true),
                 ),
               ),
               const SizedBox(width: 12),
@@ -101,15 +109,22 @@ class _ExportarFiltrosSheetState extends ConsumerState<ExportarFiltrosSheet> {
                 child: SeletorMesCampo(
                   rotulo: 'Até',
                   mes: rotuloMesAbreviado(_ate),
-                  onAnterior: _ate.isAfter(_de)
-                      ? () => setState(() => _ate = _somar(_ate, -1))
-                      : null,
-                  onProximo: () => setState(() => _ate = _somar(_ate, 1)),
+                  onTap: () => _escolherMes(inicial: false),
                 ),
               ),
             ],
           ),
         ),
+        if (_relatorio == TipoRelatorio.completo) ...[
+          const SizedBox(height: 12),
+          Text(
+            'O arquivo abre na aba Balanço. Plantões, Pagamentos, Por serviço '
+            'e Despesas estão nas outras abas, embaixo da planilha.',
+            style: AppTypography.bodySm.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
+        ],
         if (_usaServicos) ...[
           const SizedBox(height: 24),
           SecaoFiltro(titulo: 'Serviços', child: _servicosCampo()),

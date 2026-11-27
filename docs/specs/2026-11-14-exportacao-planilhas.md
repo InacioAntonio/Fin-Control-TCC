@@ -157,9 +157,9 @@ Ajustes em relação ao Stitch na implementação:
 Em resumo:
 
 - **Relatórios:** ícone "Exportar" no `ClinicalAppBar`, sempre visível, inclusive com o mês vazio (Lei 4).
-- **Página Exportar relatórios:** título, subtítulo "Escolha o que você quer levar para a planilha", lista de 6 cards (ícone, título, uma linha de descrição, chips com os formatos aceitos). O Completo fica por último e diz "Todas as tabelas em abas · só Excel".
+- **Página Exportar relatórios:** título, subtítulo "Escolha o que você quer levar para a planilha", lista de 6 cards (ícone, título, uma linha de descrição, chips com os formatos aceitos). O Completo fica por último e diz "Tudo do período num arquivo, em 5 abas", com o chip "Só XLSX".
 - **Folha de filtros** (`showAppBottomSheet`), título = nome do relatório:
-  1. **Período:** "De `out/2026`" "Até `out/2026`".
+  1. **Período:** "De `out/2026`" "Até `out/2026`". Tocar num campo abre um calendário de mês e ano (ano no topo, 12 meses em grade); meses que deixariam o "até" antes do "de" ficam bloqueados. No Completo, um aviso abaixo do período diz que o arquivo abre na aba Balanço e que as outras abas ficam embaixo da planilha.
   2. Filtros específicos do relatório (serviços em chips; status em segmentado; categorias em chips; "só com glosa" em switch).
   3. **Formato:** segmentado `Excel (.xlsx)` | `CSV` (some no Completo).
   4. Botão **Exportar** (carregando enquanto gera) → compartilhar.

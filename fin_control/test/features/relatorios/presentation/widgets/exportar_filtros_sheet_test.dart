@@ -8,7 +8,9 @@ import 'package:fin_control/features/plantoes/presentation/providers/plantoes_pr
 import 'package:fin_control/features/relatorios/domain/entities/exportacao.dart';
 import 'package:fin_control/features/relatorios/domain/entities/tabela_exportacao.dart';
 import 'package:fin_control/features/relatorios/presentation/providers/exportacao_providers.dart';
+import 'package:fin_control/features/relatorios/presentation/widgets/exportar_filtros_campos.dart';
 import 'package:fin_control/features/relatorios/presentation/widgets/exportar_filtros_sheet.dart';
+import 'package:fin_control/features/relatorios/presentation/widgets/seletor_mes_dialog.dart';
 import 'package:fin_control/shared/widgets/app_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,13 +106,33 @@ Future<void> _abrir(
   await tester.pumpAndSettle();
 }
 
-IconButton _seta(WidgetTester tester, String tooltip) =>
-    tester.widget<IconButton>(
-      find.ancestor(
-        of: find.byTooltip(tooltip),
-        matching: find.byType(IconButton),
-      ),
-    );
+/// Abre o calendário do campo "De" ou "Até".
+Future<void> _abrirCalendario(WidgetTester tester, String rotulo) async {
+  await tester.tap(
+    find.byWidgetPredicate((w) => w is SeletorMesCampo && w.rotulo == rotulo),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tocarMes(WidgetTester tester, String mes) async {
+  await tester.tap(find.widgetWithText(CelulaMes, mes));
+  await tester.pumpAndSettle();
+}
+
+bool _mesHabilitado(WidgetTester tester, String mes) =>
+    tester.widget<CelulaMes>(find.widgetWithText(CelulaMes, mes)).onTap != null;
+
+bool _anoHabilitado(WidgetTester tester, IconData seta) =>
+    tester
+        .widget<IconButton>(find.widgetWithIcon(IconButton, seta))
+        .onPressed !=
+    null;
+
+String _mesDoCampo(WidgetTester tester, String rotulo) => tester
+    .widget<SeletorMesCampo>(
+      find.byWidgetPredicate((w) => w is SeletorMesCampo && w.rotulo == rotulo),
+    )
+    .mes;
 
 Future<void> _gerar(WidgetTester tester) async {
   await tester.ensureVisible(find.text('Gerar planilha'));
@@ -137,29 +159,120 @@ void main() {
     expect(find.text('CSV'), findsOneWidget);
   });
 
+  testWidgets('calendário: 12 meses do ano, com o atual marcado', (
+    tester,
+  ) async {
+    await _abrir(tester, exportar: _FakeExportar(() async => _arquivo));
+
+    await _abrirCalendario(tester, 'De');
+
+    expect(find.text('De qual mês?'), findsOneWidget);
+    expect(find.text('2026'), findsOneWidget);
+    final meses = tester.widgetList<CelulaMes>(find.byType(CelulaMes));
+    expect(
+      meses.map((m) => m.rotulo).join(' '),
+      'jan fev mar abr mai jun jul ago set out nov dez',
+    );
+    expect(meses.where((m) => m.selecionado).single.rotulo, 'out');
+  });
+
   testWidgets('período: "até" nunca fica antes de "de"', (tester) async {
     await _abrir(tester, exportar: _FakeExportar(() async => _arquivo));
 
-    // Mesmo mês: De não avança e Até não recua.
-    expect(_seta(tester, 'De: próximo mês').onPressed, isNull);
-    expect(_seta(tester, 'Até: mês anterior').onPressed, isNull);
+    // De = Até = out/2026: no "De", nada depois de outubro.
+    await _abrirCalendario(tester, 'De');
+    expect(_mesHabilitado(tester, 'out'), isTrue);
+    expect(_mesHabilitado(tester, 'nov'), isFalse);
+    expect(_anoHabilitado(tester, Icons.chevron_right), isFalse);
+    expect(_anoHabilitado(tester, Icons.chevron_left), isTrue);
 
-    await tester.tap(find.byTooltip('Até: próximo mês'));
+    // Mês bloqueado não responde ao toque.
+    await _tocarMes(tester, 'nov');
+    expect(find.byType(SeletorMesDialog), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    // No "Até", nada antes de outubro.
+    await _abrirCalendario(tester, 'Até');
+    expect(_mesHabilitado(tester, 'set'), isFalse);
+    expect(_mesHabilitado(tester, 'out'), isTrue);
+    expect(_anoHabilitado(tester, Icons.chevron_left), isFalse);
+    await _tocarMes(tester, 'nov');
+    expect(find.byType(SeletorMesDialog), findsNothing);
+    expect(_mesDoCampo(tester, 'Até'), 'nov/2026');
+
+    // Com o Até em novembro, o De pode ir até novembro.
+    await _abrirCalendario(tester, 'De');
+    expect(_mesHabilitado(tester, 'nov'), isTrue);
+    expect(_mesHabilitado(tester, 'dez'), isFalse);
+  });
+
+  testWidgets('calendário: outro ano entra no filtro enviado', (tester) async {
+    final exportar = _FakeExportar(() async => _arquivo);
+    await _abrir(tester, exportar: exportar);
+
+    await _abrirCalendario(tester, 'De');
+    await tester.tap(find.byTooltip('Ano anterior'));
     await tester.pump();
-    expect(find.text('nov/2026'), findsOneWidget);
-    expect(_seta(tester, 'De: próximo mês').onPressed, isNotNull);
-
-    await tester.tap(find.byTooltip('De: próximo mês'));
+    expect(find.text('2025'), findsOneWidget);
+    expect(_mesHabilitado(tester, 'dez'), isTrue);
+    await _tocarMes(tester, 'mar');
+    await _abrirCalendario(tester, 'Até');
+    await tester.tap(find.byTooltip('Próximo ano'));
     await tester.pump();
-    expect(find.text('nov/2026'), findsNWidgets(2));
-    expect(_seta(tester, 'De: próximo mês').onPressed, isNull);
+    await _tocarMes(tester, 'jan');
+    await _gerar(tester);
+    await tester.pump();
 
-    // Virada de ano para trás.
-    for (var i = 0; i < 11; i++) {
-      await tester.tap(find.byTooltip('De: mês anterior'));
-      await tester.pump();
-    }
-    expect(find.text('dez/2025'), findsOneWidget);
+    final f = exportar.filtros.single;
+    expect(f.mesInicial, DateTime(2025, 3));
+    expect(f.mesFinal, DateTime(2027));
+    expect(f.validar(), isNull);
+  });
+
+  testWidgets('calendário: cancelar ou tocar fora mantém o mês', (
+    tester,
+  ) async {
+    await _abrir(tester, exportar: _FakeExportar(() async => _arquivo));
+
+    await _abrirCalendario(tester, 'De');
+    await tester.tap(find.byTooltip('Ano anterior'));
+    await tester.pump();
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(_mesDoCampo(tester, 'De'), 'out/2026');
+
+    await _abrirCalendario(tester, 'Até');
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    expect(find.byType(SeletorMesDialog), findsNothing);
+    expect(_mesDoCampo(tester, 'Até'), 'out/2026');
+    expect(find.text('Gerar planilha'), findsOneWidget);
+  });
+
+  testWidgets('calendário cabe em tela pequena com fonte grande', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(1.6)),
+          child: child!,
+        ),
+        home: SeletorMesDialog(
+          titulo: 'Até qual mês?',
+          selecionado: DateTime(2026, 10),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(CelulaMes), findsNWidgets(12));
   });
 
   testWidgets('envia exatamente o filtro escolhido', (tester) async {
@@ -168,7 +281,8 @@ void main() {
 
     await tester.tap(find.text('UTI Walfredo 12h'));
     await tester.tap(find.text('A receber'));
-    await tester.tap(find.byTooltip('Até: próximo mês'));
+    await _abrirCalendario(tester, 'Até');
+    await _tocarMes(tester, 'nov');
     await tester.ensureVisible(find.text('CSV'));
     await tester.tap(find.text('CSV'));
     await tester.pump();
@@ -317,6 +431,7 @@ void main() {
 
     testWidgets('Balanço: só período e formato', (tester) async {
       await secoes(tester, TipoRelatorio.balanco, ['PERÍODO', 'FORMATO']);
+      expect(find.textContaining('nas outras abas'), findsNothing);
     });
 
     testWidgets('Por serviço: só período e formato', (tester) async {
@@ -325,6 +440,7 @@ void main() {
 
     testWidgets('Completo: só período (sempre Excel)', (tester) async {
       await secoes(tester, TipoRelatorio.completo, ['PERÍODO']);
+      expect(find.textContaining('nas outras abas'), findsOneWidget);
     });
   });
 

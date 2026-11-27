@@ -123,7 +123,7 @@ void main() {
 
     expect(find.text('Gerar planilha'), findsOneWidget);
     expect(
-      find.text('Todas as tabelas em abas de um único arquivo'),
+      find.text('Tudo do período num arquivo, em 5 abas'),
       findsNWidgets(2), // card ao fundo + subtítulo da folha
     );
   });

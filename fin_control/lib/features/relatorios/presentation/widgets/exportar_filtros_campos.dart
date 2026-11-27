@@ -29,20 +29,17 @@ class SecaoFiltro extends StatelessWidget {
   );
 }
 
-/// Mês com setas `<` `>` (mesmo padrão do seletor de Relatórios). Seta sem
-/// callback fica desabilitada: é assim que "até antes de de" é bloqueado.
+/// Mês e ano do período: tocar abre o calendário de meses.
 class SeletorMesCampo extends StatelessWidget {
   final String rotulo;
   final String mes;
-  final VoidCallback? onAnterior;
-  final VoidCallback? onProximo;
+  final VoidCallback onTap;
 
   const SeletorMesCampo({
     super.key,
     required this.rotulo,
     required this.mes,
-    this.onAnterior,
-    this.onProximo,
+    required this.onTap,
   });
 
   @override
@@ -56,33 +53,29 @@ class SeletorMesCampo extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 4),
-      Container(
-        decoration: BoxDecoration(
-          color: AppColors.surfaceContainerHigh,
+      Material(
+        color: AppColors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
           borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          children: [
-            IconButton(
-              tooltip: '$rotulo: mês anterior',
-              visualDensity: VisualDensity.compact,
-              onPressed: onAnterior,
-              icon: const Icon(Icons.chevron_left),
-            ),
-            Expanded(
-              child: Text(
-                mes,
-                textAlign: TextAlign.center,
-                style: AppTypography.title,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  Expanded(child: Text(mes, style: AppTypography.title)),
+                  Icon(
+                    Icons.calendar_month_outlined,
+                    size: 20,
+                    color: AppColors.primary,
+                    semanticLabel: '$rotulo: escolher mês e ano',
+                  ),
+                ],
               ),
             ),
-            IconButton(
-              tooltip: '$rotulo: próximo mês',
-              visualDensity: VisualDensity.compact,
-              onPressed: onProximo,
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
+          ),
         ),
       ),
     ],
