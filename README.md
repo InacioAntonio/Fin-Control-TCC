@@ -10,7 +10,7 @@ Este repositório contém apenas os artefatos técnicos do projeto: código-font
 
 Aluno: Inácio Antônio de Souza Garcia
 
-E-mail: _(preencher)_
+E-mail: inacio.garcia.087@ufrn.edu.br
 
 Orientadora: Profa. Dra. Carla Fernandes Curvelo
 
